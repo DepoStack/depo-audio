@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "scripts/generate-javascript-notices.mjs",
-  "lockfileSha256": "3dec1e34700ca81874e355ad9e9ae42b9a57b26307a6400118c51d08428c9bee",
+  "lockfileSha256": "ed60fe47c56cee0cb7c4094f9c1bf2ad4bc67179f6e2b78e2e2d363499043d67",
   "componentCount": 59,
   "javascriptComponentCount": 57,
   "generatedCssComponentCount": 2,
