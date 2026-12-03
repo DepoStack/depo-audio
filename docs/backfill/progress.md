@@ -13,7 +13,7 @@ Skills: the repo's pinned copies in `.claude/skills/` (upstream `abeeaf9`, added
 | 5. improve-codebase-architecture + cleanup inventory | done | `docs/backfill/inventory.md`: 1 critical (cross-spawn), 0 secrets; 6 deepening candidates |
 | 6. to-spec | done (publishing parked) | `docs/backfill/spec.md` |
 | 7. to-tickets | done (publishing parked) | 9 tickets in `docs/backfill/tickets/`, breakdown approved by the owner |
-| 8–10 | not in this run | Stop after step 7 |
+| 8–10 | not in this run | Stop after step 7. Exception the owner approved: ticket 01 (cross-spawn) done, so CI's audit step can pass |
 
 ## Parked
 

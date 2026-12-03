@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (on chore/backfill)
 
 **Severity:** Critical (inventory S1)
 
-- [ ] `npm audit --audit-level=high` exits 0 after `npm ci`
-- [ ] `npm ls cross-spawn` shows only patched versions
-- [ ] `npm run notices:check` and `npm run release:check` pass
-- [ ] Lint, tests and build stay as green as the baseline
+- [x] `npm audit --audit-level=high` exits 0 after `npm ci`
+- [x] `npm ls cross-spawn` shows only patched versions
+- [x] `npm run notices:check` and `npm run release:check` pass
+- [x] Lint, tests and build stay as green as the baseline
