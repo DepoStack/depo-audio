@@ -6,7 +6,16 @@
 
 Open and convert proprietary court-recording formats, improve levels and clipping, review recordings, and keep cases organized. Recording processing stays on the device.
 
-[![CI](https://github.com/DepoStack/depo-audio/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml) ![Published release](https://img.shields.io/badge/release-1.0.2-6E4A9E) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-6E4A9E) ![License](https://img.shields.io/badge/license-MIT-2F9E44) ![Runs](https://img.shields.io/badge/recordings-local-6E4A9E)
+[![CI](https://github.com/DepoStack/depo-audio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DepoStack/depo-audio/actions/workflows/ci.yml) [![CodeQL Advanced](https://github.com/DepoStack/depo-audio/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/DepoStack/depo-audio/actions/workflows/codeql.yml) [![Windows FFmpeg](https://github.com/DepoStack/depo-audio/actions/workflows/ffmpeg-windows.yml/badge.svg?branch=main)](https://github.com/DepoStack/depo-audio/actions/workflows/ffmpeg-windows.yml) ![Published release](https://img.shields.io/badge/release-1.0.2-6E4A9E) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-6E4A9E) ![License](https://img.shields.io/badge/license-MIT-2F9E44) ![Runs](https://img.shields.io/badge/recordings-local-6E4A9E)
+
+![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white) ![Rust 1.90+](https://img.shields.io/badge/Rust-1.90%2B-000?logo=rust) ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white) ![FFmpeg](https://img.shields.io/badge/FFmpeg-sidecar-007808?logo=ffmpeg&logoColor=white)
+
+<details>
+<summary>Release workflow badges</summary>
+
+[![Release](https://github.com/DepoStack/depo-audio/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/DepoStack/depo-audio/actions/workflows/release.yml) [![Audit release draft](https://github.com/DepoStack/depo-audio/actions/workflows/promote-draft.yml/badge.svg?branch=main)](https://github.com/DepoStack/depo-audio/actions/workflows/promote-draft.yml) [![Publish approved release](https://github.com/DepoStack/depo-audio/actions/workflows/publish-release.yml/badge.svg?branch=main)](https://github.com/DepoStack/depo-audio/actions/workflows/publish-release.yml) [![Delete draft release](https://github.com/DepoStack/depo-audio/actions/workflows/delete-draft.yml/badge.svg?branch=main)](https://github.com/DepoStack/depo-audio/actions/workflows/delete-draft.yml) [![Verify historical v1.0.2 model release](https://github.com/DepoStack/depo-audio/actions/workflows/restore-models.yml/badge.svg?branch=main)](https://github.com/DepoStack/depo-audio/actions/workflows/restore-models.yml)
+
+</details>
 
 [**Download**](../../releases/latest) · [Website](https://depoaudio.com) · [Install guide](https://depoaudio.com/install/) · [Changelog](CHANGELOG.md) · [Report a bug](../../issues)
 
@@ -64,6 +73,40 @@ Download DepoAudio only from this repository's Releases page. Because the build 
 
 ## How it works
 
+Everything that touches a recording runs on your computer. The app is a React window on top of a Rust backend, and the Rust backend drives bundled FFmpeg and FFprobe programs. Optional update checks may use the network; audio is not uploaded.
+
+```mermaid
+flowchart LR
+    person(["You"])
+
+    subgraph computer["On your computer"]
+        ui["React 19 window<br/>Convert, Player, Library, Merge"]
+        core["Rust backend, Tauri 2<br/>src-tauri/src"]
+        readers["Court-format readers<br/>SGMCA, FTR, DCR, .dm"]
+        ffmpeg["Bundled FFmpeg and FFprobe"]
+        work[("Private per-run work folder")]
+        sources[("Your recordings<br/>never changed")]
+        outputs[("Converted files<br/>plus export record")]
+        library[("Case library and settings")]
+    end
+
+    updates["Update check<br/>optional, network"]
+
+    person --> ui
+    ui --> core
+    core --> readers
+    core --> ffmpeg
+    core --> library
+    sources --> readers
+    readers -- "temporary audio" --> work
+    work --> ffmpeg
+    sources --> ffmpeg
+    ffmpeg --> outputs
+    core -.-> updates
+```
+
+The journey of one recording, from drop to case library:
+
 ```mermaid
 flowchart LR
     A([Drop recordings]) --> B[Scan]
@@ -77,6 +120,21 @@ flowchart LR
 ```
 
 Scanning is a bounded, cancellable local analysis pass. FFmpeg performs the selected non-learned signal controls, output format and channel layout. Recording processing remains local.
+
+### Where it fits
+
+DepoAudio is a free app with its own name and website. It sits between the court-recording software and the people who need the audio next. Converting, improving, playing and organizing need no account, and it does not send recordings to other services, so you move the converted file to its next stop yourself. The Convert presets are named for those stops:
+
+```mermaid
+flowchart LR
+    rec(["Court recording<br/>SGMCA, FTR, DCR, BWF, .dm, audio, video"]) --> da["DepoAudio"]
+    da --> cat["CATalyst audio sync<br/>WAV"]
+    da --> other["Other CAT software<br/>WAV"]
+    da --> scopist["Scopist<br/>small MP3"]
+    da --> mics["One file per microphone<br/>WAV"]
+    da --> archive["Archive<br/>FLAC"]
+    da --> small["Smallest file<br/>Opus"]
+```
 
 ---
 
@@ -217,8 +275,13 @@ No AI or learned-model processing in v1.2.0; local AI is Planned for v2. The his
 
 ### Prerequisites
 
-- [Rust](https://rustup.rs/) 1.90+ · [Node.js](https://nodejs.org/) 22.12+ · [Tauri CLI](https://v2.tauri.app/start/prerequisites/) (`cargo install tauri-cli`)
-- Windows builds also require Visual Studio 2022 Build Tools with the **Desktop development with C++** workload and a Windows SDK; Rust's MSVC target needs their `link.exe` and import libraries.
+| Tool                                                               | Version                                                                     | Where it is set                                       |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------------------------------- |
+| [Rust](https://rustup.rs/)                                         | 1.90+                                                                       | `rust-version` in `src-tauri/Cargo.toml`              |
+| [Node.js](https://nodejs.org/)                                     | 22.12+                                                                      | `engines` in `package.json`                           |
+| [Tauri CLI](https://v2.tauri.app/start/prerequisites/)             | 2 (`cargo install tauri-cli`)                                               | `@tauri-apps/cli` in `package.json`                   |
+| Visual Studio 2022 Build Tools (Windows builds only)               | **Desktop development with C++** workload and a Windows SDK                | Rust's MSVC target needs their `link.exe` and import libraries |
+| FFmpeg and FFprobe                                                 | Sidecars with the native `ftr` decoder                                      | [FFmpeg sidecars](#ffmpeg-sidecars) below             |
 
 ### FFmpeg sidecars
 
@@ -236,11 +299,27 @@ created only by the reviewed, hash-pinned release workflow.
 
 ### Run & build
 
-```bash
-npm ci
-npm run tauri dev     # develop
-npm run tauri build   # package installers
-```
+1. Install the JavaScript dependencies:
+   ```bash
+   npm ci
+   ```
+2. Stage FFmpeg sidecars for your platform (macOS or Linux; place them by hand on Windows, see the table above):
+   ```bash
+   bash scripts/setup-dev.sh
+   ```
+3. Run the app in development:
+   ```bash
+   npm run tauri dev
+   ```
+4. Run the tests, or every quality gate below in CI order:
+   ```bash
+   npm test
+   npm run ci:local
+   ```
+5. Package installers:
+   ```bash
+   npm run tauri build
+   ```
 
 ### Quality gates
 
@@ -285,7 +364,7 @@ src/                     # React 19 frontend
     Merge/               # Merge tab: sync and merge two to four recordings
   hooks/                 # theme, prefs, conversion
   lib/                   # player, proofing, waveform, local-data helpers
-  App.jsx                # app shell: sidebar nav (Convert · Player · Library) and Settings
+  App.jsx                # app shell: sidebar nav (Convert · Player · Library · Merge) and Settings
 src-tauri/               # Rust backend (Tauri 2)
   src/
     analysis.rs          # bounded non-learned Scan observations
@@ -309,6 +388,29 @@ src-tauri/               # Rust backend (Tauri 2)
 **Stack:** Tauri 2 · Rust · React 19 · Vite · FFmpeg
 
 See [`PARITY.md`](PARITY.md) for the full capability/contract inventory that the characterization tests pin.
+
+Other top-level folders:
+
+| Path                 | What it holds                                                                 |
+| -------------------- | ----------------------------------------------------------------------------- |
+| [`docs/`](docs)      | Format notes, local-data guide, runbooks, release candidate and gate records  |
+| [`scripts/`](scripts) | Dev setup, FFmpeg builds, release checks, notices, packaged-app smoke tests  |
+| [`design/`](design)  | Design tokens (`tokens.json`), built into CSS by `npm run tokens`             |
+| [`public/`](public)  | Bundled Archivo and Fragment Mono fonts with their licences                   |
+| [`config/`](config)  | Shared Vite path aliases                                                      |
+
+### CI and runners
+
+| Workflow                                                                        | Starts on                                                   | What it checks or does                                                                                         | Runner                                                                                   |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [CI](.github/workflows/ci.yml)                                                  | Pull requests, push to `main`, weekly                       | Frontend lint, tokens, tests and build; gitleaks secret scan; Rust dependency policy and licence report; Rust clippy and tests; macOS and Windows compile | `ubuntu-latest`, plus `macos-latest` and `windows-latest` for the compile jobs           |
+| [CodeQL Advanced](.github/workflows/codeql.yml)                                 | Pull requests and pushes to `main`, weekly                  | Code scanning                                                                                                  | `ubuntu-latest`                                                                          |
+| [Windows FFmpeg](.github/workflows/ffmpeg-windows.yml)                          | Pull requests that change the Windows FFmpeg build; called by Release | Builds the Windows FFmpeg sidecars and checks them on Windows                                          | `ubuntu-24.04`, then `windows-latest`                                                    |
+| [Release](.github/workflows/release.yml)                                        | Manual                                                      | Private draft, dependency evidence, universal macOS `.dmg` and Windows installers; never publishes             | `ubuntu-latest`, `macos-latest`, and Windows `[self-hosted, Windows, X64]` by default (or `windows-latest`) |
+| [Audit release draft](.github/workflows/promote-draft.yml)                      | Manual, or called by another workflow                       | Read-only audit of one private release draft                                                                   | `ubuntu-latest`                                                                          |
+| [Publish approved release](.github/workflows/publish-release.yml)               | Manual                                                      | Inspects, then publishes a gated draft from the protected `release-publication` environment                    | `ubuntu-latest`                                                                          |
+| [Delete draft release](.github/workflows/delete-draft.yml)                      | Manual                                                      | Deletes an abandoned draft release, never a published one                                                      | `ubuntu-latest`                                                                          |
+| [Verify historical v1.0.2 model release](.github/workflows/restore-models.yml)  | Manual                                                      | Read-only check of the historical `models-v1` release that v1.0.2 can still reference                          | `ubuntu-latest`                                                                          |
 
 ---
 
@@ -339,6 +441,16 @@ Without platform-signing credentials, private candidates contain an ad-hoc-signe
 If a key is lost or may be compromised, follow [`docs/RUNBOOK-SIGNING-KEYS.md`](docs/RUNBOOK-SIGNING-KEYS.md). To pull or replace a published release, follow [`docs/RUNBOOK-BAD-RELEASE.md`](docs/RUNBOOK-BAD-RELEASE.md).
 
 The private-candidate workflow scopes signing credentials to packaging, removes the imported Windows private key before executing candidate binaries, and uploads generated signatures through the verified draft helper. It deliberately does not generate or publish `latest.json`, and it never publishes the draft. The manual [`publish-release.yml`](.github/workflows/publish-release.yml) workflow first supports a read-only manifest inspection, then permits publication only from a protected `release-publication` environment after the committed gate binds the exact draft, assets, source and approval commits, updater decision, and current UTC release date. It never rebuilds, deletes, or replaces an installer, and it never creates or moves a tag. One person can complete a release: instead of a second reviewer, the workflow requires a wait timer of at least 24 hours on `release-publication` that administrators cannot bypass (deploying only from `main`), an active tag ruleset that restricts creating, moving, and deleting `v*` tags, and a signed annotated release tag at the exact source commit that GitHub reports as verified and whose tagger is the release owner email recorded in the gate. Those are dashboard settings the release owner makes by hand; the workflow reads them back and fails before any release write. Who is on the tag ruleset's bypass list is the one setting the workflow cannot fully check. Follow the exact [candidate-to-publication runbook](docs/V1.2.0-RELEASE-CANDIDATE.md#exact-candidate-to-publication-sequence).
+
+---
+
+## Documentation
+
+- Using DepoAudio: [Changelog](CHANGELOG.md), [your local data](docs/LOCAL-DATA.md), [export record schema](docs/export-manifest.schema.json)
+- Court formats: [SGMCA](docs/SGMCA.md), [DCR](docs/DCR.md), [DigitalCAT / SoundSync `.dm`](docs/formats/dm.md)
+- How it is built: [capability and contract inventory](PARITY.md), [glossary](GLOSSARY.md), [decisions](DECISIONS.md), [packaged-app testing](docs/PACKAGED-APP-TESTING.md)
+- Releasing: [v1.2.0 release candidate](docs/V1.2.0-RELEASE-CANDIDATE.md), [release gate](docs/V1.2.0-RELEASE-GATE.json), [signing keys runbook](docs/RUNBOOK-SIGNING-KEYS.md), [bad release runbook](docs/RUNBOOK-BAD-RELEASE.md)
+- Policy: [security](SECURITY.md), [third-party licenses](THIRD_PARTY_LICENSES.md), [license](LICENSE)
 
 ---
 
