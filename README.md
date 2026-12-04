@@ -1,18 +1,47 @@
-![DepoAudio logo](src-tauri/icons/128x128.png)
+<h1 align="center">DepoAudio</h1>
 
-# DepoAudio
+<p align="center">
+  <b>DepoAudio</b> is a desktop audio converter and reviewer for court reporters and anyone with difficult recordings.<br>
+  It opens and converts proprietary court-recording formats, improves levels and clipping, and keeps cases organized, all on your own device.
+</p>
 
-**Desktop audio converter and reviewer for court reporters and anyone with difficult recordings.**
+<p align="center">
+  <a href="https://depoaudio.com"><img src="https://img.shields.io/badge/website-depoaudio.com-6E4A9E?style=flat-square" alt="Website: depoaudio.com"></a>
+  <a href="https://github.com/DepoStack/depo-audio/actions/workflows/ci.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/DepoStack/depo-audio/actions/workflows/codeql.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL Advanced"></a>
+  <a href="https://github.com/DepoStack/depo-audio/actions/workflows/ffmpeg-windows.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/ffmpeg-windows.yml/badge.svg?branch=main" alt="Windows FFmpeg"></a>
+  <a href="https://github.com/DepoStack/depo-audio/releases/latest"><img src="https://img.shields.io/badge/release-1.0.2-6E4A9E?style=flat-square&logo=github&logoColor=white" alt="Published release: 1.0.2"></a>
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-6E4A9E?style=flat-square" alt="Platform: macOS and Windows">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2F9E44?style=flat-square" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/recordings-local-6E4A9E?style=flat-square" alt="Recordings stay local">
+  <br>
+  <img src="https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white" alt="Tauri 2">
+  <img src="https://img.shields.io/badge/Rust-1.90%2B-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust 1.90+">
+  <img src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 8">
+  <img src="https://img.shields.io/badge/FFmpeg-sidecar-007808?style=flat-square&logo=ffmpeg&logoColor=white" alt="FFmpeg sidecar">
+</p>
 
-Open and convert proprietary court-recording formats, improve levels and clipping, review recordings, and keep cases organized. Recording processing stays on the device.
+<details>
+<summary>Release workflow badges</summary>
+<p align="center">
+  <a href="https://github.com/DepoStack/depo-audio/actions/workflows/release.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/release.yml/badge.svg?branch=main" alt="Release"></a>
+  <a href="https://github.com/DepoStack/depo-audio/actions/workflows/promote-draft.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/promote-draft.yml/badge.svg?branch=main" alt="Audit release draft"></a>
+  <a href="https://github.com/DepoStack/depo-audio/actions/workflows/publish-release.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/publish-release.yml/badge.svg?branch=main" alt="Publish approved release"></a>
+  <a href="https://github.com/DepoStack/depo-audio/actions/workflows/delete-draft.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/delete-draft.yml/badge.svg?branch=main" alt="Delete draft release"></a>
+  <a href="https://github.com/DepoStack/depo-audio/actions/workflows/restore-models.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/restore-models.yml/badge.svg?branch=main" alt="Verify historical v1.0.2 model release"></a>
+</p>
+</details>
 
-[![CI](https://github.com/DepoStack/depo-audio/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml) ![Published release](https://img.shields.io/badge/release-1.0.2-6E4A9E) ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-6E4A9E) ![License](https://img.shields.io/badge/license-MIT-2F9E44) ![Runs](https://img.shields.io/badge/recordings-local-6E4A9E)
-
-[**Download**](../../releases/latest) · [Website](https://depoaudio.com) · [Install guide](https://depoaudio.com/install/) · [Changelog](CHANGELOG.md) · [Report a bug](../../issues)
+<p align="center">
+  <a href="https://github.com/DepoStack/depo-audio/releases/latest"><b>Download</b></a> ·
+  <a href="https://depoaudio.com">Website</a> ·
+  <a href="https://depoaudio.com/install/">Install guide</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/DepoStack/depo-audio/issues">Report a bug</a>
+</p>
 
 ---
-
-## What it does
 
 > **Release truth:** the download link serves published v1.0.2, the latest
 > public release. This branch prepares unpublished v1.2.0, which replaces the
@@ -21,25 +50,25 @@ Open and convert proprietary court-recording formats, improve levels and clippin
 > independently verified
 > ([`docs/V1.2.0-RELEASE-CANDIDATE.md`](docs/V1.2.0-RELEASE-CANDIDATE.md)).
 
-DepoAudio handles the audio side of a deposition or hearing, end to end:
+## ✦ Highlights
 
-- **Convert** court formats (Stenograph SGMCA, FTR `.trm`/`.ftr`/`.tll`, DigitalCAT `.dm`, Liberty / BIS `.dcr`, CourtSmart BWF), standard audio and the audio track of video files to WAV, MP3, FLAC, Opus, M4A or SGMCA (Direct Audio): mix to stereo, keep the channel layout, or split one file per channel and name each by its microphone.
-- **Improve** audio with local, non-learned controls: microphone-channel leveling, clipped-peak repair, high-pass filter, loudness normalization, leading-silence trim and fades.
-- **Proof and listen** in the Player: follow an existing transcript against the audio, flag lines for review, rewind a little on resume, and solo or mute single microphones while you listen.
-- **Organize** every conversion into an auto-filed case library, and pull recordings straight from installed court software.
+- 🎙️ **Converts court formats.** Stenograph SGMCA, FTR `.trm`/`.ftr`/`.tll`, DigitalCAT `.dm`, Liberty / BIS `.dcr` and CourtSmart BWF go in, along with standard audio and the audio track of video files. WAV, MP3, FLAC, Opus, M4A or SGMCA (Direct Audio) come out, mixed to stereo, kept in their channel layout, or split one file per channel and named by microphone.
+- 🎚️ **Improves audio with local, non-learned controls.** Microphone-channel leveling, clipped-peak repair, a high-pass filter, loudness normalization, leading-silence trim and fades. Scan suggests fixes and nothing changes until you apply them.
+- 🎧 **Proof and listen in the Player.** Follow an existing transcript against the audio, flag lines for review, rewind a little on resume, and solo or mute single microphones while you listen.
+- 🗂️ **Organizes every conversion into a case library.** Each output is auto-filed by case, and recordings can be pulled straight from installed court software.
+- 🧾 **An export record beside every output.** `<output>.depoaudio.json` holds SHA-256 hashes of the source and output, the app version and the exact FFmpeg filters and encoder settings. The original recording is never changed.
+- 🔒 **Recordings stay local.** Conversion, playback, analysis and cleanup run on your machine and audio is not uploaded. Optional update checks may use the network. No account or subscription is required.
+- 🚫 **No AI in v1.2.0.** This version has no learned-model processing and does not install or download model files. Local AI is Planned for v2.
+- 🛡️ **Releases pass a gated, manual path.** The build workflow only fills a private draft. Publication runs from a protected environment after the committed release gate binds the exact draft, assets and commits.
 
-> **Recordings stay local.** Conversion, playback, analysis and cleanup run on your machine; audio is not uploaded. Optional update checks may use the network. No account or subscription is required. v1.2.0 has no learned-model ("AI") processing and does not install or download model files; local AI is Planned for v2.
-
----
-
-## Download
+## ✦ Download
 
 | Platform          | Download                                                           |
 | ----------------- | ------------------------------------------------------------------ |
 | **macOS** 13.3+   | Universal `.dmg`: one download runs on Apple Silicon **and** Intel |
 | **Windows** 10/11 | `.msi` installer (or the `-setup.exe` installer)                   |
 
-**[Get the latest release](../../releases/latest)**
+<p align="center"><a href="https://github.com/DepoStack/depo-audio/releases/latest"><b>Get the latest release</b></a></p>
 
 > Code signing, notarization and signed updater artifacts are enabled only when their credentials are configured. v1.2.0 is planned to ship unsigned, so macOS and Windows will warn the first time you open it, and it has no in-app updates: install each new version over the old one. Check each published release's notes for its signing and update state before installing.
 
@@ -60,9 +89,45 @@ Download DepoAudio only from this repository's Releases page. Because the build 
 2. Run the `.msi` or `-setup.exe`. When **Windows protected your PC** appears, click **More info**, then **Run anyway**.
 3. On Windows 10 without WebView2, the installer downloads it from Microsoft, so stay online while it installs.
 
----
+## ✦ Architecture
 
-## How it works
+### How it works
+
+```mermaid
+flowchart LR
+    person(["You"])
+
+    subgraph computer["On your computer"]
+        ui["React 19 window<br/>Convert, Player, Library, Merge"]
+        core["Rust backend, Tauri 2<br/>src-tauri/src"]
+        readers["Court-format readers<br/>SGMCA, FTR, DCR, .dm"]
+        ffmpeg["Bundled FFmpeg and FFprobe"]
+        work[("Private per-run work folder")]
+        sources[("Your recordings<br/>never changed")]
+        outputs[("Converted files<br/>plus export record")]
+        library[("Case library and settings")]
+    end
+
+    updates["Update check<br/>optional, network"]
+
+    person --> ui
+    ui --> core
+    core --> readers
+    core --> ffmpeg
+    core --> library
+    sources --> readers
+    readers -- "temporary audio" --> work
+    work --> ffmpeg
+    sources --> ffmpeg
+    ffmpeg --> outputs
+    core -.-> updates
+```
+
+Everything that touches a recording runs on your computer. The app is a React window on top of a
+Rust backend, and the Rust backend drives bundled FFmpeg and FFprobe programs. Optional update
+checks may use the network; audio is not uploaded.
+
+### One recording, from drop to case library
 
 ```mermaid
 flowchart LR
@@ -76,64 +141,79 @@ flowchart LR
     G --> H([Output + auto-filed<br/>in the case Library])
 ```
 
-Scanning is a bounded, cancellable local analysis pass. FFmpeg performs the selected non-learned signal controls, output format and channel layout. Recording processing remains local.
+Scanning is a bounded, cancellable local analysis pass. FFmpeg performs the selected non-learned
+signal controls, output format and channel layout. Recording processing remains local.
 
----
+### Where it fits
 
-## Features
+```mermaid
+flowchart LR
+    rec(["Court recording<br/>SGMCA, FTR, DCR, BWF, .dm, audio, video"]) --> da["DepoAudio"]
+    da --> cat["CATalyst audio sync<br/>WAV"]
+    da --> other["Other CAT software<br/>WAV"]
+    da --> scopist["Scopist<br/>small MP3"]
+    da --> mics["One file per microphone<br/>WAV"]
+    da --> archive["Archive<br/>FLAC"]
+    da --> small["Smallest file<br/>Opus"]
+```
+
+DepoAudio is a free app with its own name and website. It sits between the court-recording
+software and the people who need the audio next. Converting, improving, playing and organizing
+need no account, and it does not send recordings to other services, so you move the converted file
+to its next stop yourself. The Convert presets are named for those stops.
+
+## ✦ Features
 
 ### Conversion
 
-- **Court and standard formats** in, six formats out (WAV · MP3 · FLAC · Opus · M4A · SGMCA Direct Audio)
-- **Three output modes**: mix to stereo, keep original, or split by channel
-- **Per-channel** labels and volume
-- **Batch** the whole session at once
-- **Presets** named for where the file is going (CATalyst audio sync, other CAT software, scopist, one file per microphone, archive, smallest file), each with the reason for its format; a preset sets only the channel mode and format, never processing
-- **Compare with original**: switch between a converted file and its source at the same position
+- **Court and standard formats** in, six formats out (WAV, MP3, FLAC, Opus, M4A, SGMCA Direct Audio).
+- **Three output modes**: mix to stereo, keep original, or split by channel.
+- **Per-channel** labels and volume.
+- **Batch** the whole session at once.
+- **Presets** named for where the file is going (CATalyst audio sync, other CAT software, scopist, one file per microphone, archive, smallest file), each with the reason for its format. A preset sets only the channel mode and format, never processing.
+- **Compare with original**: switch between a converted file and its source at the same position.
 
 ### Signal cleanup (local, non-learned)
 
-- **Scan** measures channel loudness, peaks, clipping, balance and sample rate; loudness, peaks and clipping come from the first 3 minutes of each file
-- **Scan suggests, you decide**: suggested fixes are marked Recommended and nothing changes until you apply them
-- **Auto-level** balances per-channel loudness from a bounded representative sample
-- **De-clip** distorted peaks, apply a high-pass filter, normalize, trim leading silence, or add fades
-- **Live progress** with a Cancel button; analysis and sidecar operations use bounded samples, timeouts and cancellation paths
+- **Scan** measures channel loudness, peaks, clipping, balance and sample rate. Loudness, peaks and clipping come from the first 3 minutes of each file.
+- **Scan suggests, you decide**: suggested fixes are marked Recommended and nothing changes until you apply them.
+- **Auto-level** balances per-channel loudness from a bounded representative sample.
+- **De-clip** distorted peaks, apply a high-pass filter, normalize, trim leading silence, or add fades.
+- **Live progress** with a Cancel button. Analysis and sidecar operations use bounded samples, timeouts and cancellation paths.
 
 ### Player and proofing
 
-- **Three panes**: playlist and bookmarks on the left, the transcript in the centre, Now Playing with the waveform, listening mix and flags on the right; resize or hide the side panes
-- **Proof a transcript against this recording**: open an existing SRT, WebVTT or timestamped text transcript (for example an ASCII export from your CAT software). The line at the playhead is highlighted and followed; click a line or press Enter to play from it. Adjust the sync if the transcript is ahead or behind, enter the recording's start time for time-of-day stamps, and press F to flag a line for review with a note. Flags export as CSV or text. DepoAudio does not edit transcripts; make corrections in your CAT software
-- Color-coded tracks, **0.5×–2× speed**, **A-B loop**, editable **bookmarks**, full keyboard transport
+- **Three panes**: playlist and bookmarks on the left, the transcript in the centre, and Now Playing with the waveform, listening mix and flags on the right. Resize or hide the side panes.
+- **Proof a transcript against this recording**: open an existing SRT, WebVTT or timestamped text transcript (for example an ASCII export from your CAT software). The line at the playhead is highlighted and followed; click a line or press Enter to play from it. Adjust the sync if the transcript is ahead or behind, enter the recording's start time for time-of-day stamps, and press F to flag a line for review with a note. Flags export as CSV or text. DepoAudio does not edit transcripts; make corrections in your CAT software.
+- Color-coded tracks, **0.5× to 2× speed**, **A-B loop**, editable **bookmarks** and full keyboard transport.
 
 ### Listening tools
 
-- **Backstep**: go back 1, 2, 3 or 5 seconds when you resume (Off until you choose)
-- **Volume** control, saved like playback speed
-- **Separate channels**: a strip per microphone with Mute, Solo and 0–200% volume. These change what you hear only, never the converted files
-- **Playback keys** (off by default): control the Player from chosen keys while you type in CAT software or a word processor, with Hold to play for press-and-hold pedals that send keys
+- **Backstep**: go back 1, 2, 3 or 5 seconds when you resume (Off until you choose).
+- **Volume** control, saved like playback speed.
+- **Separate channels**: a strip per microphone with Mute, Solo and 0 to 200% volume. These change what you hear only, never the converted files.
+- **Playback keys** (off by default): control the Player from chosen keys while you type in CAT software or a word processor, with Hold to play for press-and-hold pedals that send keys.
 
 ### Safety for legal audio
 
-- **An export record beside every output** (`<output>.depoaudio.json`): source and output names (never folders), SHA-256 of both, the app version, the exact FFmpeg filters and encoder settings, the converted audio track and the recording start time when there is one. Schema: [`docs/export-manifest.schema.json`](docs/export-manifest.schema.json)
-- **The audio stays in place**: no added delay, Trim stops at the first sample above the threshold and the export record says how many samples it removed, Keep Original refuses MP3, M4A or Opus that would lose channels, and every step names the first audio track. A conversion that would move or drop audio is refused with a message
-- **The original is never changed**; temporary copies go in a private per-run work folder that is cleared at every launch
-- **Your data**: Settings shows where DepoAudio keeps its data, and lets you back up, restore or clear all of it. DepoAudio does not encrypt local data itself, so keep full-disk encryption on ([`docs/LOCAL-DATA.md`](docs/LOCAL-DATA.md))
-- **Copy diagnostics** copies the app version, operating system, processor type and FFmpeg version only; error messages, file names and folder paths are never included
+- **An export record beside every output** (`<output>.depoaudio.json`): source and output names (never folders), SHA-256 of both, the app version, the exact FFmpeg filters and encoder settings, the converted audio track and the recording start time when there is one. Schema: [`docs/export-manifest.schema.json`](docs/export-manifest.schema.json).
+- **The audio stays in place**: no added delay. Trim stops at the first sample above the threshold and the export record says how many samples it removed. Keep Original refuses MP3, M4A or Opus that would lose channels, and every step names the first audio track. A conversion that would move or drop audio is refused with a message.
+- **The original is never changed.** Temporary copies go in a private per-run work folder that is cleared at every launch.
+- **Your data**: Settings shows where DepoAudio keeps its data, and lets you back up, restore or clear all of it. DepoAudio does not encrypt local data itself, so keep full-disk encryption on ([`docs/LOCAL-DATA.md`](docs/LOCAL-DATA.md)).
+- **Copy diagnostics** copies the app version, operating system, processor type and FFmpeg version only. Error messages, file names and folder paths are never included.
 
 ### Library and detection
 
-- **Case library**: auto-filed by case, with search, archive, inline play and re-export
-- **Court-software detection**: Case CATalyst, FTR Gold, Eclipse, DigitalCAT, CourtSmart
-- **Import jobs** straight from detected directories
+- **Case library**: auto-filed by case, with search, archive, inline play and re-export.
+- **Court-software detection**: Case CATalyst, FTR Gold, Eclipse, DigitalCAT, CourtSmart.
+- **Import jobs** straight from detected directories.
 
 ### General
 
-- **Dark and light** themes (system-aware), in the DepoStack design with the bundled Archivo and Fragment Mono typefaces (no font is fetched from the network)
-- **Updates**: v1.0.2 cannot update itself, so install v1.2.0 by downloading it. Later versions can always be downloaded from GitHub Releases; DepoAudio installs an update itself only from a release that carries a verified update signature
+- **Dark and light** themes (system-aware), with the bundled Archivo and Fragment Mono typefaces. No font is fetched from the network.
+- **Updates**: v1.0.2 cannot update itself, so install v1.2.0 by downloading it. Later versions can always be downloaded from GitHub Releases. DepoAudio installs an update itself only from a release that carries a verified update signature.
 
----
-
-## Supported formats
+## ✦ Supported formats
 
 Status words: **Available** (in this release), **Preview** (works, but tested with synthetic samples only; check the output before relying on it), **Planned** (not in this release).
 
@@ -148,7 +228,7 @@ Status words: **Available** (in this release), **Preview** (works, but tested wi
 | **WAV, MP3, FLAC, M4A, OGG, Opus, WMA, AIF**  | Standard                   | Available    |
 | **Video (MP4, MOV, MKV, AVI, WebM)**          | Audio track extracted      | Available    |
 | **Video (MPG, VOB, TS, MTS, M2TS, WMV, ASF)** | Audio track extracted      | Preview      |
-| **Learned-model (AI) cleanup and analysis**   | —                          | Planned (v2) |
+| **Learned-model (AI) cleanup and analysis**   | None                       | Planned (v2) |
 
 **Closed formats: export to WAV first.** DepoAudio recognizes these files but does not open them. When you add one, it names the software to export it with.
 
@@ -159,66 +239,73 @@ Status words: **Available** (in this release), **Preview** (works, but tested wi
 | **ARF / WRF**               | Cisco Webex         | ARF to MP4 with the Webex Recording Converter, WRF to WMV with the Webex WRF2WMV Converter (Windows only) |
 | **MSV / DVF**               | Sony IC recorder    | Convert to WAV with Sony Digital Voice Editor (no longer offered for download)                            |
 
-The MPG, VOB, TS, MTS, M2TS, WMV and ASF rows are smoke-tested at each
-release with synthetic files carrying MP2, AC-3 or WMAv2 audio. No real
-deposition recording in these containers has been tried yet.
+The MPG, VOB, TS, MTS, M2TS, WMV and ASF rows are smoke-tested at each release with synthetic
+files carrying MP2, AC-3 or WMAv2 audio. No real deposition recording in these containers has been
+tried yet.
 
 **FTR (Preview).** FTR recordings are read as the owner's interoperability notes describe them:
-one AAC stream per microphone (format tag 0x4180) or stereo streams of two
-microphones (0x8180), split by DepoAudio when FFmpeg's native FTR decoder
-cannot take the file as it is. FTR AAC without either flag is refused, as
-FTR's own player refuses it. The recording's start (its TLOC, TUTC or FILE
-time) goes into WAV outputs' BWF start time; the user name and free-text
-chunks are never copied, only noted as present. This has been checked with
-synthetic files and with one sample made by the owner's rebuild tool
-(`scripts/fixtures/trm/vendor-notes-samples/`), not with a recording made by
-FTR.
+one AAC stream per microphone (format tag 0x4180) or stereo streams of two microphones (0x8180),
+split by DepoAudio when FFmpeg's native FTR decoder cannot take the file as it is. FTR AAC without
+either flag is refused, as FTR's own player refuses it. The recording's start (its TLOC, TUTC or
+FILE time) goes into WAV outputs' BWF start time. The user name and free-text chunks are never
+copied, only noted as present. This has been checked with synthetic files and with one sample made
+by the owner's rebuild tool (`scripts/fixtures/trm/vendor-notes-samples/`), not with a recording
+made by FTR.
 
-**SGMCA (multi-session and output in Preview).** An SGMCA (Direct Audio) file can hold several recording sessions; DepoAudio
-reads every one and joins them in order (the gaps between them are not
-kept), and SGMCA files it writes carry the Direct Audio file and segment
-headers with each session's start time. That layout comes from
-owner-supplied interoperability notes and has not yet been confirmed
-against a file CATalyst wrote, nor has CATalyst been shown to open a file
-DepoAudio wrote. See [`docs/SGMCA.md`](docs/SGMCA.md).
+**SGMCA (multi-session and output in Preview).** An SGMCA (Direct Audio) file can hold several
+recording sessions. DepoAudio reads every one and joins them in order (the gaps between them are
+not kept), and SGMCA files it writes carry the Direct Audio file and segment headers with each
+session's start time. That layout comes from owner-supplied interoperability notes and has not yet
+been confirmed against a file CATalyst wrote, nor has CATalyst been shown to open a file DepoAudio
+wrote. See [`docs/SGMCA.md`](docs/SGMCA.md).
 
 **DCR (Preview).** DCR support reads Liberty / BIS Digital recordings and has been tested with
-synthetic files only, including two synthetic tones the owner made with a
-rebuild tool. The layout it reads comes from owner-supplied interoperability
-notes and has not been confirmed against a recording made by the vendor's
-software (see `docs/DCR.md`). Redactions marked in the recording are applied:
-skipped segments are left out and blacked-out ones are silent.
-Password-protected sections are silent in the output, with a warning before
-export. The recording's checksums are checked and the result is shown.
-Speex audio, other unknown codecs and recordings whose layout DepoAudio cannot
-follow are refused with a message; export those to WAV in the software that
-recorded them. A `.dcr` without the Liberty / BIS Digital signature gets
-export guidance, and a camera raw image named `.dcr` is called out as an
-image.
+synthetic files only, including two synthetic tones the owner made with a rebuild tool. The layout
+it reads comes from owner-supplied interoperability notes and has not been confirmed against a
+recording made by the vendor's software (see [`docs/DCR.md`](docs/DCR.md)). Redactions marked in
+the recording are applied: skipped segments are left out and blacked-out ones are silent.
+Password-protected sections are silent in the output, with a warning before export. The
+recording's checksums are checked and the result is shown. Speex audio, other unknown codecs and
+recordings whose layout DepoAudio cannot follow are refused with a message; export those to WAV in
+the software that recorded them. A `.dcr` without the Liberty / BIS Digital signature gets export
+guidance, and a camera raw image named `.dcr` is called out as an image.
 
-**DigitalCAT / SoundSync `.dm` (Preview).** DepoAudio reads the audio inside into a
-temporary WAV for FFmpeg, skips blocks that were recorded over, keeps the
-audio in file order and stops at a short block, where the notes say
-SoundSync's player stops; anything left out is reported. A `.bmf` marker file
-beside it is counted in the export record, without its text. It has been
-tested with synthetic files only, built from owner-supplied notes on the
-layout ([`docs/formats/dm.md`](docs/formats/dm.md)) that have not yet been
-checked against a file SoundSync recorded.
+**DigitalCAT / SoundSync `.dm` (Preview).** DepoAudio reads the audio inside into a temporary WAV
+for FFmpeg, skips blocks that were recorded over, keeps the audio in file order and stops at a
+short block, where the notes say SoundSync's player stops. Anything left out is reported. A `.bmf`
+marker file beside it is counted in the export record, without its text. It has been tested with
+synthetic files only, built from owner-supplied notes on the layout
+([`docs/formats/dm.md`](docs/formats/dm.md)) that have not yet been checked against a file
+SoundSync recorded.
 
----
+## ✦ Learned-model boundary
 
-## Learned-model boundary
+There is no AI or learned-model processing in v1.2.0; local AI is Planned for v2. The history of
+the public `models-v1` release, which v1.0.2 can still reference, is in
+[`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md#historical-model-inventory-and-non-distribution-boundary).
 
-No AI or learned-model processing in v1.2.0; local AI is Planned for v2. The history of the public `models-v1` release, which v1.0.2 can still reference, is in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md#historical-model-inventory-and-non-distribution-boundary).
+## ✦ Stack
 
----
+- **[Tauri 2](https://v2.tauri.app)** desktop shell with a **[Rust](https://www.rust-lang.org)** backend in `src-tauri/` (Rust 1.90+).
+- **[React 19](https://react.dev)** frontend built with **[Vite](https://vite.dev)**.
+- **[FFmpeg and FFprobe](https://ffmpeg.org)** bundled as sidecars, with the native `ftr` decoder.
+- **[Vitest](https://vitest.dev)**, ESLint and Prettier for the frontend, `cargo test`, clippy and [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) for Rust.
+- Bundled **Archivo** and **Fragment Mono** fonts in `public/`, and design tokens in `design/tokens.json`.
 
-## Development
+See [`PARITY.md`](PARITY.md) for the full capability and contract inventory that the
+characterization tests pin.
+
+## ✦ Development
 
 ### Prerequisites
 
-- [Rust](https://rustup.rs/) 1.90+ · [Node.js](https://nodejs.org/) 22.12+ · [Tauri CLI](https://v2.tauri.app/start/prerequisites/) (`cargo install tauri-cli`)
-- Windows builds also require Visual Studio 2022 Build Tools with the **Desktop development with C++** workload and a Windows SDK; Rust's MSVC target needs their `link.exe` and import libraries.
+| Tool                                                               | Version                                                                     | Where it is set                                       |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------------------------------- |
+| [Rust](https://rustup.rs/)                                         | 1.90+                                                                       | `rust-version` in `src-tauri/Cargo.toml`              |
+| [Node.js](https://nodejs.org/)                                     | 22.12+                                                                      | `engines` in `package.json`                           |
+| [Tauri CLI](https://v2.tauri.app/start/prerequisites/)             | 2 (`cargo install tauri-cli`)                                               | `@tauri-apps/cli` in `package.json`                   |
+| Visual Studio 2022 Build Tools (Windows builds only)               | **Desktop development with C++** workload and a Windows SDK                | Rust's MSVC target needs their `link.exe` and import libraries |
+| FFmpeg and FFprobe                                                 | Sidecars with the native `ftr` decoder                                      | [FFmpeg sidecars](#ffmpeg-sidecars) below             |
 
 ### FFmpeg sidecars
 
@@ -230,25 +317,57 @@ Place FFmpeg/FFprobe binaries in `src-tauri/binaries/` with target-triple names 
 | macOS Intel | `ffmpeg-x86_64-apple-darwin`, `ffprobe-x86_64-apple-darwin`               |
 | Windows x64 | `ffmpeg-x86_64-pc-windows-msvc.exe`, `ffprobe-x86_64-pc-windows-msvc.exe` |
 
-For local development, `scripts/setup-dev.sh` can stage system FFmpeg binaries;
-confirm the staged build exposes the native `ftr` decoder. Release sidecars are
-created only by the reviewed, hash-pinned release workflow.
+For local development, `scripts/setup-dev.sh` can stage system FFmpeg binaries; confirm the staged
+build exposes the native `ftr` decoder. Release sidecars are created only by the reviewed,
+hash-pinned release workflow.
 
-### Run & build
+### Run and build
 
-```bash
-npm ci
-npm run tauri dev     # develop
-npm run tauri build   # package installers
-```
+1. Install the JavaScript dependencies:
+   ```bash
+   npm ci
+   ```
+2. Stage FFmpeg sidecars for your platform (macOS or Linux; place them by hand on Windows, see the table above):
+   ```bash
+   bash scripts/setup-dev.sh
+   ```
+3. Run the app in development:
+   ```bash
+   npm run tauri dev
+   ```
+4. Run the tests, or every quality gate below in CI order:
+   ```bash
+   npm test
+   npm run ci:local
+   ```
+5. Package installers:
+   ```bash
+   npm run tauri build
+   ```
 
-### Quality gates
+## ✦ Commands
 
-`npm run ci:local` runs every check below in CI order, stops on the first
-failure, and writes a JSON evidence file to `.ci-evidence/`. It needs
-`cargo-deny`, the Tauri system libraries, and an `ffmpeg`/`ffprobe` on `PATH`
-(it stages them as temporary sidecars and removes them afterwards). The
-individual commands are:
+| Command | Action |
+|---|---|
+| `npm ci` | Install the lockfile-pinned JavaScript dependencies |
+| `bash scripts/setup-dev.sh` | Stage system FFmpeg binaries as sidecars (macOS or Linux) |
+| `npm run tauri dev` | Run the app in development |
+| `npm run tauri build` | Package installers |
+| `npm test` | Run the Vitest suite |
+| `npm run ci:local` | Every quality gate in CI order, with a JSON evidence file in `.ci-evidence/` |
+| `npm run release:check` | Release contract, model-distribution, fixture, notices and release-script self-tests |
+| `npm run lint` / `npm run format:check` | ESLint and Prettier checks on `src/` |
+| `npm run build` | Vite build of the desktop frontend |
+| `npm run size:check` | Deterministic size check of the emitted frontend |
+| `npm run tokens` | Build `design/tokens.json` into CSS |
+| `cargo test --locked --manifest-path src-tauri/Cargo.toml` | Rust tests |
+
+## ✦ Quality gates
+
+`npm run ci:local` runs every check below in CI order, stops on the first failure, and writes a
+JSON evidence file to `.ci-evidence/`. It needs `cargo-deny`, the Tauri system libraries, and an
+`ffmpeg`/`ffprobe` on `PATH` (it stages them as temporary sidecars and removes them afterwards).
+The individual commands are:
 
 ```bash
 npm run release:check
@@ -262,57 +381,37 @@ cargo deny --manifest-path src-tauri/Cargo.toml --locked --all-features check ba
 gitleaks git --no-banner --redact --exit-code 1 --log-opts=--all .   # skipped by ci:local if not installed
 ```
 
-The deterministic size check protects the emitted desktop frontend from accidental JavaScript or CSS growth. Rust
-license, source, and dependency policy lives in [`deny.toml`](deny.toml). Native binaries and installer payloads require
-the separate evidence ledger in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md); a green Cargo check is not
-redistribution clearance for those artifacts. The release check also proves the compiled application graph of the version being released,
-packaged resources, active setup paths, and user interface contain no learned-model distribution or execution path.
-The proposed packaged-app automation remains deferred until
-its dependency graph passes the documented gate in [`docs/PACKAGED-APP-TESTING.md`](docs/PACKAGED-APP-TESTING.md).
+The deterministic size check protects the emitted desktop frontend from accidental JavaScript or
+CSS growth. Rust license, source and dependency policy lives in [`deny.toml`](deny.toml). Native
+binaries and installer payloads require the separate evidence ledger in
+[`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md); a green Cargo check is not redistribution
+clearance for those artifacts. The release check also proves that the compiled application graph
+of the version being released, packaged resources, active setup paths and user interface contain
+no learned-model distribution or execution path. The proposed packaged-app automation remains
+deferred until its dependency graph passes the documented gate in
+[`docs/PACKAGED-APP-TESTING.md`](docs/PACKAGED-APP-TESTING.md).
 
-Hosted CI also runs weekly on `main`, so an expiring exception or a new advisory turns it red without a push. GitHub
-turns off scheduled workflows on a public repository after 60 days with no repository activity, and nothing here
-notices when that happens. Until the platform alerting follow-up checks that the CI workflow is still enabled, the
-release owner should confirm it on the Actions page (or with `gh workflow list --all`, where its state then reads
-`disabled_inactivity`) and re-enable it after a quiet spell; `npm run ci:local` gives the same result at any time.
+Hosted CI also runs weekly on `main`, so an expiring exception or a new advisory turns it red
+without a push. GitHub turns off scheduled workflows on a public repository after 60 days with no
+repository activity, and nothing here notices when that happens. Until the platform alerting
+follow-up checks that the CI workflow is still enabled, the release owner should confirm it on the
+Actions page (or with `gh workflow list --all`, where its state then reads `disabled_inactivity`)
+and re-enable it after a quiet spell. `npm run ci:local` gives the same result at any time.
 
-### Project layout
+## ✦ CI and runners
 
-```
-src/                     # React 19 frontend
-  components/
-    Convert/  Player/  Library/  common/  ui/
-    Merge/               # Merge tab: sync and merge two to four recordings
-  hooks/                 # theme, prefs, conversion
-  lib/                   # player, proofing, waveform, local-data helpers
-  App.jsx                # app shell: sidebar nav (Convert · Player · Library) and Settings
-src-tauri/               # Rust backend (Tauri 2)
-  src/
-    analysis.rs          # bounded non-learned Scan observations
-    dm.rs bmf.rs         # DigitalCAT / SoundSync .dm reader, .bmf marker counts (Preview)
-    dcr.rs               # Liberty / BIS Digital .dcr reader (Preview)
-    trm.rs               # FTR layout reader and channel splitter (Preview)
-    sgmca.rs             # SGMCA Direct Audio reader and writer
-    workdir.rs           # private per-run work folder for temporary audio
-    conversion.rs        # validated local FFmpeg conversion pipeline
-    ffmpeg.rs            # sidecar + filter chain      merge.rs / merge_engine.rs (Merge)
-    manifest.rs          # <output>.depoaudio.json export record
-    models.rs            # deletion-only cleanup of model files left by v1.0.2
-    catdetect.rs         # court-software detection     safety.rs / helpers.rs
-    localdata.rs         # Your data: storage list, zip backup/import, clear all
-    commands.rs types.rs persistence.rs
-  binaries/              # FFmpeg/FFprobe sidecars (not committed)
-  resources/third-party/ # deterministic bundled dependency notices
-.github/workflows/       # CI + release builds
-```
+| Workflow                                                                        | Starts on                                                   | What it checks or does                                                                                         | Runner                                                                                   |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [CI](.github/workflows/ci.yml)                                                  | Pull requests, push to `main`, weekly                       | Frontend lint, tokens, tests and build; gitleaks secret scan; Rust dependency policy and licence report; Rust clippy and tests; macOS and Windows compile | `ubuntu-latest`, plus `macos-latest` and `windows-latest` for the compile jobs           |
+| [CodeQL Advanced](.github/workflows/codeql.yml)                                 | Pull requests and pushes to `main`, weekly                  | Code scanning                                                                                                  | `ubuntu-latest`                                                                          |
+| [Windows FFmpeg](.github/workflows/ffmpeg-windows.yml)                          | Pull requests that change the Windows FFmpeg build; called by Release | Builds the Windows FFmpeg sidecars and checks them on Windows                                          | `ubuntu-24.04`, then `windows-latest`                                                    |
+| [Release](.github/workflows/release.yml)                                        | Manual                                                      | Private draft, dependency evidence, universal macOS `.dmg` and Windows installers; never publishes             | `ubuntu-latest`, `macos-latest`, and Windows `[self-hosted, Windows, X64]` by default (or `windows-latest`) |
+| [Audit release draft](.github/workflows/promote-draft.yml)                      | Manual, or called by another workflow                       | Read-only audit of one private release draft                                                                   | `ubuntu-latest`                                                                          |
+| [Publish approved release](.github/workflows/publish-release.yml)               | Manual                                                      | Inspects, then publishes a gated draft from the protected `release-publication` environment                    | `ubuntu-latest`                                                                          |
+| [Delete draft release](.github/workflows/delete-draft.yml)                      | Manual                                                      | Deletes an abandoned draft release, never a published one                                                      | `ubuntu-latest`                                                                          |
+| [Verify historical v1.0.2 model release](.github/workflows/restore-models.yml)  | Manual                                                      | Read-only check of the historical `models-v1` release that v1.0.2 can still reference                          | `ubuntu-latest`                                                                          |
 
-**Stack:** Tauri 2 · Rust · React 19 · Vite · FFmpeg
-
-See [`PARITY.md`](PARITY.md) for the full capability/contract inventory that the characterization tests pin.
-
----
-
-## Releasing
+## ✦ Releasing
 
 After the intended release commit is merged to `main`, dispatch the release workflow with a tag matching `version` in `src-tauri/tauri.conf.json`:
 
@@ -320,15 +419,28 @@ After the intended release commit is merged to `main`, dispatch the release work
 gh workflow run release.yml --ref main -f tag=vX.Y.Z -f windows_runner=self-hosted
 ```
 
-GitHub Actions verifies the private-candidate contract and creates one commit-bound **private draft** before building. A retry may reuse that draft only when it is still empty, bound to the exact same commit, and retains the canonical name, changelog notes, and prerelease state; stale, populated, altered, or duplicate same-tag drafts fail closed for manual reconciliation. The workflow regenerates commit-bound dependency evidence, builds a **universal macOS** `.dmg` and both **Windows** installers, tests the extracted downloadable containers, and routes every installer and evidence upload through a helper that rechecks the exact draft ID, tag, source commit, private state, and asset-name uniqueness. The Tauri action runs in build-only mode with no release ID, tag, or GitHub token, so it cannot replace release assets. Signing, notarization, and updater signatures are enabled independently only when their complete credential sets are present.
+GitHub Actions verifies the private-candidate contract and creates one commit-bound **private
+draft** before building. A retry may reuse that draft only when it is still empty, bound to the
+exact same commit, and retains the canonical name, changelog notes and prerelease state. Stale,
+populated, altered or duplicate same-tag drafts fail closed for manual reconciliation. The
+workflow regenerates commit-bound dependency evidence, builds a **universal macOS** `.dmg` and both
+**Windows** installers, tests the extracted downloadable containers, and routes every installer and
+evidence upload through a helper that rechecks the exact draft ID, tag, source commit, private
+state and asset-name uniqueness. The Tauri action runs in build-only mode with no release ID, tag
+or GitHub token, so it cannot replace release assets. Signing, notarization and updater signatures
+are enabled independently only when their complete credential sets are present.
 
-> **The build workflow never publishes.** Its last job requires the exact MSI, NSIS EXE, DMG, versioned universal app archive, inventories, source evidence, notices, SBOMs, and toolchain record to remain on the same private draft. GitHub requires release-level token access even to read that draft, so that job's inline audit receives `contents: write`; the release contract rejects upload, edit, delete, and publish commands in that job. It rejects `latest.json`; signed updater metadata belongs to a separate publication-approval step after exact-asset installation tests. Do not use GitHub's manual Publish button while any entry in the release gate (`docs/V<version>-RELEASE-GATE.json`, currently [`docs/V1.2.0-RELEASE-GATE.json`](docs/V1.2.0-RELEASE-GATE.json)) is open.
+> **The build workflow never publishes.** Its last job requires the exact MSI, NSIS EXE, DMG, versioned universal app archive, inventories, source evidence, notices, SBOMs and toolchain record to remain on the same private draft. GitHub requires release-level token access even to read that draft, so that job's inline audit receives `contents: write`; the release contract rejects upload, edit, delete and publish commands in that job. It rejects `latest.json`; signed updater metadata belongs to a separate publication-approval step after exact-asset installation tests. Do not use GitHub's manual Publish button while any entry in the release gate (`docs/V<version>-RELEASE-GATE.json`, currently [`docs/V1.2.0-RELEASE-GATE.json`](docs/V1.2.0-RELEASE-GATE.json)) is open.
 
 ### Release signing configuration (one-time)
 
-Without platform-signing credentials, private candidates contain an ad-hoc-signed macOS app and unsigned Windows installers. Without a verified updater keypair, the release overlay omits the updater endpoint and generates no updater signatures. Neither state is publication approval; record and accept the exact artifact state through the release gate. Local/development builds intentionally contain no updater key or endpoint.
+Without platform-signing credentials, private candidates contain an ad-hoc-signed macOS app and
+unsigned Windows installers. Without a verified updater keypair, the release overlay omits the
+updater endpoint and generates no updater signatures. Neither state is publication approval;
+record and accept the exact artifact state through the release gate. Local and development builds
+intentionally contain no updater key or endpoint.
 
-1. **Generate a keypair** (keep the private key safe — losing it means you can't ship updates):
+1. **Generate a keypair.** Keep the private key safe, because losing it means you can't ship updates:
    ```bash
    npx tauri signer generate -w ~/.tauri/depoaudio.key
    ```
@@ -338,10 +450,76 @@ Without platform-signing credentials, private candidates contain an ad-hoc-signe
 
 If a key is lost or may be compromised, follow [`docs/RUNBOOK-SIGNING-KEYS.md`](docs/RUNBOOK-SIGNING-KEYS.md). To pull or replace a published release, follow [`docs/RUNBOOK-BAD-RELEASE.md`](docs/RUNBOOK-BAD-RELEASE.md).
 
-The private-candidate workflow scopes signing credentials to packaging, removes the imported Windows private key before executing candidate binaries, and uploads generated signatures through the verified draft helper. It deliberately does not generate or publish `latest.json`, and it never publishes the draft. The manual [`publish-release.yml`](.github/workflows/publish-release.yml) workflow first supports a read-only manifest inspection, then permits publication only from a protected `release-publication` environment after the committed gate binds the exact draft, assets, source and approval commits, updater decision, and current UTC release date. It never rebuilds, deletes, or replaces an installer, and it never creates or moves a tag. One person can complete a release: instead of a second reviewer, the workflow requires a wait timer of at least 24 hours on `release-publication` that administrators cannot bypass (deploying only from `main`), an active tag ruleset that restricts creating, moving, and deleting `v*` tags, and a signed annotated release tag at the exact source commit that GitHub reports as verified and whose tagger is the release owner email recorded in the gate. Those are dashboard settings the release owner makes by hand; the workflow reads them back and fails before any release write. Who is on the tag ruleset's bypass list is the one setting the workflow cannot fully check. Follow the exact [candidate-to-publication runbook](docs/V1.2.0-RELEASE-CANDIDATE.md#exact-candidate-to-publication-sequence).
+The private-candidate workflow scopes signing credentials to packaging, removes the imported
+Windows private key before executing candidate binaries, and uploads generated signatures through
+the verified draft helper. It deliberately does not generate or publish `latest.json`, and it never
+publishes the draft. The manual [`publish-release.yml`](.github/workflows/publish-release.yml)
+workflow first supports a read-only manifest inspection, then permits publication only from a
+protected `release-publication` environment after the committed gate binds the exact draft,
+assets, source and approval commits, updater decision, and current UTC release date. It never
+rebuilds, deletes or replaces an installer, and it never creates or moves a tag.
+
+One person can complete a release. Instead of a second reviewer, the workflow requires three
+things: a wait timer of at least 24 hours on `release-publication` that administrators cannot
+bypass (deploying only from `main`); an active tag ruleset that restricts creating, moving and
+deleting `v*` tags; and a signed annotated release tag at the exact source commit that GitHub
+reports as verified and whose tagger is the release owner email recorded in the gate. Those are
+dashboard settings the release owner makes by hand. The workflow reads them back and fails before
+any release write. Who is on the tag ruleset's bypass list is the one setting the workflow cannot
+fully check. Follow the exact
+[candidate-to-publication runbook](docs/V1.2.0-RELEASE-CANDIDATE.md#exact-candidate-to-publication-sequence).
+
+## ✦ Docs
+
+- **Using DepoAudio:** [Changelog](CHANGELOG.md), [your local data](docs/LOCAL-DATA.md), [export record schema](docs/export-manifest.schema.json)
+- **Court formats:** [SGMCA](docs/SGMCA.md), [DCR](docs/DCR.md), [DigitalCAT / SoundSync `.dm`](docs/formats/dm.md)
+- **How it is built:** [capability and contract inventory](PARITY.md), [glossary](GLOSSARY.md), [decisions](DECISIONS.md), [packaged-app testing](docs/PACKAGED-APP-TESTING.md)
+- **Releasing:** [v1.2.0 release candidate](docs/V1.2.0-RELEASE-CANDIDATE.md), [release gate](docs/V1.2.0-RELEASE-GATE.json), [signing keys runbook](docs/RUNBOOK-SIGNING-KEYS.md), [bad release runbook](docs/RUNBOOK-BAD-RELEASE.md)
+- **Policy:** [security](SECURITY.md), [third-party licenses](THIRD_PARTY_LICENSES.md), [license](LICENSE)
+
+## ✦ Project map
+
+```text
+src/                     # React 19 frontend
+├── components/
+│   ├── Convert/ Player/ Library/ common/ ui/
+│   └── Merge/           # Merge tab: sync and merge two to four recordings
+├── hooks/               # theme, prefs, conversion
+├── lib/                 # player, proofing, waveform, local-data helpers
+└── App.jsx              # app shell: sidebar nav (Convert · Player · Library · Merge) and Settings
+src-tauri/               # Rust backend (Tauri 2)
+├── src/
+│   ├── analysis.rs      # bounded non-learned Scan observations
+│   ├── dm.rs bmf.rs     # DigitalCAT / SoundSync .dm reader, .bmf marker counts (Preview)
+│   ├── dcr.rs           # Liberty / BIS Digital .dcr reader (Preview)
+│   ├── trm.rs           # FTR layout reader and channel splitter (Preview)
+│   ├── sgmca.rs         # SGMCA Direct Audio reader and writer
+│   ├── workdir.rs       # private per-run work folder for temporary audio
+│   ├── conversion.rs    # validated local FFmpeg conversion pipeline
+│   ├── ffmpeg.rs        # sidecar + filter chain
+│   ├── merge.rs merge_engine.rs   # Merge
+│   ├── manifest.rs      # <output>.depoaudio.json export record
+│   ├── models.rs        # deletion-only cleanup of model files left by v1.0.2
+│   ├── catdetect.rs     # court-software detection
+│   ├── safety.rs helpers.rs
+│   ├── localdata.rs     # Your data: storage list, zip backup/import, clear all
+│   └── commands.rs types.rs persistence.rs
+├── binaries/            # FFmpeg/FFprobe sidecars (not committed)
+└── resources/third-party/  # deterministic bundled dependency notices
+docs/                    # format notes, local-data guide, runbooks, release candidate and gate records
+scripts/                 # dev setup, FFmpeg builds, release checks, notices, packaged-app smoke tests
+design/                  # design tokens (tokens.json), built into CSS by `npm run tokens`
+public/                  # bundled Archivo and Fragment Mono fonts with their licences
+config/                  # shared Vite path aliases
+.github/workflows/       # CI and release builds
+```
+
+## ✦ License
+
+[MIT](LICENSE) © Andrew Mayes
 
 ---
 
-## License
-
-[MIT](LICENSE) © Andrew Mayes
+> Recordings stay local. DepoAudio never changes the original file, and it does not encrypt its own
+> data, so keep full-disk encryption on for any machine that holds case audio
+> ([`docs/LOCAL-DATA.md`](docs/LOCAL-DATA.md)).
