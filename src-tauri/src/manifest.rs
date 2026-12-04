@@ -821,13 +821,31 @@ pub(crate) struct OutputFacts<'a> {
 
 /// The header a finished WAV output was written with, from its first four
 /// bytes: `RIFF` is "riff", `RF64` is "rf64". Anything else is an error, so
-/// the record never names a header that is not in the file.
+/// the record never names a header that is not in the file. A plain RIFF file
+/// too large for its 32-bit size fields is an error too: its header cannot
+/// state its length, so it is never recorded as a valid WAV.
 pub(crate) fn wav_header_kind(path: &Path) -> Result<&'static str, String> {
     let mut magic = [0u8; 4];
-    fs::File::open(path)
-        .and_then(|mut file| file.read_exact(&mut magic))
+    let mut file = fs::File::open(path).map_err(|error| format!("Could not read the WAV output's header: {error}"))?;
+    file.read_exact(&mut magic)
         .map_err(|error| format!("Could not read the WAV output's header: {error}"))?;
-    match &magic {
+    let len = file
+        .metadata()
+        .map_err(|error| format!("Could not read the WAV output's size: {error}"))?
+        .len();
+    wav_header_kind_of(&magic, len)
+}
+
+/// The largest plain RIFF file: its RIFF size field (file length minus the
+/// 8-byte `RIFF` and size header) is 32 bits.
+pub(crate) const RIFF_MAX_FILE_BYTES: u64 = u32::MAX as u64 + 8;
+
+pub(crate) fn wav_header_kind_of(magic: &[u8; 4], file_len: u64) -> Result<&'static str, String> {
+    match magic {
+        b"RIFF" if file_len > RIFF_MAX_FILE_BYTES => Err(
+            "The WAV output is larger than 4 GiB but was written with a plain RIFF header, which cannot record its size, so it was removed. Convert it again, or choose FLAC."
+                .into(),
+        ),
         b"RIFF" => Ok("riff"),
         b"RF64" => Ok("rf64"),
         _ => Err("The WAV output does not start with a RIFF or RF64 header.".into()),
@@ -2066,6 +2084,27 @@ pub(crate) mod tests {
             assert!(wav_header_kind(&path).is_err(), "{name}");
         }
         assert!(wav_header_kind(&dir.0.join("missing.wav")).is_err());
+    }
+
+    #[test]
+    fn plain_riff_past_its_size_fields_is_never_recorded_as_valid() {
+        assert_eq!(wav_header_kind_of(b"RIFF", RIFF_MAX_FILE_BYTES), Ok("riff"));
+        let too_big = wav_header_kind_of(b"RIFF", RIFF_MAX_FILE_BYTES + 1).unwrap_err();
+        assert!(too_big.contains("larger than 4 GiB"), "{too_big}");
+        assert_eq!(wav_header_kind_of(b"RF64", RIFF_MAX_FILE_BYTES + 1), Ok("rf64"));
+        assert_eq!(wav_header_kind_of(b"RF64", 5 * 1024 * 1024 * 1024), Ok("rf64"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_sparse_riff_file_past_4_gib_is_refused() {
+        let dir = TestDir::new();
+        let path = dir.0.join("big.wav");
+        let mut file = fs::File::create(&path).unwrap();
+        std::io::Write::write_all(&mut file, b"RIFF\xff\xff\xff\xffWAVE").unwrap();
+        file.set_len(RIFF_MAX_FILE_BYTES + 1).unwrap();
+        drop(file);
+        assert!(wav_header_kind(&path).is_err());
     }
 
     #[test]

@@ -44,7 +44,7 @@ describe('usePreferences hydration', () => {
     unmount()
   })
 
-  it('turns auto-level off when switching to keep-channel mode', async () => {
+  it('keeps auto-level through keep-channel mode, ignoring changes while there', async () => {
     invoke.mockImplementation(command =>
       command === 'prefs_get'
         ? Promise.resolve({ mode: 'stereo', format: 'wav', autoLevel: true })
@@ -55,12 +55,34 @@ describe('usePreferences hydration', () => {
     await waitFor(() => expect(result.current.prefsReady).toBe(true))
     expect(result.current.autoLevel).toBe(true)
 
+    // Keep Original ignores auto-leveling; it does not clear the choice.
     act(() => result.current.setMode('keep'))
     expect(result.current.mode).toBe('keep')
-    expect(result.current.autoLevel).toBe(false)
+    expect(result.current.autoLevel).toBe(true)
 
-    act(() => result.current.setAutoLevel(true))
-    expect(result.current.autoLevel).toBe(false)
+    // The toggle is disabled in Keep Original, and a stray call changes nothing.
+    act(() => result.current.setAutoLevel(false))
+    expect(result.current.autoLevel).toBe(true)
+
+    act(() => result.current.setMode('stereo'))
+    expect(result.current.autoLevel).toBe(true)
+    unmount()
+  })
+
+  it('remembers auto-level when the saved mode is keep-channel', async () => {
+    invoke.mockImplementation(command =>
+      command === 'prefs_get'
+        ? Promise.resolve({ mode: 'keep', format: 'flac', autoLevel: true })
+        : Promise.resolve(true),
+    )
+
+    const { result, unmount } = renderHook(() => usePreferences())
+    await waitFor(() => expect(result.current.prefsReady).toBe(true))
+    expect(result.current.mode).toBe('keep')
+    expect(result.current.autoLevel).toBe(true)
+
+    act(() => result.current.setMode('split'))
+    expect(result.current.autoLevel).toBe(true)
     unmount()
   })
 

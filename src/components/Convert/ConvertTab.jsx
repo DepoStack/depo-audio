@@ -238,9 +238,10 @@ export default function ConvertTab({
     }
   }
 
+  // Keep Original ignores Balance Microphone Levels without turning it off,
+  // so a preset or a mode change never clears processing on its own.
   const handleModeChange = nextMode => {
     setMode(nextMode)
-    if (nextMode === 'keep') setAutoLevel(false)
   }
 
   // A scan outliving this tab (unmount on tab switch) must stop computing —
