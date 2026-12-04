@@ -39,19 +39,21 @@ export default function usePreferences() {
   const modeRef = useRef(mode)
 
   // Keeping the original channel layout and cross-channel auto-leveling are
-  // mutually exclusive. Centralize the transition so every UI caller clears
-  // the incompatible option immediately.
+  // mutually exclusive. Keep Original ignores auto-leveling rather than
+  // clearing it: the person's choice comes back when they leave Keep Original,
+  // and every reader (the Convert tab, a conversion, the saved preferences
+  // in use) treats it as off while Keep Original is chosen.
   const setMode = useCallback(nextMode => {
     const resolvedMode = typeof nextMode === 'function' ? nextMode(modeRef.current) : nextMode
     modeRef.current = resolvedMode
     setModeState(resolvedMode)
-    if (resolvedMode === 'keep') setAutoLevelState(false)
   }, [])
 
   const setAutoLevel = useCallback(nextValue => {
     setAutoLevelState(currentValue => {
+      if (modeRef.current === 'keep') return currentValue
       const resolvedValue = typeof nextValue === 'function' ? nextValue(currentValue) : nextValue
-      return modeRef.current === 'keep' ? false : Boolean(resolvedValue)
+      return Boolean(resolvedValue)
     })
   }, [])
 
@@ -80,7 +82,7 @@ export default function usePreferences() {
         setFade(!!p.fade)
         setFadeDur(p.fadeDur ?? 0.5)
         setHpf(!!p.hpf)
-        setAutoLevelState(startMode !== 'keep' && !!p.autoLevel)
+        setAutoLevelState(!!p.autoLevel)
         setDeclip(!!p.declip)
         // Advanced settings
         if (p.hpfCutoff != null) setHpfCutoff(p.hpfCutoff)
@@ -122,7 +124,7 @@ export default function usePreferences() {
           fade,
           fadeDur,
           hpf,
-          autoLevel: mode !== 'keep' && autoLevel,
+          autoLevel,
           declip,
           hpfCutoff,
           normalizeLufs,

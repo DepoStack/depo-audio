@@ -427,4 +427,17 @@ describe('conversion results', () => {
     await act(async () => batch)
     expect(result.current.jobs[file.path]).toMatchObject({ status: 'done', trimmed })
   })
+  it.each([
+    ['keep', false],
+    ['stereo', true],
+    ['split', true],
+  ])('sends auto-level only when the mode can use it (%s)', async (mode, sent) => {
+    const file = { path: '/case/source.wav', name: 'source.wav' }
+    const { result } = renderHook(() => useConversion())
+    act(() => {
+      result.current.startConversion(conversionOptions([file], { mode, autoLevel: true }))
+    })
+    await waitFor(() => expect(invoke.mock.calls.some(([command]) => command === 'convert')).toBe(true))
+    expect(invoke.mock.calls.find(([command]) => command === 'convert')[1].job.autoLevel).toBe(sent)
+  })
 })

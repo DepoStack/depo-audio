@@ -1198,6 +1198,8 @@ pub(crate) fn wav_estimated_bytes(duration_secs: Option<f64>, channels: Option<u
 /// and RF64 once it outgrows them, but it also reserves room for the RF64
 /// size chunk with a JUNK chunk before `fmt `. Every other WAV gets no RF64
 /// option, so its header stays the plain RIFF layout earlier versions wrote.
+/// If the estimate was too low and a plain RIFF output still passes 4 GiB,
+/// `manifest::wav_header_kind` refuses it, so it is never recorded as valid.
 pub(crate) fn wav_rf64_args(estimated_bytes: Option<u64>) -> Vec<String> {
     match estimated_bytes {
         Some(bytes) if bytes < RF64_ESTIMATE_BYTES => Vec::new(),

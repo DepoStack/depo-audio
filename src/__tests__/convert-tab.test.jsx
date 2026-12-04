@@ -500,7 +500,7 @@ describe('ConvertTab preset picker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Keep processing on and use this preset' }))
     expect(saved.setMode).toHaveBeenCalledWith('keep')
     expect(saved.setFormatOut).toHaveBeenCalledWith('flac')
-    for (const setter of ['setNormalize', 'setTrim', 'setFade', 'setHpf']) {
+    for (const setter of ['setNormalize', 'setTrim', 'setFade', 'setHpf', 'setAutoLevel']) {
       expect(saved[setter], setter).not.toHaveBeenCalled()
     }
     view.unmount()
@@ -515,6 +515,9 @@ describe('ConvertTab preset picker', () => {
       expect(again[setter], setter).toHaveBeenCalledWith(false)
     }
     expect(again.setDeclip).not.toHaveBeenCalled()
+    // Balance Microphone Levels was not listed (Keep Original ignores it), so
+    // it is left as the person set it, ready for when they leave Archive.
+    expect(again.setAutoLevel).not.toHaveBeenCalled()
     expect(again.setFormatOut).toHaveBeenCalledWith('flac')
     expect(screen.queryByTestId('preset-processing-question')).not.toBeInTheDocument()
   })

@@ -220,7 +220,9 @@ export default function useConversion() {
                   hpf,
                   // No learned-model field is sent: the backend defaults them
                   // to off and refuses any job that turns one on.
-                  autoLevel,
+                  // Keep Original ignores auto-leveling, and the backend
+                  // refuses a Keep Original job that asks for it.
+                  autoLevel: mode !== 'keep' && Boolean(autoLevel),
                   declip,
                   hpfCutoff: hpfCutoff ?? 80,
                   normalizeLufs: normalizeLufs ?? -16,
