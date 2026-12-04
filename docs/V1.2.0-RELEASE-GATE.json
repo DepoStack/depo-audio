@@ -5,8 +5,8 @@
   "status": "NO-GO",
   "candidate": {
     "tag": "v1.2.0",
-    "releaseId": 469233802,
-    "sourceCommit": "72196ab67698036ddb3597e2b797d16a2cb9ba4c",
+    "releaseId": 469673034,
+    "sourceCommit": "fb40410021fbf89b534d9c6bc31942bef4a7da27",
     "assetManifestSha256": null,
     "updater": "unavailable",
     "updaterPublicKey": null,
@@ -27,11 +27,11 @@
         "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
       ],
       "evidenceRefs": [
-        "https://github.com/DepoStack/depo-audio/actions/runs/47348881293",
-        "The four v1.2.0 inventories are bound to source commit 72196ab67698036ddb3597e2b797d16a2cb9ba4c: macos-dmg and macos-app-archive are byte-identical at sha256:15e10272b8dadb05daaf491b6224d27935a22573a631f48a9ed8c0dbbb2c9d7e, windows-msi sha256:5197dc1d3cbc1dc5ecc9ba21f2f4b0bcf018880a90569b0e04a6c42efc138f2b, windows-nsis sha256:ad9f5a07192762c329ef3f8ec7715d600bd65dc9b5d29470d22a29428e6ab522.",
+        "https://github.com/DepoStack/depo-audio/actions/runs/47417646870",
+        "The four v1.2.0 inventories are bound to source commit fb40410021fbf89b534d9c6bc31942bef4a7da27: macos-dmg and macos-app-archive are byte-identical at sha256:440475d542c0b06177fd4d474ffdc26b6433d055241219f4fe97d7d4c611241c, windows-msi sha256:1322597521e3bd0eb1b15b6383ea0b84704d83e8b010c71359b3da8a14fa6447, windows-nsis sha256:21633c37573495b7624d4f34b2fe1da2275c307e66761ee6efe7241e6127e012.",
         "models:check printed \"Model distribution contract verified\" in prepare and again before packaging on macOS and Windows; none of the four inventories lists an .onnx, ONNX Runtime or model path.",
         "Not covered: the installed-app check of legacy v1.0.2 model files.",
-        "CI evidence only, recorded 2026-12-04 by Claude from run 47348881293 and draft 469233802's assets; not yet reviewed by a named person, so this blocker stays open."
+        "CI evidence only, recorded 2026-12-04 by Claude from run 47417646870 and draft 469673034's assets; not yet reviewed by a named person, so this blocker stays open."
       ]
     },
     {
@@ -89,11 +89,11 @@
         "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
       ],
       "evidenceRefs": [
-        "https://github.com/DepoStack/depo-audio/actions/runs/47348881293",
+        "https://github.com/DepoStack/depo-audio/actions/runs/47417646870",
         "generate-javascript-notices.mjs --strict --check printed \"JavaScript notices are current (59 components; 0 unresolved)\" in prepare, dependency-evidence and both release jobs.",
         "All four inventories carry COMPONENTS.json sha256:05c2efe0d5376430eece282d28fe0b00766fda508f987a3adacf5e18e1b49db2 and THIRD-PARTY-NOTICES.html sha256:28cab78e7e7d43a62b6b3609742ea06dad00b6d3cdf7dfe115b78cbba0a1e119, matching the draft assets DepoAudio_1.2.0_javascript-components.json and DepoAudio_1.2.0_javascript-third-party-notices.html.",
         "The component registry lists react-remove-scroll but no react-remove-scroll-bar entry, and keeps the @tauri-apps, tslib, tailwindcss and tailwindcss-animate notices.",
-        "CI evidence only, recorded 2026-12-04 by Claude from run 47348881293 and draft 469233802's assets; not yet reviewed by a named person, so this blocker stays open."
+        "CI evidence only, recorded 2026-12-04 by Claude from run 47417646870 and draft 469673034's assets; not yet reviewed by a named person, so this blocker stays open."
       ]
     },
     {
@@ -108,11 +108,11 @@
         "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
       ],
       "evidenceRefs": [
-        "https://github.com/DepoStack/depo-audio/actions/runs/47348881293/job/145098997599",
+        "https://github.com/DepoStack/depo-audio/actions/runs/47417646870/job/145341411079",
         "macOS job steps passed: Build universal FFmpeg sidecars, Verify FFmpeg sidecars, Smoke-test native FTR decoding and released encoders, Smoke-test legacy video container audio extraction, Smoke-test a two-recording Merge with the bundled sidecars, Smoke-test downloadable macOS containers.",
-        "The four v1.2.0 inventories are bound to source commit 72196ab67698036ddb3597e2b797d16a2cb9ba4c: macos-dmg and macos-app-archive are byte-identical at sha256:15e10272b8dadb05daaf491b6224d27935a22573a631f48a9ed8c0dbbb2c9d7e, windows-msi sha256:5197dc1d3cbc1dc5ecc9ba21f2f4b0bcf018880a90569b0e04a6c42efc138f2b, windows-nsis sha256:ad9f5a07192762c329ef3f8ec7715d600bd65dc9b5d29470d22a29428e6ab522.",
-        "SHA256SUMS-third-party-source.txt: DepoAudio_1.2.0_third-party-source.tar.gz sha256:c34b523b7380a61c09d4cda295c3f0cb0e894e31939dc390c97fc91b405f5906 (matches the downloaded draft asset).",
-        "CI evidence only, recorded 2026-12-04 by Claude from run 47348881293 and draft 469233802's assets; not yet reviewed by a named person, so this blocker stays open."
+        "The four v1.2.0 inventories are bound to source commit fb40410021fbf89b534d9c6bc31942bef4a7da27: macos-dmg and macos-app-archive are byte-identical at sha256:440475d542c0b06177fd4d474ffdc26b6433d055241219f4fe97d7d4c611241c, windows-msi sha256:1322597521e3bd0eb1b15b6383ea0b84704d83e8b010c71359b3da8a14fa6447, windows-nsis sha256:21633c37573495b7624d4f34b2fe1da2275c307e66761ee6efe7241e6127e012.",
+        "SHA256SUMS-third-party-source.txt: DepoAudio_1.2.0_third-party-source.tar.gz sha256:31f9c2b41029743afd9e822c5f3a0eba50f9b96dec94684b0a95998ec8667b71 (matches the downloaded draft asset).",
+        "CI evidence only, recorded 2026-12-04 by Claude from run 47417646870 and draft 469673034's assets; not yet reviewed by a named person, so this blocker stays open."
       ]
     },
     {
@@ -128,13 +128,13 @@
         "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs."
       ],
       "evidenceRefs": [
-        "https://github.com/DepoStack/depo-audio/actions/runs/47348881293/job/145098997718",
-        "https://github.com/DepoStack/depo-audio/actions/runs/47348881293/job/145095993049",
-        "Windows candidate built on github-hosted (windows_runner input of run 47348881293). ffmpeg.exe and ffprobe.exe were cross-compiled from source by the windows-ffmpeg / build job (Build Windows FFmpeg sidecars from source).",
-        "Windows job steps passed: Download source-built FFmpeg, Stage source-built FFmpeg sidecars, Verify FFmpeg sidecars, the .dm and DCR decoder checks, Smoke-test packaged native payloads and NSIS startup. The MSI and NSIS inventories carry ffmpeg.exe sha256:88cfec9b5e021a5061bc4dfa0fc0f3da60c17c6f4d904d28c4c6920dd232f5fa and ffprobe.exe sha256:3a469f441a0321941e66faad36799ca59f5a7a3cffa09cfdb9e797358ece5633, the same hashes as SHA256SUMS-ffmpeg-windows.txt in the run's ffmpeg-windows artifact.",
-        "DepoAudio_1.2.0_third-party-source.tar.gz carries build-ffmpeg-windows.sh (sha256:80b4f2e3...), notices/windows/SOURCE.txt (sha256:99c8e336...) and notices/windows/BUILD-CONFIGURATION.txt (sha256:239d1ab8...), byte-identical to the build artifact; SOURCE.txt names FFmpeg 7.1.5, LAME 3.100 and Opus 1.6.1 with their pinned hashes.",
+        "https://github.com/DepoStack/depo-audio/actions/runs/47417646870/job/145395111264",
+        "https://github.com/DepoStack/depo-audio/actions/runs/47417646870/job/145338271342",
+        "Windows candidate built on the self-hosted runner u-audio (windows_runner self-hosted in run 47417646870; Windows job attempt 3, after 7-Zip was put on the runner's PATH). ffmpeg.exe and ffprobe.exe were cross-compiled from source by the windows-ffmpeg / build job (Build Windows FFmpeg sidecars from source).",
+        "Windows job steps passed: Download source-built FFmpeg, Stage source-built FFmpeg sidecars, Verify FFmpeg sidecars, the .dm and DCR decoder checks, Smoke-test packaged native payloads and NSIS startup. Verify FFmpeg sidecars (Windows) printed 'Source-built Windows FFmpeg sidecars report the reviewed LGPL configuration.' The MSI and NSIS inventories carry the same ffmpeg.exe sha256:f1e5a05387a0ff0718170de7d514b1f8587c650fca2c91de6d2b188c80b83ea4 and ffprobe.exe sha256:354d01aa033ea31059fb359f0e4f910e86de615edfb6be8dcc3306ad8b833028. Not compared with SHA256SUMS-ffmpeg-windows.txt in the run's ffmpeg-windows artifact this time (artifact download was not reachable from the recording session).",
+        "DepoAudio_1.2.0_third-party-source.tar.gz carries build-ffmpeg-windows.sh (sha256:80b4f2e3...), notices/windows/SOURCE.txt (sha256:99c8e336...) and notices/windows/BUILD-CONFIGURATION.txt (sha256:b49f13e8...); SOURCE.txt and BUILD-CONFIGURATION.txt match the copies bundled in the NSIS and MSI inventories; SOURCE.txt names FFmpeg 7.1.5, LAME 3.100 and Opus 1.6.1 with their pinned hashes.",
         "Not covered: owner legal review of the Windows notices and the corresponding-source delivery.",
-        "CI evidence only, recorded 2026-12-04 by Claude from run 47348881293 and draft 469233802's assets; not yet reviewed by a named person, so this blocker stays open.",
+        "CI evidence only, recorded 2026-12-04 by Claude from run 47417646870 and draft 469673034's assets; not yet reviewed by a named person, so this blocker stays open.",
         "Owner decision 2026-11-25 (Andrew Mayes, release owner): replace the BtbN Windows binaries with ffmpeg.exe and ffprobe.exe built in CI from the same hash-pinned FFmpeg 7.1.5, LAME 3.100 and Opus 1.6.1 sources as macOS, and ship those sources in the release's third-party source archive. Draft 457735527 (BtbN payload) is superseded once that build lands; a new private draft is needed."
       ]
     },
@@ -150,10 +150,10 @@
         "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs."
       ],
       "evidenceRefs": [
-        "https://github.com/DepoStack/depo-audio/actions/runs/47348881293/job/145098997718",
+        "https://github.com/DepoStack/depo-audio/actions/runs/47417646870/job/145395111264",
         "Verify the installers carry no WebView2 installer (Windows) passed. WEBVIEW2-EVIDENCE-windows.json records webviewInstallMode downloadBootstrapper, microsoftBinariesRedistributed false, webviewInstallerFiles 0 in both extracted payloads (MSI 19 files, NSIS 26), no WebView2 entry in the MSI Binary table, and the MSI action DownloadAndInvokeBootstrapper.",
         "Not covered: a clean Windows 10 install without WebView2.",
-        "CI evidence only, recorded 2026-12-04 by Claude from run 47348881293 and draft 469233802's assets; not yet reviewed by a named person, so this blocker stays open.",
+        "CI evidence only, recorded 2026-12-04 by Claude from run 47417646870 and draft 469673034's assets; not yet reviewed by a named person, so this blocker stays open.",
         "Owner decision 2026-11-25 (Andrew Mayes, release owner): do not embed the WebView2 offline installer. Switch the Windows installers to Tauri's downloadBootstrapper mode so no Microsoft runtime bytes are redistributed; a PC without WebView2 downloads it from Microsoft during install. This replaces the offline-installer evidence and the redistribution-terms review; the evidence script and release contract change with it, and draft 457735527 is superseded."
       ]
     },
@@ -169,11 +169,11 @@
         "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
       ],
       "evidenceRefs": [
-        "https://github.com/DepoStack/depo-audio/actions/runs/47348881293/job/145098997599",
-        "https://github.com/DepoStack/depo-audio/actions/runs/47348881293/job/145098997718",
+        "https://github.com/DepoStack/depo-audio/actions/runs/47417646870/job/145341411079",
+        "https://github.com/DepoStack/depo-audio/actions/runs/47417646870/job/145395111264",
         "Both release jobs passed Generate synthetic FTR decode fixture, Smoke-test native FTR decoding and released encoders, the legacy video container smoke tests and the fixture removal steps; Windows also passed the .dm decoder check.",
         "None of the four inventories lists a .trm, .ftr, ftr-smoke, fixture or decoded-output path.",
-        "CI evidence only, recorded 2026-12-04 by Claude from run 47348881293 and draft 469233802's assets; not yet reviewed by a named person, so this blocker stays open."
+        "CI evidence only, recorded 2026-12-04 by Claude from run 47417646870 and draft 469673034's assets; not yet reviewed by a named person, so this blocker stays open."
       ]
     },
     {
@@ -204,7 +204,7 @@
       ],
       "evidenceRefs": [
         "Owner publication decision 2026-11-25 (Andrew Mayes, release owner): v1.2.0 ships unsigned. Authenticode, Apple Developer ID signing, notarization, Gatekeeper approval and SmartScreen reputation are all unavailable for this release; users are told the installers are unsigned and how to open them.",
-        "Run https://github.com/DepoStack/depo-audio/actions/runs/47348881293 built draft 469233802 unsigned after the Windows FFmpeg and WebView2 changes. Detect signing configuration printed '::notice::Apple signing/notarization secrets absent — building an UNSIGNED macOS app (ad-hoc signature).' (https://github.com/DepoStack/depo-audio/actions/runs/47348881293/job/145098997599, 2026-12-04T14:16:03Z) and '::notice::Windows signing secrets absent — building an UNSIGNED Windows installer.' (https://github.com/DepoStack/depo-audio/actions/runs/47348881293/job/145098997718, 2026-12-04T14:32:03Z). Build unsigned macOS packages ran; Build signed and notarized macOS packages and Import Windows signing certificate were skipped.",
+        "Run https://github.com/DepoStack/depo-audio/actions/runs/47417646870 built draft 469673034 unsigned from main at fb40410. Detect signing configuration printed '::notice::Apple signing/notarization secrets absent — building an UNSIGNED macOS app (ad-hoc signature).' (https://github.com/DepoStack/depo-audio/actions/runs/47417646870/job/145341411079, 2026-12-04T20:43:01Z) and '::notice::Windows signing secrets absent — building an UNSIGNED Windows installer.' (https://github.com/DepoStack/depo-audio/actions/runs/47417646870/job/145395111264, 2026-12-04T22:04:33Z). Build unsigned macOS packages ran; Build signed and notarized macOS packages and Import Windows signing certificate were skipped.",
         "Still open: README and release notes must give the steps to open an unsigned build on each platform."
       ]
     },
@@ -222,9 +222,9 @@
       ],
       "evidenceRefs": [
         "Owner decision 2026-11-25 (Andrew Mayes, release owner): v1.2.0 ships with in-app updates unavailable; no updater signing secrets are set and the private draft is not rebuilt.",
-        "https://github.com/DepoStack/depo-audio/actions/runs/47348881293/job/145098997599 (macOS, 2026-12-04T14:16:03Z): '::notice::Updater signing secrets absent — building without signed auto-update artifacts (updater stays dormant).'; Verify updater signing key pair was skipped.",
-        "https://github.com/DepoStack/depo-audio/actions/runs/47348881293/job/145098997718 (Windows, 2026-12-04T14:32:03Z): the same 'Updater signing secrets absent' notice; Verify updater signing key pair was skipped.",
-        "Private draft 469233802 at 72196ab lists 23 assets with no .sig file and no latest.json (read back through the releases API 2026-12-04).",
+        "https://github.com/DepoStack/depo-audio/actions/runs/47417646870/job/145341411079 (macOS, 2026-12-04T20:43:01Z): '::notice::Updater signing secrets absent — building without signed auto-update artifacts (updater stays dormant).'; Verify updater signing key pair was skipped.",
+        "https://github.com/DepoStack/depo-audio/actions/runs/47417646870/job/145395111264 (Windows, 2026-12-04T22:04:33Z): the same 'Updater signing secrets absent' notice; Verify updater signing key pair was skipped.",
+        "Private draft 469673034 at fb40410 lists 23 assets with no .sig file and no latest.json (read back through the releases API 2026-12-04).",
         "README and the v1.2.0 changelog say 1.2.0 has no in-app updates and 1.0.2 users install it over 1.0.2 by hand."
       ]
     },
@@ -240,8 +240,8 @@
       ],
       "evidenceRefs": [
         "Owner sign-off 2026-11-25 (Andrew Mayes, release owner): the v1.0.3 and v1.1.0 candidates are superseded, and v1.2.0 is built from main at 5c24da8 with no advisory exception (deny.toml advisories ignore = []).",
-        "The candidate was rebuilt on 2026-12-04 from main at 72196ab (after #250, #251, #255 and #256); deny.toml still has advisories ignore = [].",
-        "Still open: rerun cargo deny check advisories against 72196ab at publication time and retain the result."
+        "The candidate was rebuilt on 2026-12-04 from main at fb40410 (after #250, #251, #255, #256 and #269); deny.toml still has advisories ignore = [].",
+        "Still open: rerun cargo deny check advisories against fb40410 at publication time and retain the result."
       ]
     },
     {
@@ -269,7 +269,7 @@
       ],
       "evidenceRefs": [
         "Owner decision 2026-11-25 (Andrew Mayes, release owner): reproducing the Archivo and Fragment Mono copyright lines and OFL 1.1 texts in the bundled third-party notices (COMPONENTS.json 0347acee..., THIRD-PARTY-NOTICES.html 5049186d... in run 45561632081) meets the OFL condition; no About-screen link is added. Bundling both fonts is accepted for the distribution ledger.",
-        "Rebuilt candidate (run 47348881293): the bundled notices are now COMPONENTS.json 05c2efe0... and THIRD-PARTY-NOTICES.html 28cab78e...; both still list Archivo and Fragment Mono.",
+        "Rebuilt candidate (run 47417646870): the bundled notices are COMPONENTS.json 05c2efe0... and THIRD-PARTY-NOTICES.html 28cab78e...; both still list Archivo and Fragment Mono.",
         "Still open: confirm the exact upstream source and copyright notice of each subset woff2 copied from depo-stack public/fonts against its bundled OFL text."
       ]
     },
