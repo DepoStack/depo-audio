@@ -29,7 +29,7 @@ env:
 jobs:
   frontend:
     name: Frontend (lint, tokens, tests, build)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -85,7 +85,7 @@ jobs:
   # that hash again. Findings are printed redacted.
   secret-scan:
     name: Secret scan (gitleaks)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -113,7 +113,7 @@ jobs:
 
   rust-dependency-policy:
     name: Rust dependency policy
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -140,7 +140,7 @@ jobs:
 
   rust-license-report:
     name: Rust licence report
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     env:
       # Same pinned cargo-about as release.yml (dependency-evidence job).
       CARGO_ABOUT_URL: 'https://github.com/EmbarkStudios/cargo-about/releases/download/0.9.2/cargo-about-0.9.2-x86_64-unknown-linux-musl.tar.gz'
@@ -197,7 +197,7 @@ jobs:
 
   rust:
     name: Rust (clippy, tests)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -246,7 +246,7 @@ jobs:
 
   rust-macos:
     name: Rust (macOS compile)
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -269,7 +269,7 @@ jobs:
 
   rust-windows:
     name: Rust (Windows compile)
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

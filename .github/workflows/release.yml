@@ -55,7 +55,7 @@ jobs:
   #    for this commit, while tauri-action remains build-only. Published
   #    releases are never touched.
   prepare:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     permissions:
       contents: write
     outputs:
@@ -250,10 +250,10 @@ jobs:
       matrix:
         include:
           # One universal macOS artifact (Apple Silicon + Intel in a single
-          # .app/.dmg). Rust cross-compiles both slices on the hosted macOS
+          # .app/.dmg). Rust cross-compiles both slices on the self-hosted macOS
           # runner and `lipo` fuses them, independent of the runner's host CPU.
           - platform: macos-latest
-            runner: '"macos-latest"'
+            runner: '["self-hosted","macOS","ARM64"]'
             args: '--target universal-apple-darwin'
             rust-targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
           # `platform` stays the label the steps below test against; `runner`
@@ -1209,7 +1209,7 @@ jobs:
 
   dependency-evidence:
     needs: prepare
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     permissions:
       contents: read
     steps:
@@ -1390,7 +1390,7 @@ jobs:
 
   publish-dependency-evidence:
     needs: [prepare, release, dependency-evidence]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     permissions:
       contents: write
     steps:
@@ -1422,7 +1422,7 @@ jobs:
   # review. Publication is a separate decision after the clean-machine gates.
   finalize:
     needs: [prepare, release, publish-dependency-evidence]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     # GitHub's Actions token returns 403 for a private draft at contents:read.
     # This job receives release access but executes only the inline GET audit
     # below; the release contract rejects mutation commands in this job.

@@ -47,7 +47,7 @@ concurrency:
 jobs:
   inspect:
     if: inputs.operation == 'inspect'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 30
     # Private draft assets are not exposed to the Actions token at
     # contents:read. The inspection path remains read-only in code and is
@@ -118,7 +118,7 @@ jobs:
 
   publish:
     if: inputs.operation == 'publish'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 30
     environment: release-publication
     permissions:
