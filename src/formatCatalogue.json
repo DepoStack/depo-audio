@@ -1,0 +1,201 @@
+[
+  {
+    "key": "wav",
+    "name": "WAV · PCM Audio",
+    "status": "supported",
+    "extensions": [
+      "wav"
+    ]
+  },
+  {
+    "key": "mp3",
+    "name": "MP3 Audio",
+    "status": "supported",
+    "extensions": [
+      "mp3"
+    ]
+  },
+  {
+    "key": "flac",
+    "name": "FLAC Lossless",
+    "status": "supported",
+    "extensions": [
+      "flac"
+    ]
+  },
+  {
+    "key": "m4a",
+    "name": "M4A · AAC Audio",
+    "status": "supported",
+    "extensions": [
+      "m4a",
+      "aac"
+    ]
+  },
+  {
+    "key": "ogg",
+    "name": "OGG · Opus Audio",
+    "status": "supported",
+    "extensions": [
+      "ogg",
+      "opus"
+    ]
+  },
+  {
+    "key": "wma",
+    "name": "Windows Media Audio",
+    "status": "supported",
+    "extensions": [
+      "wma"
+    ]
+  },
+  {
+    "key": "aiff",
+    "name": "AIFF Audio",
+    "status": "supported",
+    "extensions": [
+      "aif",
+      "aiff"
+    ]
+  },
+  {
+    "key": "caf",
+    "name": "CAF · Apple Core Audio",
+    "status": "supported",
+    "extensions": [
+      "caf"
+    ]
+  },
+  {
+    "key": "amr",
+    "name": "AMR Phone Audio",
+    "status": "supported",
+    "extensions": [
+      "amr",
+      "3ga"
+    ]
+  },
+  {
+    "key": "video",
+    "name": "Video Audio Track",
+    "status": "supported",
+    "extensions": [
+      "mp4",
+      "mov",
+      "mkv",
+      "avi",
+      "webm",
+      "m4v",
+      "3gp"
+    ]
+  },
+  {
+    "key": "legacy-video",
+    "name": "Video Audio Track",
+    "status": "experimental",
+    "extensions": [
+      "mpg",
+      "mpeg",
+      "vob",
+      "ts",
+      "mts",
+      "m2ts",
+      "wmv",
+      "asf"
+    ]
+  },
+  {
+    "key": "sgmca",
+    "name": "Stenograph SGMCA",
+    "status": "supported",
+    "extensions": [
+      "sgmca"
+    ]
+  },
+  {
+    "key": "ftr",
+    "name": "FTR Recording",
+    "status": "experimental",
+    "extensions": [
+      "trm",
+      "ftr",
+      "tll"
+    ]
+  },
+  {
+    "key": "bwf",
+    "name": "Broadcast WAV",
+    "status": "supported",
+    "extensions": [
+      "bwf"
+    ]
+  },
+  {
+    "key": "digitalcat",
+    "name": "DigitalCAT Audio",
+    "status": "experimental",
+    "extensions": [
+      "dm"
+    ]
+  },
+  {
+    "key": "digitalcat-unrecognized",
+    "name": "DigitalCAT Audio (unrecognized)",
+    "status": "unsupported",
+    "extensions": []
+  },
+  {
+    "key": "aes",
+    "name": "Eclipse AudioSync",
+    "status": "unsupported",
+    "extensions": [
+      "aes"
+    ]
+  },
+  {
+    "key": "dcr",
+    "name": "Liberty / BIS Digital DCR",
+    "status": "experimental",
+    "extensions": [
+      "dcr"
+    ]
+  },
+  {
+    "key": "dcr-unknown",
+    "name": "Digital Court Recording (DCR)",
+    "status": "unsupported",
+    "extensions": []
+  },
+  {
+    "key": "dcr-image",
+    "name": "Camera Raw Image (DCR)",
+    "status": "unsupported",
+    "extensions": []
+  },
+  {
+    "key": "ds2",
+    "name": "DSS Pro Dictation (DS2)",
+    "status": "unsupported",
+    "extensions": [
+      "ds2"
+    ]
+  },
+  {
+    "key": "webex",
+    "name": "Webex Recording (ARF / WRF)",
+    "status": "unsupported",
+    "extensions": [
+      "arf",
+      "wrf"
+    ]
+  },
+  {
+    "key": "sony-voice",
+    "name": "Sony IC Recorder (MSV / DVF)",
+    "status": "unsupported",
+    "extensions": [
+      "msv",
+      "dvf"
+    ]
+  }
+]

@@ -1,3 +1,5 @@
+import FORMAT_CATALOGUE from './formatCatalogue.json'
+
 export const MODES = [
   { id: 'stereo', label: 'Mix to Stereo', desc: 'All channels blended to one stereo file' },
   { id: 'keep', label: 'Keep Original', desc: 'Convert container, preserve channel layout' },
@@ -49,92 +51,83 @@ export const MP3_BITRATES = [
 // hard-coded hex. CSS paint values: usable as a background, color or SVG fill.
 export const CH_COLORS = [1, 2, 3, 4].map(n => `hsl(var(--speaker-${n}))`)
 
-export const FORMAT_ROWS = [
+// The Supported formats table. Each row names entries of Rust's format
+// catalogue (helpers.rs get_formats, mirrored in formatCatalogue.json, which a
+// Rust test keeps equal to it), and its status and extensions come from those
+// entries. `only` splits one entry across rows by picking which of its
+// extensions a row shows; a test checks that every catalogue extension
+// appears in exactly one row.
+const FORMAT_TABLE = [
   // Standard formats — play and import directly, convert optionally
-  { ext: '.wav', vendor: 'Standard PCM', ch: 'any', status: 'supported', group: 'standard' },
-  { ext: '.mp3', vendor: 'Standard', ch: 'any', status: 'supported', group: 'standard' },
-  { ext: '.flac', vendor: 'Standard Lossless', ch: 'any', status: 'supported', group: 'standard' },
-  { ext: '.m4a  .aac', vendor: 'Apple / Standard AAC', ch: 'any', status: 'supported', group: 'standard' },
-  { ext: '.ogg  .opus', vendor: 'Standard / Voice-optimized', ch: 'any', status: 'supported', group: 'standard' },
-  { ext: '.wma  .aif  .aiff', vendor: 'Windows Media / Apple AIFF', ch: 'any', status: 'supported', group: 'standard' },
-  {
-    ext: '.caf  .amr  .3ga',
-    vendor: 'Apple Core Audio / Phone recordings',
-    ch: 'any',
-    status: 'supported',
-    group: 'standard',
-  },
-  {
-    ext: '.mp4  .mov  .mkv  .avi  .webm',
-    vendor: 'Video — audio track extracted',
-    ch: 'any',
-    status: 'supported',
-    group: 'standard',
-  },
+  { formats: ['wav'], vendor: 'Standard PCM', ch: 'any', group: 'standard' },
+  { formats: ['mp3'], vendor: 'Standard', ch: 'any', group: 'standard' },
+  { formats: ['flac'], vendor: 'Standard Lossless', ch: 'any', group: 'standard' },
+  { formats: ['m4a'], vendor: 'Apple / Standard AAC', ch: 'any', group: 'standard' },
+  { formats: ['ogg'], vendor: 'Standard / Voice-optimized', ch: 'any', group: 'standard' },
+  { formats: ['wma', 'aiff'], vendor: 'Windows Media / Apple AIFF', ch: 'any', group: 'standard' },
+  { formats: ['caf', 'amr'], vendor: 'Apple Core Audio / Phone recordings', ch: 'any', group: 'standard' },
+  { formats: ['video'], vendor: 'Video — audio track extracted', ch: 'any', group: 'standard' },
   // Legacy deposition video; each container is smoke-tested at release (scripts/container-smoke-fixtures.mjs)
   {
-    ext: '.mpg  .mpeg  .vob',
+    formats: ['legacy-video'],
+    only: ['mpg', 'mpeg', 'vob'],
     vendor: 'MPEG / DVD video — audio track extracted',
     ch: 'any',
-    status: 'experimental',
     note: 'Tested with synthetic files only',
     group: 'standard',
   },
   {
-    ext: '.ts  .mts  .m2ts',
+    formats: ['legacy-video'],
+    only: ['ts', 'mts', 'm2ts'],
     vendor: 'MPEG-TS / AVCHD video — audio track extracted',
     ch: 'any',
-    status: 'experimental',
     note: 'Tested with synthetic files only',
     group: 'standard',
   },
   {
-    ext: '.wmv  .asf',
+    formats: ['legacy-video'],
+    only: ['wmv', 'asf'],
     vendor: 'Windows Media video — audio track extracted',
     ch: 'any',
-    status: 'experimental',
     note: 'Tested with synthetic files only',
     group: 'standard',
   },
   // Court reporting formats — require conversion
   {
-    ext: '.sgmca',
+    formats: ['sgmca'],
     vendor: 'Stenograph · Case CATalyst',
     ch: '1–16 ch',
-    status: 'supported',
     note: 'Multi-session reading and SGMCA output are Preview; tested with synthetic files only',
     group: 'court',
   },
+  { formats: ['ftr'], vendor: 'For The Record · FTR Gold', ch: '4–16 ch', group: 'court' },
+  { formats: ['bwf'], vendor: 'CourtSmart · Various', ch: 'varies', group: 'court' },
   {
-    ext: '.trm  .ftr  .tll',
-    vendor: 'For The Record · FTR Gold',
-    ch: '4–16 ch',
-    status: 'experimental',
-    group: 'court',
-  },
-  { ext: '.bwf', vendor: 'CourtSmart · Various', ch: 'varies', status: 'supported', group: 'court' },
-  {
-    ext: '.dm',
+    formats: ['digitalcat'],
     vendor: 'Stenovations · DigitalCAT / SoundSync',
     ch: '—',
-    status: 'experimental',
     note: 'Reads the audio inside; tested with synthetic files only',
     group: 'court',
   },
   {
-    ext: '.dcr',
+    formats: ['dcr'],
     vendor: 'Liberty / BIS Digital',
     ch: '1–16 ch',
-    status: 'experimental',
     group: 'court',
     note: 'Applies marked redactions; password-protected parts are silent; tested with synthetic files only',
   },
   // Closed formats — recognized, never decoded; export to WAV in the recording software first
-  { ext: '.aes', vendor: 'Eclipse CAT · AudioSync', ch: '—', status: 'unsupported', group: 'export' },
-  { ext: '.ds2', vendor: 'OM System / Olympus · DSS Pro dictation', ch: '—', status: 'unsupported', group: 'export' },
-  { ext: '.arf  .wrf', vendor: 'Cisco Webex · network recordings', ch: '—', status: 'unsupported', group: 'export' },
-  { ext: '.msv  .dvf', vendor: 'Sony · IC recorder', ch: '—', status: 'unsupported', group: 'export' },
+  { formats: ['aes'], vendor: 'Eclipse CAT · AudioSync', ch: '—', group: 'export' },
+  { formats: ['ds2'], vendor: 'OM System / Olympus · DSS Pro dictation', ch: '—', group: 'export' },
+  { formats: ['webex'], vendor: 'Cisco Webex · network recordings', ch: '—', group: 'export' },
+  { formats: ['sony-voice'], vendor: 'Sony · IC recorder', ch: '—', group: 'export' },
 ]
+
+export const FORMAT_ROWS = FORMAT_TABLE.map(({ only, ...row }) => {
+  const entries = row.formats.map(key => FORMAT_CATALOGUE.find(entry => entry.key === key))
+  const extensions = only ?? entries.flatMap(entry => entry?.extensions ?? [])
+  return { ...row, ext: extensions.map(extension => `.${extension}`).join('  '), status: entries[0]?.status }
+})
 
 /// Standard formats that can be played/imported without conversion
 export const STANDARD_EXTS = new Set([

@@ -41,75 +41,113 @@ const DM_NOTE: &str = "Reads the audio inside; tested with synthetic files only.
 const DM_UNRECOGNIZED_NOTE: &str = "This .dm file's header isn't one DepoAudio recognizes. DepoAudio reads .dm audio files written by DigitalCAT / SoundSync; check that you picked the right file.";
 const SONY_VOICE_NOTE: &str = "Sony IC recorder files (.msv, .dvf) cannot be opened here. Convert to WAV with Sony Digital Voice Editor, then add the WAV. Sony no longer offers it for download, so an existing copy is needed.";
 
+/// The format catalogue: every format DepoAudio recognizes, with its status
+/// ("supported" is shown as Available, "experimental" as Preview,
+/// "unsupported" as a closed format) and the extensions that name it. It is
+/// the one list: detection reads the extensions here, and the Supported
+/// formats table reads `src/formatCatalogue.json`, which a test keeps equal
+/// to this list. An entry with no extensions is a content refinement of
+/// another entry's extension (see `detect_format_for_path`).
 pub(crate) fn get_formats() -> Vec<FormatInfo> {
     vec![
         // Standard formats — play and import natively, convert optionally
         FormatInfo { key: "wav".into(), name: "WAV · PCM Audio".into(), vendor: "Standard".into(),
-            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None },
+            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None,
+            extensions: exts(&["wav"]) },
         FormatInfo { key: "mp3".into(), name: "MP3 Audio".into(), vendor: "Standard".into(),
-            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None },
+            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None,
+            extensions: exts(&["mp3"]) },
         FormatInfo { key: "flac".into(), name: "FLAC Lossless".into(), vendor: "Standard".into(),
-            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None },
+            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None,
+            extensions: exts(&["flac"]) },
         FormatInfo { key: "m4a".into(), name: "M4A · AAC Audio".into(), vendor: "Standard".into(),
-            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None },
+            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None,
+            extensions: exts(&["m4a", "aac"]) },
         FormatInfo { key: "ogg".into(), name: "OGG · Opus Audio".into(), vendor: "Standard".into(),
-            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None },
+            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None,
+            extensions: exts(&["ogg", "opus"]) },
         FormatInfo { key: "wma".into(), name: "Windows Media Audio".into(), vendor: "Standard".into(),
-            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None },
+            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None,
+            extensions: exts(&["wma"]) },
         FormatInfo { key: "aiff".into(), name: "AIFF Audio".into(), vendor: "Standard".into(),
-            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None },
+            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None,
+            extensions: exts(&["aif", "aiff"]) },
         FormatInfo { key: "caf".into(), name: "CAF · Apple Core Audio".into(), vendor: "Standard".into(),
-            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None },
+            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None,
+            extensions: exts(&["caf"]) },
         FormatInfo { key: "amr".into(), name: "AMR Phone Audio".into(), vendor: "Standard".into(),
-            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None },
-        FormatInfo { key: "video".into(), name: "Video Audio Track".into(), vendor: "MP4 / MOV / MKV / AVI / WebM / MPG / VOB / TS / WMV".into(),
+            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None,
+            extensions: exts(&["amr", "3ga"]) },
+        FormatInfo { key: "video".into(), name: "Video Audio Track".into(), vendor: "MP4 / MOV / MKV / AVI / WebM".into(),
             status: "supported".into(), handler: "passthrough".into(), channels: None,
-            note: Some("The audio track is extracted and converted; video is discarded.".into()) },
+            note: Some("The audio track is extracted and converted; video is discarded.".into()),
+            extensions: exts(&["mp4", "mov", "mkv", "avi", "webm", "m4v", "3gp"]) },
+        // Legacy legal-video containers (smoke-tested at release by scripts/container-smoke-fixtures.mjs)
+        FormatInfo { key: "legacy-video".into(), name: "Video Audio Track".into(), vendor: "MPG / VOB / TS / MTS / M2TS / WMV / ASF".into(),
+            status: "experimental".into(), handler: "passthrough".into(), channels: None,
+            note: Some("The audio track is extracted and converted; video is discarded. Tested with synthetic files only.".into()),
+            extensions: exts(&["mpg", "mpeg", "vob", "ts", "mts", "m2ts", "wmv", "asf"]) },
         // Court reporting formats — require conversion
         FormatInfo { key: "sgmca".into(), name: "Stenograph SGMCA".into(), vendor: "Case CATalyst".into(),
             status: "supported".into(), handler: "sgmca".into(), channels: Some("1–16".into()),
-            note: Some("Direct Audio: a file header, then one Ogg Opus stream per recording session, each with one mono stream per channel. Sessions are joined in order.".into()) },
+            note: Some("Direct Audio: a file header, then one Ogg Opus stream per recording session, each with one mono stream per channel. Sessions are joined in order.".into()),
+            extensions: exts(&["sgmca"]) },
         FormatInfo { key: "ftr".into(), name: "FTR Recording".into(), vendor: "For The Record".into(),
             status: "experimental".into(), handler: "ftr".into(), channels: Some("4–16".into()),
-            note: Some("FTR interleaves one AAC stream per microphone (or per pair of microphones). DepoAudio reads a file with FFmpeg's native FTR decoder when its layout allows, and otherwise splits the streams itself first; the export record says which. This reading is based on interoperability notes and has not yet been checked against a recording made by FTR. Add all .trm, .ftr or .tll files of a session together.".into()) },
+            note: Some("FTR interleaves one AAC stream per microphone (or per pair of microphones). DepoAudio reads a file with FFmpeg's native FTR decoder when its layout allows, and otherwise splits the streams itself first; the export record says which. This reading is based on interoperability notes and has not yet been checked against a recording made by FTR. Add all .trm, .ftr or .tll files of a session together.".into()),
+            extensions: exts(&["trm", "ftr", "tll"]) },
         FormatInfo { key: "bwf".into(), name: "Broadcast WAV".into(), vendor: "CourtSmart / Various".into(),
-            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None },
+            status: "supported".into(), handler: "passthrough".into(), channels: None, note: None,
+            extensions: exts(&["bwf"]) },
         // The audio is read out of the .dm into a temporary WAV (dm.rs).
         FormatInfo { key: "digitalcat".into(), name: "DigitalCAT Audio".into(), vendor: "Stenovations · DigitalCAT / SoundSync".into(),
             status: "experimental".into(), handler: "digitalcat".into(), channels: None,
-            note: Some(DM_NOTE.into()) },
+            note: Some(DM_NOTE.into()),
+            extensions: exts(&["dm"]) },
         // A .dm whose first bytes are not the SoundSync audio header.
         FormatInfo { key: "digitalcat-unrecognized".into(), name: "DigitalCAT Audio (unrecognized)".into(), vendor: "Stenovations".into(),
             status: "unsupported".into(), handler: "rejected".into(), channels: None,
-            note: Some(DM_UNRECOGNIZED_NOTE.into()) },
+            note: Some(DM_UNRECOGNIZED_NOTE.into()),
+            extensions: Vec::new() },
         FormatInfo { key: "aes".into(), name: "Eclipse AudioSync".into(), vendor: "Eclipse CAT".into(),
             status: "unsupported".into(), handler: "rejected".into(), channels: None,
-            note: Some("AES-128 encrypted. Open in Eclipse → File → Export Audio → WAV first.".into()) },
+            note: Some("AES-128 encrypted. Open in Eclipse → File → Export Audio → WAV first.".into()),
+            extensions: exts(&["aes"]) },
         // A .dcr with the HGCRLCRS signature (crate::dcr) is demuxed into a
         // temporary WAV feed. Preview: synthetic files only.
         FormatInfo { key: "dcr".into(), name: "Liberty / BIS Digital DCR".into(), vendor: "Liberty / BIS Digital".into(),
             status: "experimental".into(), handler: "dcr".into(), channels: Some("1–16".into()),
-            note: Some(DCR_READER_NOTE.into()) },
+            note: Some(DCR_READER_NOTE.into()),
+            extensions: exts(&["dcr"]) },
         // Any other .dcr: neutral export guidance.
         FormatInfo { key: "dcr-unknown".into(), name: "Digital Court Recording (DCR)".into(), vendor: "Unknown recorder".into(),
             status: "unsupported".into(), handler: "rejected".into(), channels: None,
-            note: Some(DCR_NOTE.into()) },
+            note: Some(DCR_NOTE.into()),
+            extensions: Vec::new() },
         // A Kodak camera raw image shares the .dcr extension (TIFF-based).
         FormatInfo { key: "dcr-image".into(), name: "Camera Raw Image (DCR)".into(), vendor: "Kodak camera raw".into(),
             status: "unsupported".into(), handler: "rejected".into(), channels: None,
-            note: Some(DCR_IMAGE_NOTE.into()) },
+            note: Some(DCR_IMAGE_NOTE.into()),
+            extensions: Vec::new() },
         // Recognized so the user gets guidance instead of "Unrecognised file
         // format". DepoAudio never attempts to decode or decrypt these.
         FormatInfo { key: "ds2".into(), name: "DSS Pro Dictation (DS2)".into(), vendor: "OM System / Olympus".into(),
             status: "unsupported".into(), handler: "rejected".into(), channels: None,
-            note: Some(DS2_NOTE.into()) },
+            note: Some(DS2_NOTE.into()),
+            extensions: exts(&["ds2"]) },
         FormatInfo { key: "webex".into(), name: "Webex Recording (ARF / WRF)".into(), vendor: "Cisco Webex".into(),
             status: "unsupported".into(), handler: "rejected".into(), channels: None,
-            note: Some(WEBEX_NOTE.into()) },
+            note: Some(WEBEX_NOTE.into()),
+            extensions: exts(&["arf", "wrf"]) },
         FormatInfo { key: "sony-voice".into(), name: "Sony IC Recorder (MSV / DVF)".into(), vendor: "Sony".into(),
             status: "unsupported".into(), handler: "rejected".into(), channels: None,
-            note: Some(SONY_VOICE_NOTE.into()) },
+            note: Some(SONY_VOICE_NOTE.into()),
+            extensions: exts(&["msv", "dvf"]) },
     ]
+}
+
+fn exts(extensions: &[&str]) -> Vec<String> {
+    extensions.iter().map(|extension| extension.to_string()).collect()
 }
 
 /// Check if a file extension is a standard audio format (no conversion needed for basic use)
@@ -155,8 +193,8 @@ pub(crate) fn input_codec_args(path: &Path) -> Vec<String> {
     }
 }
 
-/// The format the extension names, before any content check. Never touches
-/// the file. `.dcr` is the court format and `.ts` is a transport stream here;
+/// The format whose catalogue entry lists the extension, before any content
+/// check. Never touches the file. `.dcr` is the court format and `.ts` is a transport stream here;
 /// `detect_format_for_path` refines both from the file's first bytes.
 pub(crate) fn detect_format_by_extension(path: &str) -> Option<FormatInfo> {
     let ext = Path::new(path)
@@ -165,35 +203,12 @@ pub(crate) fn detect_format_by_extension(path: &str) -> Option<FormatInfo> {
         .map(|e| e.to_lowercase())
         .unwrap_or_default();
 
-    let fmts = get_formats();
-    let key = match ext.as_str() {
-        // Court formats
-        "sgmca" => "sgmca",
-        "trm" | "ftr" | "tll" => "ftr",
-        "aes" => "aes",
-        "dm" => "digitalcat",
-        "dcr" => "dcr",
-        "ds2" => "ds2",
-        "arf" | "wrf" => "webex",
-        "msv" | "dvf" => "sony-voice",
-        "bwf" => "bwf",
-        // Standard formats
-        "wav" => "wav",
-        "mp3" => "mp3",
-        "flac" => "flac",
-        "m4a" | "aac" => "m4a",
-        "ogg" | "opus" => "ogg",
-        "wma" => "wma",
-        "aif" | "aiff" => "aiff",
-        "caf" => "caf",
-        "amr" | "3ga" => "amr",
-        // Video containers: FFmpeg extracts the audio track
-        "mp4" | "mov" | "mkv" | "avi" | "webm" | "m4v" | "3gp" => "video",
-        // Legacy legal-video containers (smoke-tested at release by scripts/container-smoke-fixtures.mjs)
-        "mpg" | "mpeg" | "vob" | "ts" | "mts" | "m2ts" | "wmv" | "asf" => "video",
-        _ => return None,
-    };
-    fmts.into_iter().find(|f| f.key == key)
+    if ext.is_empty() {
+        return None;
+    }
+    get_formats()
+        .into_iter()
+        .find(|format| format.extensions.iter().any(|known| *known == ext))
 }
 
 /// The format of a file: the extension decides, then cheap content
@@ -1982,7 +1997,7 @@ mod tests {
     }
 
     #[test]
-    fn legacy_legal_video_containers_extract_audio_like_mp4() {
+    fn legacy_legal_video_containers_extract_audio_like_mp4_as_preview() {
         for path in [
             "depo.mpg",
             "DEPO.MPEG",
@@ -1994,11 +2009,69 @@ mod tests {
             "depo.asf",
         ] {
             let format = detect_format_for_path(path).unwrap_or_else(|| panic!("{path} was not recognised"));
+            assert_eq!(format.key, "legacy-video", "{path}");
+            assert_eq!(format.handler, "passthrough", "{path}");
+            // Preview: smoke-tested with synthetic files only.
+            assert_eq!(format.status, "experimental", "{path}");
+            assert!(input_codec_args(Path::new(path)).is_empty(), "{path}");
+        }
+        for path in [
+            "depo.mp4",
+            "DEPO.MOV",
+            "depo.mkv",
+            "depo.avi",
+            "depo.webm",
+            "depo.m4v",
+            "depo.3gp",
+        ] {
+            let format = detect_format_for_path(path).unwrap_or_else(|| panic!("{path} was not recognised"));
             assert_eq!(format.key, "video", "{path}");
             assert_eq!(format.handler, "passthrough", "{path}");
             assert_eq!(format.status, "supported", "{path}");
-            assert!(input_codec_args(Path::new(path)).is_empty(), "{path}");
         }
+    }
+
+    #[test]
+    fn every_extension_names_one_catalogue_entry() {
+        let mut seen = HashSet::new();
+        for format in get_formats() {
+            for extension in &format.extensions {
+                assert_eq!(*extension, extension.to_lowercase(), "{}", format.key);
+                assert!(!extension.is_empty() && !extension.starts_with('.'), "{}", format.key);
+                assert!(seen.insert(extension.clone()), ".{extension} is listed twice");
+                let detected = detect_format_by_extension(&format!("recording.{extension}"));
+                assert_eq!(
+                    detected.map(|found| found.key),
+                    Some(format.key.clone()),
+                    ".{extension}"
+                );
+            }
+        }
+    }
+
+    /// The Supported formats table reads `src/formatCatalogue.json`, so it
+    /// must say what this catalogue says. When this fails, replace the JSON
+    /// file with the text the failure prints.
+    #[test]
+    fn format_table_json_matches_the_catalogue() {
+        let catalogue: Vec<serde_json::Value> = get_formats()
+            .into_iter()
+            .map(|format| {
+                serde_json::json!({
+                    "key": format.key,
+                    "name": format.name,
+                    "status": format.status,
+                    "extensions": format.extensions,
+                })
+            })
+            .collect();
+        let committed: serde_json::Value =
+            serde_json::from_str(include_str!("../../src/formatCatalogue.json")).expect("formatCatalogue.json");
+        assert!(
+            committed.as_array() == Some(&catalogue),
+            "src/formatCatalogue.json differs from get_formats(); replace it with:\n{}",
+            serde_json::to_string_pretty(&catalogue).unwrap()
+        );
     }
 
     #[test]
@@ -2024,10 +2097,17 @@ mod tests {
             let path = dir.path().join(name);
             fs::write(&path, bytes).unwrap();
             let detected = detect_format_for_path(&path.to_string_lossy());
-            assert_eq!(detected.map(|f| f.key), video.then(|| "video".to_string()), "{name}");
+            assert_eq!(
+                detected.map(|f| f.key),
+                video.then(|| "legacy-video".to_string()),
+                "{name}"
+            );
         }
         // The extension decides when the file cannot be read.
-        assert_eq!(detect_format_for_path("missing/hearing.ts").unwrap().key, "video");
+        assert_eq!(
+            detect_format_for_path("missing/hearing.ts").unwrap().key,
+            "legacy-video"
+        );
     }
 
     /// Packets of `stride` bytes whose sync byte sits at `sync_at` within each
@@ -2064,7 +2144,11 @@ mod tests {
             let path = dir.path().join(name);
             fs::write(&path, &bytes).unwrap();
             let detected = detect_format_for_path(&path.to_string_lossy());
-            assert_eq!(detected.map(|f| f.key), video.then(|| "video".to_string()), "{name}");
+            assert_eq!(
+                detected.map(|f| f.key),
+                video.then(|| "legacy-video".to_string()),
+                "{name}"
+            );
         }
     }
 
@@ -2075,7 +2159,7 @@ mod tests {
     #[test]
     fn content_checks_never_open_a_fifo() {
         let dir = ReservationTestDir::new();
-        for (name, key) in [("pipe.ts", "video"), ("pipe.dcr", "dcr")] {
+        for (name, key) in [("pipe.ts", "legacy-video"), ("pipe.dcr", "dcr")] {
             let path = dir.path().join(name);
             let status = std::process::Command::new("mkfifo").arg(&path).status();
             if !status.is_ok_and(|status| status.success()) {
@@ -2098,7 +2182,7 @@ mod tests {
     fn ftr_codec_hint_comes_from_the_extension_alone() {
         assert_eq!(input_codec_args(Path::new("session.trm")), vec!["-c:a", "ftr"]);
         assert_eq!(input_codec_args(Path::new("missing/SESSION.FTR")), vec!["-c:a", "ftr"]);
-        assert_eq!(detect_format_by_extension("hearing.ts").unwrap().key, "video");
+        assert_eq!(detect_format_by_extension("hearing.ts").unwrap().key, "legacy-video");
         assert_eq!(detect_format_by_extension("hearing.dcr").unwrap().key, "dcr");
         assert!(detect_format_by_extension("notes.txt").is_none());
     }
