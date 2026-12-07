@@ -402,14 +402,14 @@ and re-enable it after a quiet spell. `npm run ci:local` gives the same result a
 
 | Workflow                                                                        | Starts on                                                   | What it checks or does                                                                                         | Runner                                                                                   |
 | ------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [CI](.github/workflows/ci.yml)                                                  | Pull requests, push to `main`, weekly                       | Frontend lint, tokens, tests and build; gitleaks secret scan; Rust dependency policy and licence report; Rust clippy and tests; macOS and Windows compile | `ubuntu-latest`, plus `macos-latest` and `windows-latest` for the compile jobs           |
-| [CodeQL Advanced](.github/workflows/codeql.yml)                                 | Pull requests and pushes to `main`, weekly                  | Code scanning                                                                                                  | `ubuntu-latest`                                                                          |
-| [Windows FFmpeg](.github/workflows/ffmpeg-windows.yml)                          | Pull requests that change the Windows FFmpeg build; called by Release | Builds the Windows FFmpeg sidecars and checks them on Windows                                          | `ubuntu-24.04`, then `windows-latest`                                                    |
-| [Release](.github/workflows/release.yml)                                        | Manual                                                      | Private draft, dependency evidence, universal macOS `.dmg` and Windows installers; never publishes             | `ubuntu-latest`, `macos-latest`, and Windows `[self-hosted, Windows, X64]` by default (or `windows-latest`) |
-| [Audit release draft](.github/workflows/promote-draft.yml)                      | Manual, or called by another workflow                       | Read-only audit of one private release draft                                                                   | `ubuntu-latest`                                                                          |
-| [Publish approved release](.github/workflows/publish-release.yml)               | Manual                                                      | Inspects, then publishes a gated draft from the protected `release-publication` environment                    | `ubuntu-latest`                                                                          |
-| [Delete draft release](.github/workflows/delete-draft.yml)                      | Manual                                                      | Deletes an abandoned draft release, never a published one                                                      | `ubuntu-latest`                                                                          |
-| [Verify historical v1.0.2 model release](.github/workflows/restore-models.yml)  | Manual                                                      | Read-only check of the historical `models-v1` release that v1.0.2 can still reference                          | `ubuntu-latest`                                                                          |
+| [CI](.github/workflows/ci.yml)                                                  | Pull requests, push to `main`, weekly                       | Frontend lint, tokens, tests and build; gitleaks secret scan; Rust dependency policy and licence report; Rust clippy and tests; macOS and Windows compile | `[self-hosted, Linux, X64]`, plus `[self-hosted, macOS, ARM64]` and `[self-hosted, Windows, X64]` for the compile jobs |
+| [CodeQL Advanced](.github/workflows/codeql.yml)                                 | Pull requests and pushes to `main`, weekly                  | Code scanning                                                                                                  | `[self-hosted, Linux, X64]`                                                              |
+| [Windows FFmpeg](.github/workflows/ffmpeg-windows.yml)                          | Pull requests that change the Windows FFmpeg build; called by Release | Builds the Windows FFmpeg sidecars and checks them on Windows                                          | `[self-hosted, Linux, X64]`, then `[self-hosted, Windows, X64]`                          |
+| [Release](.github/workflows/release.yml)                                        | Manual                                                      | Private draft, dependency evidence, universal macOS `.dmg` and Windows installers; never publishes             | `[self-hosted, Linux, X64]`, `[self-hosted, macOS, ARM64]`, and Windows `[self-hosted, Windows, X64]` by default (or GitHub-hosted `windows-latest` with `windows_runner=github-hosted`) |
+| [Audit release draft](.github/workflows/promote-draft.yml)                      | Manual, or called by another workflow                       | Read-only audit of one private release draft                                                                   | `[self-hosted, Linux, X64]`                                                              |
+| [Publish approved release](.github/workflows/publish-release.yml)               | Manual                                                      | Inspects, then publishes a gated draft from the protected `release-publication` environment                    | `[self-hosted, Linux, X64]`                                                              |
+| [Delete draft release](.github/workflows/delete-draft.yml)                      | Manual                                                      | Deletes an abandoned draft release, never a published one                                                      | `[self-hosted, Linux, X64]`                                                              |
+| [Verify historical v1.0.2 model release](.github/workflows/restore-models.yml)  | Manual                                                      | Read-only check of the historical `models-v1` release that v1.0.2 can still reference                          | `[self-hosted, Linux, X64]`                                                              |
 
 ## ✦ Releasing
 
@@ -484,11 +484,13 @@ src/                     # React 19 frontend
 ├── components/
 │   ├── Convert/ Player/ Library/ common/ ui/
 │   └── Merge/           # Merge tab: sync and merge two to four recordings
-├── hooks/               # theme, prefs, conversion
+├── hooks/               # useTheme, usePreferences + PreferencesContext, useConversion,
+│                        # useFileDrop, usePlaybackKeys, useUpdater
 ├── lib/                 # player, proofing, waveform, local-data helpers
 └── App.jsx              # app shell: sidebar nav (Convert · Player · Library · Merge) and Settings
 src-tauri/               # Rust backend (Tauri 2)
 ├── src/
+│   ├── main.rs lib.rs   # entry point; app setup and Tauri command registration
 │   ├── analysis.rs      # bounded non-learned Scan observations
 │   ├── dm.rs bmf.rs     # DigitalCAT / SoundSync .dm reader, .bmf marker counts (Preview)
 │   ├── dcr.rs           # Liberty / BIS Digital .dcr reader (Preview)
@@ -497,12 +499,14 @@ src-tauri/               # Rust backend (Tauri 2)
 │   ├── workdir.rs       # private per-run work folder for temporary audio
 │   ├── conversion.rs    # validated local FFmpeg conversion pipeline
 │   ├── ffmpeg.rs        # sidecar + filter chain
+│   ├── waveform.rs      # waveform peaks for Player and Compare, decoded and cached per file
 │   ├── merge.rs merge_engine.rs   # Merge
 │   ├── manifest.rs      # <output>.depoaudio.json export record
 │   ├── models.rs        # deletion-only cleanup of model files left by v1.0.2
 │   ├── catdetect.rs     # court-software detection
 │   ├── safety.rs helpers.rs
 │   ├── localdata.rs     # Your data: storage list, zip backup/import, clear all
+│   ├── clock.rs         # timestamps in records, backups and libraries (UTC; SGMCA start is local)
 │   └── commands.rs types.rs persistence.rs
 ├── binaries/            # FFmpeg/FFprobe sidecars (not committed)
 └── resources/third-party/  # deterministic bundled dependency notices
