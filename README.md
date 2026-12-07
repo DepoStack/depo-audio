@@ -356,7 +356,7 @@ hash-pinned release workflow.
 | `npm test` | Run the Vitest suite |
 | `npm run ci:local` | Every quality gate in CI order, with a JSON evidence file in `.ci-evidence/` |
 | `npm run release:check` | Release contract, model-distribution, fixture, notices and release-script self-tests |
-| `npm run lint` / `npm run format:check` | ESLint and Prettier checks on `src/` |
+| `npm run lint` / `npm run format:check` | ESLint on `src/`, `scripts/` and the root config files, failing on any warning; Prettier check on `src/` |
 | `npm run build` | Vite build of the desktop frontend |
 | `npm run size:check` | Deterministic size check of the emitted frontend |
 | `npm run tokens` | Build `design/tokens.json` into CSS |

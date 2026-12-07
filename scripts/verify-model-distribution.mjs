@@ -48,7 +48,7 @@ async function readRequired(root, relative) {
   try {
     return await readFile(path.join(root, ...relative.split('/')), 'utf8')
   } catch (error) {
-    throw new Error(`Model distribution contract cannot read ${relative}: ${error.message}`)
+    throw new Error(`Model distribution contract cannot read ${relative}: ${error.message}`, { cause: error })
   }
 }
 
