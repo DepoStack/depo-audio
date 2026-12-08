@@ -127,6 +127,8 @@ pub struct FormatInfo {
     pub handler: String,
     pub channels: Option<String>,
     pub note: Option<String>,
+    /// Lower-case file extensions, without the dot, that name this format.
+    pub extensions: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]

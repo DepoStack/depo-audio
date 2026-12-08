@@ -217,18 +217,18 @@ to its next stop yourself. The Convert presets are named for those stops.
 
 Status words: **Available** (in this release), **Preview** (works, but tested with synthetic samples only; check the output before relying on it), **Planned** (not in this release).
 
-| Format                                        | Vendor                     | Status       |
-| --------------------------------------------- | -------------------------- | ------------ |
-| **SGMCA** (single session)                    | Stenograph · Case CATalyst | Available    |
-| **SGMCA** multi-session reading, SGMCA output | Stenograph · Case CATalyst | Preview      |
-| **FTR / TRM / TLL**                           | For The Record             | Preview      |
-| **BWF**                                       | CourtSmart · Various       | Available    |
-| **DigitalCAT / SoundSync (.dm)**              | Stenovations               | Preview      |
-| **DCR**                                       | Liberty / BIS Digital      | Preview      |
-| **WAV, MP3, FLAC, M4A, OGG, Opus, WMA, AIF**  | Standard                   | Available    |
-| **Video (MP4, MOV, MKV, AVI, WebM)**          | Audio track extracted      | Available    |
-| **Video (MPG, VOB, TS, MTS, M2TS, WMV, ASF)** | Audio track extracted      | Preview      |
-| **Learned-model (AI) cleanup and analysis**   | None                       | Planned (v2) |
+| Format                                         | Vendor                     | Status       |
+| ---------------------------------------------- | -------------------------- | ------------ |
+| **SGMCA** (single session)                     | Stenograph · Case CATalyst | Available    |
+| **SGMCA** multi-session reading, SGMCA output  | Stenograph · Case CATalyst | Preview      |
+| **FTR / TRM / TLL**                            | For The Record             | Preview      |
+| **BWF**                                        | CourtSmart · Various       | Available    |
+| **DigitalCAT / SoundSync (.dm)**               | Stenovations               | Preview      |
+| **DCR**                                        | Liberty / BIS Digital      | Preview      |
+| **WAV, MP3, FLAC, M4A, OGG, Opus, WMA, AIF**   | Standard                   | Available    |
+| **Video (MP4, MOV, MKV, AVI, WebM, M4V, 3GP)** | Audio track extracted      | Available    |
+| **Video (MPG, VOB, TS, MTS, M2TS, WMV, ASF)**  | Audio track extracted      | Preview      |
+| **Learned-model (AI) cleanup and analysis**    | None                       | Planned (v2) |
 
 **Closed formats: export to WAV first.** DepoAudio recognizes these files but does not open them. When you add one, it names the software to export it with.
 

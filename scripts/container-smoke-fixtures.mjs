@@ -583,12 +583,15 @@ async function clean() {
   })
 }
 
-// The list here, the Rust detection arm and the file picker must agree, so a
-// container cannot be listed in the app without a smoke fixture.
+// The list here, the Rust format catalogue entry (which detection reads) and
+// the file picker must agree, so a container cannot be listed in the app
+// without a smoke fixture.
 export function listedLegacyContainers(helpersSource) {
-  const arm = helpersSource.match(/\/\/ Legacy legal-video containers[^\n]*\n\s*((?:"[a-z0-9]+"(?:\s*\|\s*)?)+)\s*=>/u)
-  if (!arm) throw new Error('helpers.rs has no legacy legal-video container arm')
-  return [...arm[1].matchAll(/"([a-z0-9]+)"/gu)].map(match => match[1])
+  const entry = helpersSource.match(
+    /\/\/ Legacy legal-video containers[^\n]*\n\s*FormatInfo \{ key: "legacy-video"[^}]*?extensions: exts\(&\[([^\]]*)\]\)/u,
+  )
+  if (!entry) throw new Error('helpers.rs has no legacy legal-video catalogue entry')
+  return [...entry[1].matchAll(/"([a-z0-9]+)"/gu)].map(match => match[1])
 }
 
 async function selfTest() {
@@ -601,14 +604,17 @@ async function selfTest() {
   const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
   const helpers = await readFile(path.join(repository, 'src-tauri/src/helpers.rs'), 'utf8')
   const fileDrop = await readFile(path.join(repository, 'src/hooks/useFileDrop.js'), 'utf8')
-  const constants = await readFile(path.join(repository, 'src/constants.js'), 'utf8')
+  const catalogue = JSON.parse(await readFile(path.join(repository, 'src/formatCatalogue.json'), 'utf8'))
   assert.deepEqual(APP_OUTPUTS, appOutputsFromHelpers(helpers), 'smoke output arguments must match helpers.rs')
   assert.ok(helpers.includes('pub(crate) fn source_audio_map_args()'), 'the app must still map 0:a:0 explicitly')
   const smoked = CONTAINERS.flatMap(container => container.extensions).sort()
   assert.deepEqual(listedLegacyContainers(helpers).sort(), smoked, 'helpers.rs containers must match the smoke list')
+  // The format table lists every extension of formatCatalogue.json (a Vitest
+  // test checks that), and a Rust test keeps that file equal to helpers.rs.
+  const tableContainers = catalogue.find(format => format.key === 'legacy-video')?.extensions ?? []
+  assert.deepEqual([...tableContainers].sort(), smoked, 'the format table must list the smoked containers')
   for (const extension of smoked) {
     assert.ok(fileDrop.includes(`'${extension}'`), `the file picker must offer .${extension}`)
-    assert.ok(constants.includes(`.${extension}`), `the format table must list .${extension}`)
   }
   assert.equal(new Set(CONTAINERS.map(container => container.fixture)).size, CONTAINERS.length)
 

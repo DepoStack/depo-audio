@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Older deposition video shows Preview in the queue.** A queued `.mpg`, `.mpeg`, `.vob`, `.ts`, `.mts`, `.m2ts`, `.wmv` or `.asf` recording now gets the amber Preview badge, as the Supported formats table always said; before, it showed the same badge as an MP4. The table and the queue now read one list of formats, so they cannot disagree again. The table also lists `.m4v` and `.3gp`, which DepoAudio already opened.
+
 ## [1.2.0] - Unpublished
 
 DepoAudio 1.2.0 is the first release since 1.0.2. It includes everything that was prepared for 1.0.3 and 1.1.0. Neither of those versions was published, so there is no 1.0.3 or 1.1.0 download.
