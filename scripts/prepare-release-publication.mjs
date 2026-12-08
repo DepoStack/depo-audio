@@ -50,6 +50,10 @@ function parseArguments(argv) {
   }
 }
 
+// A control character (U+0000 to U+001F, or U+007F) or a path separator.
+const isUnsafeNameCharacter = character =>
+  character <= '\x1f' || character === '\x7f' || character === '/' || character === '\\'
+
 function isSafeAssetName(name) {
   return (
     typeof name === 'string' &&
@@ -57,7 +61,7 @@ function isSafeAssetName(name) {
     name === basename(name) &&
     name !== '.' &&
     name !== '..' &&
-    !/[\x00-\x1f\x7f/\\]/.test(name)
+    ![...name].some(isUnsafeNameCharacter)
   )
 }
 

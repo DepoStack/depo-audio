@@ -27,6 +27,10 @@ function parseArguments(argv) {
   }
 }
 
+// A control character (U+0000 to U+001F, or U+007F) or a path separator.
+const isUnsafeNameCharacter = character =>
+  character <= '\x1f' || character === '\x7f' || character === '/' || character === '\\'
+
 function validateContract(contract) {
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(contract.repo)) fail('Invalid repository contract')
   if (!/^[1-9][0-9]*$/.test(String(contract.releaseId))) fail('Invalid release ID contract')
@@ -37,7 +41,7 @@ function validateContract(contract) {
   if (contract.files.length === 0) fail('No release assets were supplied')
   const names = contract.files.map(file => basename(file))
   if (new Set(names).size !== names.length) fail('Release asset basenames must be unique')
-  if (names.some(name => name === '.' || name === '..' || /[\x00-\x1f\x7f/\\]/.test(name))) {
+  if (names.some(name => name === '.' || name === '..' || [...name].some(isUnsafeNameCharacter))) {
     fail('Unsafe release asset name')
   }
 }

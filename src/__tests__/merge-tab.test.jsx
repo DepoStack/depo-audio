@@ -4,7 +4,8 @@ import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { open } from '@tauri-apps/plugin-dialog'
 
-import MergeTab, { addMergeSources, MAX_MERGE_SOURCES, overLengthMessage } from '../components/Merge/MergeTab'
+import MergeTab from '../components/Merge/MergeTab'
+import { addMergeSources, MAX_MERGE_SOURCES, overLengthMessage } from '../components/Merge/mergeSources'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }))
@@ -116,7 +117,7 @@ describe('MergeTab', () => {
 
   it('stops between sync checks when Cancel comes before the next one starts', async () => {
     let finishFirst = null
-    invoke.mockImplementation((command, args) => {
+    invoke.mockImplementation(command => {
       if (command === 'probe_audio_streams_cmd') return Promise.resolve({ durationSecs: 60 })
       if (command === 'detect_sync_cmd') {
         return new Promise(resolve => {
