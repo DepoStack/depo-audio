@@ -1,6 +1,6 @@
 # DepoAudio Parity Contract
 
-Baseline: `main @ 0047549` (v0.8.0 lineage, 2026-07-02).
+Baseline: `main @ 08b08a2` (v1.2.0, 2026-12-04).
 
 This document is the inventory of behavior that installed users depend on.
 Any refactor, redesign, or rebuild must preserve everything listed here unless
