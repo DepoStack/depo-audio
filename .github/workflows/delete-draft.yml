@@ -32,10 +32,15 @@ jobs:
             echo "ERROR: invalid release tag"; exit 1;
           }
           found=0
-          mapfile -t ids < <(
-            gh api "repos/$GITHUB_REPOSITORY/releases" --paginate |
-              jq -r --arg tag "$tag" '.[] | select(.draft == true and .tag_name == $tag) | .id'
-          )
+          # Capture each command's output in an assignment so set -e stops the
+          # job when gh or jq is missing or fails. A process substitution
+          # (mapfile < <(...)) hides that failure and reports "nothing to do".
+          releases_json="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate)"
+          ids_text="$(jq -r --arg tag "$tag" '.[] | select(.draft == true and .tag_name == $tag) | .id' <<<"$releases_json")"
+          ids=()
+          if [ -n "$ids_text" ]; then
+            mapfile -t ids <<<"$ids_text"
+          fi
           for id in "${ids[@]}"; do
             found=1
             echo "Draft release $id (tag_name $tag) — assets and download counts before deletion:"
