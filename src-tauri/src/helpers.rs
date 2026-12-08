@@ -208,7 +208,7 @@ pub(crate) fn detect_format_by_extension(path: &str) -> Option<FormatInfo> {
     }
     get_formats()
         .into_iter()
-        .find(|format| format.extensions.iter().any(|known| *known == ext))
+        .find(|format| format.extensions.contains(&ext))
 }
 
 /// The format of a file: the extension decides, then cheap content
