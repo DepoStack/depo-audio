@@ -233,9 +233,13 @@ jobs:
           release_id=$(node -p "require('./docs/V' + require('./package.json').version + '-RELEASE-GATE.json').candidate.releaseId")
           tag=$(node -p "require('./docs/V' + require('./package.json').version + '-RELEASE-GATE.json').candidate.tag")
           commit=$(node -p "require('./docs/V' + require('./package.json').version + '-RELEASE-GATE.json').candidate.sourceCommit")
-          mapfile -t upload_names < <(
-            jq -r '.[]' "$RUNNER_TEMP/release-publication/PUBLICATION-UPLOAD-PLAN.json"
-          )
+          # Assignment, not mapfile < <(...), so set -e stops on a jq failure
+          # instead of silently treating the plan as empty.
+          upload_text="$(jq -r '.[]' "$RUNNER_TEMP/release-publication/PUBLICATION-UPLOAD-PLAN.json")"
+          upload_names=()
+          if [ -n "$upload_text" ]; then
+            mapfile -t upload_names <<<"$upload_text"
+          fi
           files=()
           for name in "${upload_names[@]}"; do
             case "$name" in
