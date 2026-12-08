@@ -55,7 +55,10 @@ describe('The Supported formats table reads the catalogue', () => {
       expect(entries.every(Boolean), row.formats.join(', ')).toBe(true)
       expect(new Set(entries.map(entry => entry.status)), row.ext).toEqual(new Set([row.status]))
       const listed = row.ext.split(/\s+/).map(extension => extension.replace(/^\./, ''))
-      expect(entries.flatMap(entry => entry.extensions), row.ext).toEqual(expect.arrayContaining(listed))
+      expect(
+        entries.flatMap(entry => entry.extensions),
+        row.ext,
+      ).toEqual(expect.arrayContaining(listed))
     }
   })
 
