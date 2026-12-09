@@ -44,7 +44,7 @@ tauri-plugin-process = "2"
 tauri-plugin-global-shortcut = "2"
 
 [target.'cfg(target_os = "windows")'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Time"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_System_Time"] }
 
 # The local UTC offset for SGMCA segment start times (src/clock.rs);
 # already in the Tauri build graph.
