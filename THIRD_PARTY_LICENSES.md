@@ -150,9 +150,9 @@ The remaining reviewed notice cases are:
 
 - `@tauri-apps/plugin-dialog@2.8.4`, `plugin-fs@2.7.1`,
   `plugin-global-shortcut@2.4.1`, `plugin-opener@2.7.3`, `plugin-process@2.4.0`,
-  `plugin-shell@2.6.0`, and `plugin-updater@2.14.1` ship SPDX declarations but
-  not the complete MIT and Apache-2.0 texts. Preserve those declarations and
-  add the exact upstream license texts.
+  and `plugin-updater@2.14.1` ship SPDX declarations but not the complete MIT
+  and Apache-2.0 texts. Preserve those declarations and add the exact
+  upstream license texts.
 - `tslib@2.8.1` includes a separate `CopyrightNotice.txt`; preserve it beside
   `LICENSE.txt`.
 - The generated CSS retains Tailwind CSS 4.3.5's legal banner and includes

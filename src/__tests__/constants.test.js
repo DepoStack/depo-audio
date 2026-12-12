@@ -1,14 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
-import {
-  MODES,
-  FORMATS_OUT,
-  CH_COLORS,
-  FORMAT_ROWS,
-  STANDARD_EXTS,
-  KEEP_STEREO_ONLY_FORMATS,
-  effectiveOutputRate,
-} from '../constants'
+import { MODES, FORMATS_OUT, CH_COLORS, FORMAT_ROWS, KEEP_STEREO_ONLY_FORMATS, effectiveOutputRate } from '../constants'
 
 describe('MODES', () => {
   it('has three modes with required fields', () => {
@@ -111,19 +103,6 @@ describe('FORMAT_ROWS intake rows', () => {
     expect(row.note).toBe(
       'Applies marked redactions; password-protected parts are silent; tested with synthetic files only',
     )
-  })
-})
-
-describe('STANDARD_EXTS', () => {
-  it('includes common audio extensions', () => {
-    expect(STANDARD_EXTS.has('wav')).toBe(true)
-    expect(STANDARD_EXTS.has('mp3')).toBe(true)
-    expect(STANDARD_EXTS.has('flac')).toBe(true)
-  })
-
-  it('does not include court formats', () => {
-    expect(STANDARD_EXTS.has('sgmca')).toBe(false)
-    expect(STANDARD_EXTS.has('trm')).toBe(false)
   })
 })
 

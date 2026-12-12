@@ -2072,7 +2072,7 @@ fn write_error(error: std::io::Error) -> String {
 ///
 /// Not yet offered in the app: a slice is a new output, and every output
 /// needs its export record and a way to choose the range on screen.
-#[allow(dead_code)]
+#[allow(dead_code, reason = "parked on purpose until the app offers Slice")]
 pub(crate) fn slice(
     src: &Path,
     dst: &Path,

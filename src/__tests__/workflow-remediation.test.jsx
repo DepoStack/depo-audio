@@ -7,7 +7,6 @@ import { MODES, DEPOAUDIO_RELEASES_URL, DEPOSTACK_URL } from '../constants'
 import { STENOGRAPH_SOURCES } from '../presets'
 import FileRow from '../components/Convert/FileRow'
 import UpdateBanner from '../components/UpdateBanner'
-import Spinner from '../components/common/Spinner'
 
 vi.mock('@tauri-apps/api/core', () => ({
   convertFileSrc: path => `asset://${path}`,
@@ -72,10 +71,5 @@ describe('workflow remediation contract', () => {
       'aria-valuenow',
       '50',
     )
-  })
-
-  it('marks the reusable spinner as decorative by default', () => {
-    const { container } = render(<Spinner />)
-    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
   })
 })

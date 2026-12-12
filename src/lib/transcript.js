@@ -79,9 +79,6 @@ export function fmtClock(seconds) {
   return `${pad(Math.floor(whole / 3600))}:${pad(Math.floor(whole / 60) % 60)}:${pad(whole % 60)}`
 }
 
-// Signed seconds → "+1.5 s" / "-0.5 s"
-export const fmtShift = seconds => `${seconds > 0 ? '+' : seconds < 0 ? '-' : ''}${Math.abs(seconds).toFixed(1)} s`
-
 // ── Parsing ──────────────────────────────────────────────────────────────────
 
 // Split "SPEAKER: text" into { speaker, text }
