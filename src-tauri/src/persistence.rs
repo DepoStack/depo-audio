@@ -274,6 +274,15 @@ pub(crate) fn save_to_library(
     job: &ConvertJob,
     files: &[OutputFile],
 ) -> Result<(), String> {
+    mutate_library(app, state, |lib| {
+        file_conversion(lib, job, files);
+        Ok(())
+    })
+}
+
+/// File a conversion's outputs in `lib` as one new session under its case,
+/// creating the case if none matches.
+pub(crate) fn file_conversion(lib: &mut Library, job: &ConvertJob, files: &[OutputFile]) {
     let source_name = basename(&job.src_path);
     let case_name = resolve_case_name(job, &source_name);
     let participants = build_participants(job, files);
@@ -286,21 +295,18 @@ pub(crate) fn save_to_library(
         participants,
     };
 
-    mutate_library(app, state, move |lib| {
-        let case_idx = find_case_idx(&lib.cases, &case_name);
-        if let Some(idx) = case_idx {
-            lib.cases[idx].sessions.push(session);
-        } else {
-            lib.cases.push(Case {
-                id: Uuid::new_v4().to_string(),
-                name: case_name,
-                created_at: crate::clock::rfc3339_library(&crate::clock::now_utc()),
-                archived: false,
-                sessions: vec![session],
-            });
-        }
-        Ok(())
-    })
+    let case_idx = find_case_idx(&lib.cases, &case_name);
+    if let Some(idx) = case_idx {
+        lib.cases[idx].sessions.push(session);
+    } else {
+        lib.cases.push(Case {
+            id: Uuid::new_v4().to_string(),
+            name: case_name,
+            created_at: crate::clock::rfc3339_library(&crate::clock::now_utc()),
+            archived: false,
+            sessions: vec![session],
+        });
+    }
 }
 
 #[cfg(test)]

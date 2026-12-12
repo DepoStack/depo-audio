@@ -47,6 +47,35 @@ impl ConversionCancel {
     }
 }
 
+/// What the last step of a conversion did.
+#[derive(Debug)]
+pub(crate) enum ConversionCommit {
+    /// A cancel arrived first: the outputs and their export records were
+    /// deleted, and nothing was filed in the Case library.
+    Cancelled,
+    /// The outputs stay; this is the result of filing them in the Case library.
+    Committed(Result<(), String>),
+}
+
+/// The last step of a finished conversion: honour a cancel that arrived while
+/// the encoder was finishing, or file the outputs. `convert` calls this holding
+/// the commit lock that the cancel command also takes, so a cancel either
+/// lands before (and the outputs are deleted) or after (and they stay).
+pub(crate) fn commit_conversion(
+    cancel: &ConversionCancel,
+    files: &[OutputFile],
+    file_in_library: impl FnOnce() -> Result<(), String>,
+) -> ConversionCommit {
+    if cancel.cancelled() {
+        for file in files {
+            let _ = fs::remove_file(&file.path);
+            let _ = fs::remove_file(manifest::manifest_path_for(Path::new(&file.path)));
+        }
+        return ConversionCommit::Cancelled;
+    }
+    ConversionCommit::Committed(file_in_library())
+}
+
 /// Deletes every reserved/output path unless the complete result is explicitly
 /// committed. This covers cancellation and all early-return branches, not only
 /// FFmpeg's conventional non-zero exit path.
@@ -6342,6 +6371,140 @@ mod tests {
         assert!(
             !text.contains("Begin Redaction") && !text.contains("play_black"),
             "{text}"
+        );
+    }
+
+    // ── A cancel racing the commit (FFmpeg on PATH) ─────────────────────────
+    //
+    // `convert` runs the commit step holding the lock that the cancel command
+    // also takes, so a cancel lands either before the commit (it wins) or
+    // after it (the commit wins). Each test pins one of those two orders on a
+    // real conversion with its export records, and files into a library the
+    // way `persistence::save_to_library` does.
+
+    /// A two-channel 16-bit WAV, one second at 48 kHz.
+    fn two_channel_wav(path: &Path) {
+        let spec = hound::WavSpec {
+            channels: 2,
+            sample_rate: 48_000,
+            bits_per_sample: 16,
+            sample_format: hound::SampleFormat::Int,
+        };
+        let mut writer = hound::WavWriter::create(path, spec).unwrap();
+        for frame in 0..48_000i32 {
+            let tone = ((frame % 48) * 400 - 9_600) as i16;
+            writer.write_sample(tone).unwrap();
+            writer.write_sample(tone / 2).unwrap();
+        }
+        writer.finalize().unwrap();
+    }
+
+    /// A finished split conversion of a two-channel WAV, its job, and the
+    /// cancel token of its batch (generation 1, still current).
+    fn finished_conversion(dir: &Path) -> (ConvertJob, Vec<OutputFile>, Arc<AtomicU64>, ConversionCancel) {
+        let source = dir.join("Smith v Jones depo.wav");
+        two_channel_wav(&source);
+        let out = dir.join("out");
+        fs::create_dir(&out).unwrap();
+        let mut job = court_job(&source, &out, "split", "wav");
+        job.labels = vec!["Witness".into(), "Counsel".into()];
+        job.chan_vols = vec![1.0; 2];
+        job.case_name = Some("Smith v. Jones".into());
+        let files = convert_with_system_ffmpeg(&job, None).unwrap().files;
+        assert_eq!(files.len(), 2);
+        for file in &files {
+            assert!(Path::new(&file.path).is_file(), "{} was not written", file.path);
+            assert!(
+                manifest::manifest_path_for(Path::new(&file.path)).is_file(),
+                "{} has no export record",
+                file.path
+            );
+        }
+        let epoch = Arc::new(AtomicU64::new(1));
+        let cancel = ConversionCancel::new(epoch.clone(), 1);
+        (job, files, epoch, cancel)
+    }
+
+    /// What the cancel command does to a batch's epoch.
+    fn cancel_batch(epoch: &AtomicU64) {
+        epoch.fetch_add(1, Ordering::AcqRel);
+    }
+
+    fn entries_in(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn a_cancel_before_the_commit_leaves_no_output_record_or_library_entry() {
+        if !dm_fixture_tools_available() {
+            return;
+        }
+        let dir = ConversionTestDir::new();
+        let (job, files, epoch, cancel) = finished_conversion(&dir.0);
+        let mut library = crate::types::Library::default();
+
+        cancel_batch(&epoch);
+        let outcome = commit_conversion(&cancel, &files, || {
+            crate::persistence::file_conversion(&mut library, &job, &files);
+            Ok(())
+        });
+
+        assert!(matches!(outcome, ConversionCommit::Cancelled), "{outcome:?}");
+        assert_eq!(entries_in(&dir.0.join("out")), Vec::<String>::new());
+        assert!(library.cases.is_empty(), "{:?}", library.cases);
+    }
+
+    #[test]
+    fn a_cancel_after_the_commit_keeps_the_outputs_records_and_library_entry() {
+        if !dm_fixture_tools_available() {
+            return;
+        }
+        let dir = ConversionTestDir::new();
+        let (job, files, epoch, cancel) = finished_conversion(&dir.0);
+        let mut library = crate::types::Library::default();
+
+        let outcome = commit_conversion(&cancel, &files, || {
+            crate::persistence::file_conversion(&mut library, &job, &files);
+            Ok(())
+        });
+        cancel_batch(&epoch);
+
+        assert!(matches!(outcome, ConversionCommit::Committed(Ok(()))), "{outcome:?}");
+        let mut expected: Vec<String> = Vec::new();
+        for file in &files {
+            assert!(Path::new(&file.path).is_file(), "{} was removed", file.path);
+            let record = manifest::manifest_path_for(Path::new(&file.path));
+            assert!(record.is_file(), "{} was removed", record.display());
+            expected.push(file.name.clone());
+            expected.push(basename(&record.to_string_lossy()));
+        }
+        expected.sort();
+        assert_eq!(entries_in(&dir.0.join("out")), expected);
+
+        assert_eq!(library.cases.len(), 1);
+        let case = &library.cases[0];
+        assert_eq!(case.name, "Smith v. Jones");
+        assert_eq!(case.sessions.len(), 1);
+        let session = &case.sessions[0];
+        assert_eq!(session.source_file, job.src_path);
+        let filed: Vec<(&str, &str)> = session
+            .participants
+            .iter()
+            .flat_map(|participant| {
+                participant
+                    .files
+                    .iter()
+                    .map(|file| (participant.label.as_str(), file.path.as_str()))
+            })
+            .collect();
+        assert_eq!(
+            filed,
+            [("Witness", files[0].path.as_str()), ("Counsel", files[1].path.as_str())]
         );
     }
 
