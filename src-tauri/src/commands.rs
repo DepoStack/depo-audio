@@ -192,7 +192,7 @@ pub async fn analyze_audio_cmd(
 }
 
 /// Cancel all in-flight scans: bumps the scan epoch, which every running
-/// analysis (including its blocking inference tasks) checks between steps.
+/// analysis (including its source preparation) checks between steps.
 #[tauri::command]
 pub fn cancel_scan_cmd(state: State<'_, AppState>) {
     state.scan_epoch.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
