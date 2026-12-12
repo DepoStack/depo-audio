@@ -365,8 +365,14 @@ hash-pinned release workflow.
 ## ✦ Quality gates
 
 `npm run ci:local` runs every check below in CI order, stops on the first failure, and writes a
-JSON evidence file to `.ci-evidence/`. It needs `cargo-deny`, the Tauri system libraries, and an
-`ffmpeg`/`ffprobe` on `PATH` (it stages them as temporary sidecars and removes them afterwards).
+JSON evidence file to `.ci-evidence/`. It needs `cargo-deny`, `gitleaks`, the Tauri system
+libraries, and an `ffmpeg`/`ffprobe` on `PATH` (it stages them as temporary sidecars and removes
+them afterwards). A missing `gitleaks` fails the run at the start; set `CI_LOCAL_SKIP_GITLEAKS=1`
+to skip the secret scan instead (for example where it can't be installed), and the evidence file
+records it as skipped. For the Rust licence report it uses a `cargo-about` 0.9.2 already on
+`PATH`, or on Linux x86_64 fetches CI's pinned release binary and checks its size and SHA-256
+before running it. Other hosts need `cargo install --locked cargo-about --version 0.9.2` first. At
+the end it lists the checks only hosted CI runs: the macOS and Windows compiles and CodeQL.
 The individual commands are:
 
 ```bash
@@ -378,7 +384,9 @@ npm run build
 npm run size:check
 cargo test --locked --manifest-path src-tauri/Cargo.toml
 cargo deny --manifest-path src-tauri/Cargo.toml --locked --all-features check bans licenses sources
-gitleaks git --no-banner --redact --exit-code 1 --log-opts=--all .   # skipped by ci:local if not installed
+cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+CARGO_NET_OFFLINE=true cargo about generate --config about.toml --manifest-path src-tauri/Cargo.toml --locked --offline --fail --output-file <file> scripts/third-party-licenses.hbs   # then normalized and compared with the committed report
+gitleaks git --no-banner --redact --exit-code 1 --log-opts=--all .   # ci:local skips it only with CI_LOCAL_SKIP_GITLEAKS=1
 ```
 
 The deterministic size check protects the emitted desktop frontend from accidental JavaScript or

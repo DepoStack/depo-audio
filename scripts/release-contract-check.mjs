@@ -273,6 +273,43 @@ expect(
   'ci.yml must scan the full git history with the pinned, hash-checked gitleaks v8.30.1 binary',
 )
 
+// The local gate runs CI's Rust licence-report check with the same pinned
+// cargo-about, so a stale report fails on a laptop before it fails in CI.
+const ciLocal = read('scripts/ci-local.sh')
+const licenseReportJob =
+  ciWorkflow.match(/^ {2}rust-license-report:\n[\s\S]*?(?=^ {2}[\w-]+:\n|(?![\s\S]))/m)?.[0] ?? ''
+const cargoAboutPins = ['URL', 'SIZE', 'SHA256'].map(
+  name => licenseReportJob.match(new RegExp(`CARGO_ABOUT_${name}: '([^']+)'`))?.[1],
+)
+const cargoAboutVersion = licenseReportJob.match(/= 'cargo-about ([^']+)'/)?.[1]
+expect(
+  cargoAboutPins.every(Boolean) &&
+    cargoAboutVersion &&
+    ['URL', 'SIZE', 'SHA256'].every((name, index) =>
+      ciLocal.includes(`CARGO_ABOUT_${name}='${cargoAboutPins[index]}'`),
+    ) &&
+    ciLocal.includes(`CARGO_ABOUT_VERSION='cargo-about ${cargoAboutVersion}'`) &&
+    [
+      'CARGO_NET_OFFLINE=true cargo about generate',
+      '--config about.toml',
+      '--locked --offline --fail',
+      'scripts/third-party-licenses.hbs',
+      'normalize-cargo-about-report.mjs --input',
+      'src-tauri/resources/third-party/rust/THIRD-PARTY-LICENSES.html',
+    ].every(text => licenseReportJob.includes(text) && ciLocal.includes(text)),
+  'scripts/ci-local.sh must run the rust-license-report check with the cargo-about version, URL, size and SHA-256 ci.yml pins',
+)
+expect(
+  /^if \[ "\$\{CI_LOCAL_SKIP_GITLEAKS:-\}" != 1 \]; then\n {2}require gitleaks '[^'\n]*CI_LOCAL_SKIP_GITLEAKS=1[^'\n]*'\nfi$/m.test(
+    ciLocal,
+  ) &&
+    /^if \[ "\$\{CI_LOCAL_SKIP_GITLEAKS:-\}" = 1 \]; then\n {2}skip gitleaks '[^'\n]+'\nelse\n {2}step gitleaks gitleaks git --no-banner --redact --exit-code 1 --log-opts=--all \.\nfi$/m.test(
+      ciLocal,
+    ) &&
+    ciLocal.split('skip gitleaks').length === 2,
+  'scripts/ci-local.sh must fail when gitleaks is missing unless CI_LOCAL_SKIP_GITLEAKS=1 is set',
+)
+
 const version = packageJson.version
 const escapedVersion = version.replaceAll('.', '\\.')
 const cargoPackageVersion = cargoToml.match(/^\[package\][\s\S]*?^version\s*=\s*"([^"]+)"/m)?.[1]
