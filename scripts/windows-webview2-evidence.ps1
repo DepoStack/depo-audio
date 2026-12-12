@@ -26,8 +26,8 @@ if (-not (Test-Path -LiteralPath $tauriCliPackagePath -PathType Leaf)) {
 $tauriCliVersion = (Get-Content -LiteralPath $tauriCliPackagePath -Raw | ConvertFrom-Json).version
 # Tauri's installer templates decide where a WebView2 installer would sit and
 # how the bootstrapper is fetched. Review them again before changing the CLI.
-if ($tauriCliVersion -ne '2.12.4') {
-  throw "WebView2 evidence must be reviewed for the locked Tauri CLI; expected 2.12.4, found $tauriCliVersion"
+if ($tauriCliVersion -ne '2.13.0') {
+  throw "WebView2 evidence must be reviewed for the locked Tauri CLI; expected 2.13.0, found $tauriCliVersion"
 }
 
 $tauriConfig = Get-Content -LiteralPath (Join-Path $repoRoot 'src-tauri\tauri.conf.json') -Raw | ConvertFrom-Json
