@@ -588,6 +588,23 @@ expect(
     releaseWorkflow.includes("-Filter '*.sig'"),
   'updater artifacts must only be created with verified keys and routed through the safe draft uploader',
 )
+// The DMG bundler only skips its Finder window-layout AppleScript when CI is
+// exactly "true" and TAURI_BUNDLER_DMG_IGNORE_CI is not "true". On a self-hosted
+// Mac that AppleScript waits on a Finder automation prompt and times out, so
+// both macOS build steps pin both values themselves.
+const workflowStep = name => {
+  const start = releaseWorkflow.indexOf(`- name: ${name}\n`)
+  if (start === -1) return ''
+  const end = releaseWorkflow.indexOf('\n      - name: ', start + 1)
+  return releaseWorkflow.slice(start, end === -1 ? undefined : end)
+}
+for (const name of ['Build unsigned macOS packages', 'Build signed and notarized macOS packages']) {
+  const step = workflowStep(name)
+  expect(
+    step.includes("CI: 'true'") && step.includes("TAURI_BUNDLER_DMG_IGNORE_CI: 'false'"),
+    `release.yml step "${name}" must pin CI: 'true' and TAURI_BUNDLER_DMG_IGNORE_CI: 'false' so the DMG bundler skips Finder`,
+  )
+}
 expect(releaseWorkflow.includes('draft: true'), 'release.yml must create a private draft release')
 expect(
   releaseWorkflow.includes('release_id: ${{ steps.create-draft.outputs.release_id }}') &&
