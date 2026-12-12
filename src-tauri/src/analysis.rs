@@ -272,8 +272,8 @@ pub(crate) async fn analyze_audio(
         false
     };
 
-    // DepoAudio intentionally performs no learned-model inference. Retain the
-    // wire fields for compatibility, but report no neural analysis result.
+    // DepoAudio intentionally performs no learned-model inference. The
+    // frontend still reads needsDenoise, so it stays on the wire, always false.
     let needs_denoise = false;
     let is_narrowband = sample_rate <= NARROWBAND_RATE;
     let channel_gains = channel_gains_from_lufs(&per_channel_lufs);
@@ -299,12 +299,8 @@ pub(crate) async fn analyze_audio(
         needs_leveling,
         needs_denoise,
         is_narrowband,
-        turns: Vec::new(),
         channel_gains,
         recommendations,
-        quality_score: None,
-        speaker_count: None,
-        speech_ratio: None,
     })
 }
 
