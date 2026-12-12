@@ -886,6 +886,12 @@ jobs:
         if: runner.os == 'macOS' && steps.signing.outputs.platform_signing != 'true'
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
         env:
+          # The DMG bundler skips its Finder window-layout AppleScript only when
+          # CI is exactly "true" and TAURI_BUNDLER_DMG_IGNORE_CI is not "true".
+          # On the self-hosted Mac that AppleScript waits on a Finder automation
+          # prompt and times out, so pin both here over any runner environment.
+          CI: 'true'
+          TAURI_BUNDLER_DMG_IGNORE_CI: 'false'
           APPLE_SIGNING_IDENTITY: '-'
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
@@ -896,6 +902,12 @@ jobs:
         if: runner.os == 'macOS' && steps.signing.outputs.platform_signing == 'true'
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
         env:
+          # The DMG bundler skips its Finder window-layout AppleScript only when
+          # CI is exactly "true" and TAURI_BUNDLER_DMG_IGNORE_CI is not "true".
+          # On the self-hosted Mac that AppleScript waits on a Finder automation
+          # prompt and times out, so pin both here over any runner environment.
+          CI: 'true'
+          TAURI_BUNDLER_DMG_IGNORE_CI: 'false'
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
