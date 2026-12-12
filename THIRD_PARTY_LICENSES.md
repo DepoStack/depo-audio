@@ -68,8 +68,8 @@ tauri-utils 2.9.3 -> Tauri 2.11.5 -> DepoAudio`:
 Andrew Mayes and due for review or removal by 2026-09-30 or the first
 published Tauri release containing
 [`tauri-apps/tauri#15660`](https://github.com/tauri-apps/tauri/pull/15660).
-The exception expired before it was removed. `main` now locks Tauri 2.12.5,
-whose `tauri-utils` 2.10.2 uses `urlpattern` 0.6.0; no `unic-*` crate is
+The exception expired before it was removed. `main` now locks Tauri 2.13.0,
+whose `tauri-utils` 2.11.0 uses `urlpattern` 0.6.0; no `unic-*` crate is
 resolved, and the exception was deleted rather than renewed. `deny.toml` now
 carries no advisory exception.
 
@@ -130,8 +130,8 @@ review because this baseline can change after the date above.
 
 ## JavaScript and generated CSS notice status
 
-The reviewed production closure contains 57 JavaScript packages plus Tailwind
-CSS and tailwindcss-animate (59 components total). A deterministic generator
+The reviewed production closure contains 55 JavaScript packages plus Tailwind
+CSS and tailwindcss-animate (57 components total). A deterministic generator
 commits and bundles byte-stable HTML and JSON notice evidence from the lockfile
 and reviewed overrides. The release workflow also generates a production npm
 CycloneDX inventory, but an SBOM does not replace copyright notices or license
@@ -148,7 +148,7 @@ pre-existing body styles, and React Strict Mode cleanup.
 
 The remaining reviewed notice cases are:
 
-- `@tauri-apps/plugin-dialog@2.8.4`, `plugin-fs@2.7.1`,
+- `@tauri-apps/plugin-dialog@2.9.0`, `plugin-fs@2.8.0`,
   `plugin-global-shortcut@2.4.1`, `plugin-opener@2.7.3`, `plugin-process@2.4.0`,
   and `plugin-updater@2.14.1` ship SPDX declarations but not the complete MIT
   and Apache-2.0 texts. Preserve those declarations and add the exact

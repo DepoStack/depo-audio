@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "generator": "scripts/generate-javascript-notices.mjs",
-  "lockfileSha256": "72c1757bcccb15907c2c047f218975beaf771eac945e0dacc04d709c7faf16bf",
-  "componentCount": 59,
-  "javascriptComponentCount": 57,
+  "lockfileSha256": "3c09727775d3b0cccc8efe692fd7ecaa36f44e470267c57b48f7471129d985a4",
+  "componentCount": 57,
+  "javascriptComponentCount": 55,
   "generatedCssComponentCount": 2,
   "unresolvedComponentCount": 0,
   "unresolvedComponents": [],
@@ -93,51 +93,9 @@
       "unresolved": null
     },
     {
-      "name": "@radix-ui/number",
-      "version": "1.1.3",
-      "integrity": "sha512-Road2bidD0uu/1BGDOWNdPI06g0lIRy6IF9GZcIrDK2KGItfor8IQwQa+yM2ERgHM1MmHxaxpTzk0/Jp42lNfA==",
-      "license": "MIT",
-      "provenance": [
-        "javascript"
-      ],
-      "status": "resolved",
-      "legalMaterials": [
-        {
-          "displayName": "LICENSE",
-          "sourceKind": "npm-package",
-          "sourceUrl": null,
-          "sourceRevision": null,
-          "sourceSha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138",
-          "contentSha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
-        }
-      ],
-      "unresolved": null
-    },
-    {
-      "name": "@radix-ui/primitive",
-      "version": "1.2.0",
-      "integrity": "sha512-KABY+VMIRPJL+Vyzv/335FEhXXD/xDv8BMb1kl48/aXJZMH0LtHCTx5ga5RnxaEP3nZHtmTLf1P9vanmFX46bw==",
-      "license": "MIT",
-      "provenance": [
-        "javascript"
-      ],
-      "status": "resolved",
-      "legalMaterials": [
-        {
-          "displayName": "LICENSE",
-          "sourceKind": "npm-package",
-          "sourceUrl": null,
-          "sourceRevision": null,
-          "sourceSha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138",
-          "contentSha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
-        }
-      ],
-      "unresolved": null
-    },
-    {
       "name": "@radix-ui/react-arrow",
-      "version": "1.1.17",
-      "integrity": "sha512-67jjcVvxjXCCStnTW3Z+M7jmaFMuMR7M2JgpDzH4w7JSRrikmzhjfYgP/09ECb8n7whnsgh1ifJ+Ie96qEj+pQ==",
+      "version": "1.1.20",
+      "integrity": "sha512-hRuxpiY9akpOFe1LBzSXvST2/qzor5POE2cTyWMcvmCrIp+EZhSnQu11ml9+5gS0A0j7OQ0m0uH/v2N3VGDUPw==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -157,8 +115,8 @@
     },
     {
       "name": "@radix-ui/react-collection",
-      "version": "1.2.0",
-      "integrity": "sha512-+yiQzqcc7Sy7/5s0jrMCjpPRFB3538VNrXPWdTLZhE/SCfgEws4aI6lHWN/vvcnyhHndROWBzqmqB4QBrITZ9Q==",
+      "version": "1.2.3",
+      "integrity": "sha512-ByuDXrnXmEkaOj+eKZ5BnABpbedXP8Vr5fqjaOxqqWJjyDL/3/aI+tXldG56M3xYgW2rwDYryFlVLOG5c31NQA==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -178,8 +136,8 @@
     },
     {
       "name": "@radix-ui/react-compose-refs",
-      "version": "1.1.5",
-      "integrity": "sha512-+48PbAAbq3didjJxa+OaWY2ZwgAKsNiRGyeHKszblZMQ+kcpd9pAaT11cMkGEie0vsOi3QdeTE6d5Fe3Gn61kA==",
+      "version": "1.1.7",
+      "integrity": "sha512-e6g9aoeXgkZmhXjQAgEYEfZp9Pn7xu/RquJI2SkR+QvAZy6rMP2zUcZJOXcmzAL2/arwQrx69L+3KfkJsqNG7Q==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -199,8 +157,8 @@
     },
     {
       "name": "@radix-ui/react-context",
-      "version": "1.3.0",
-      "integrity": "sha512-v5AYEocMISkbJ+1fTXzZpiFv7NRr3D2WiYbLIKf+FkmJ8VkP6d503eV2n34MFussHXY1pcoq3yfJiQH77dc4Mg==",
+      "version": "1.3.2",
+      "integrity": "sha512-phE60tbercHmwN6uy8iREpTCVcIRJc3eihj3NlwbVPOL4cdO0zWlgAu5Cl9trFz2lmRhXGW2ar1IPyvkNc832w==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -220,8 +178,8 @@
     },
     {
       "name": "@radix-ui/react-dialog",
-      "version": "1.3.1",
-      "integrity": "sha512-+0E4qvVTwjAWra9sEhJ+9BTsvHE00zkUuNw1VGh7S+Gc13dfYk+S1PVQdchWDj+XYHhAai7Z7IpzXVDCGsDplg==",
+      "version": "1.3.4",
+      "integrity": "sha512-Fr9dJRSQRE/gz1v3z54V0IaUMumfkAPfK/fMuhMyp7/xIuhZHWuTKZg+8km2wb69OtsjRnkCoPRai59fe9gaSQ==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -241,8 +199,8 @@
     },
     {
       "name": "@radix-ui/react-direction",
-      "version": "1.2.0",
-      "integrity": "sha512-FtRA52a/r+LKStFT+neLUm+8vSe7wbzkbQGGeU8ixFiwC8NU14Evoq9ATECqL3eGbcUzJR4fyfA4KkK/q6dfqg==",
+      "version": "1.2.2",
+      "integrity": "sha512-dNiNHNfvt2T3yr5qONBNi2a9KBuYohbW3ReM8F10VnOYhl4mDFa2qWuUUWI70ebr4yevCTaB+787GCxd+Sb0WA==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -262,8 +220,8 @@
     },
     {
       "name": "@radix-ui/react-dismissable-layer",
-      "version": "1.2.1",
-      "integrity": "sha512-KIfDcAsx+oVylFZ4xryVKusJUrLLhTQmfnJW4kwk4Km5myvhHCrj04hnWWUC166+xD4DHdH8tQGylwYX1h6+Pg==",
+      "version": "1.2.4",
+      "integrity": "sha512-DphCV/FMD1DPI9+iG/dH3o7XPgTXB6hEl1UETcDrGP2Jt5DXEPArKMC9hsST2TQp2QD4U+cNdQBWU0uZ5vx5RA==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -283,8 +241,8 @@
     },
     {
       "name": "@radix-ui/react-focus-guards",
-      "version": "1.2.0",
-      "integrity": "sha512-MPm5R0iRGUDrDnPNxmLBkv+X7pN4XKzt+MbWJEuJQsH3NFH4omrbpXpucyYCCKTSt+na/ZxGhEWQrWTZ0285cA==",
+      "version": "1.2.2",
+      "integrity": "sha512-/OofybH0EeMGXMFMOF1dElj0SRIbCJjq54MsGXSAIjDjvUWoLbdlK6bCu4CtXeNlDvOgEoyfY13FskmyQBS3mQ==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -304,8 +262,8 @@
     },
     {
       "name": "@radix-ui/react-focus-scope",
-      "version": "1.3.1",
-      "integrity": "sha512-ugeMhbXt4y5S2T1GnIqbWDKEN962PDwnX1fN0eKOOgf5f63Dh2mn8F1FUySlgW0iF6GiVsRF32DzuDIWTUyQJg==",
+      "version": "1.3.4",
+      "integrity": "sha512-dIPLYWS/3xXyI4ps4gDjKDVvJyrohS0jLNqV+QCZTl7ZwSWvKYI+fq11WTCJvwFCvu7zgI3Zi5k5s36Ay2l1+A==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -325,8 +283,8 @@
     },
     {
       "name": "@radix-ui/react-id",
-      "version": "1.1.4",
-      "integrity": "sha512-TMQp2llA+RYn7JcjnrMnz7wN4pcVttPZnRZo52PLQsoLVKzNlVwUeHmfePgTgRluXFvlD3GD5g5MOVVTJCO0qA==",
+      "version": "1.1.6",
+      "integrity": "sha512-JUdaGKOeSt6TbL9rVYQbG4Dvfm84fmbUUS6caYo9D98TNXCNqc2bcpYjfp7NvVAE44cZVM4r/PiTV8cOqUOOOw==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -346,8 +304,8 @@
     },
     {
       "name": "@radix-ui/react-label",
-      "version": "2.1.17",
-      "integrity": "sha512-xmj7MN/drx1oUAXkfiFIvyDmGNUIN/omGobvA5oAoNqu9zO2MkISYGZOkBcqSzs/UZXXwV+/3ACRE7q7mGcmkA==",
+      "version": "2.1.20",
+      "integrity": "sha512-JuGDG4uVRqPUiiQ0koRjd2+QMxlBR/gYU69y6uEhL6Ec0XjzJVuF/Gpu1/aYzjoxkvPmQ7cUy5Y4UEb/FpQ2ZA==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -367,8 +325,8 @@
     },
     {
       "name": "@radix-ui/react-popper",
-      "version": "1.4.0",
-      "integrity": "sha512-yCWRvLeGv9Pz3+efwHqGPp70mZ56r3kfIgQVF56Oj2aAa4uP/Tb+IE59wNcc+758rctqbCKx4LbK8II/r7Bn0Q==",
+      "version": "1.4.3",
+      "integrity": "sha512-cI8RKE4rWhxpix1T9Tc6lIHoSi4kGkFsLCtSsEXm4sXZQ1de7q9MfpYEXYeGaZh6X2qImQva8pvK+YLyHD3Bag==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -388,8 +346,8 @@
     },
     {
       "name": "@radix-ui/react-portal",
-      "version": "1.2.0",
-      "integrity": "sha512-StX7xXnaRU41VvFtMm9zlhVGz8XF6GmWWTXftkQaY+tqVkbs/R9UmAp5mLzHHapk5hM9RMZQvO/3usyIP/g42g==",
+      "version": "1.2.3",
+      "integrity": "sha512-PB+XSGO/f6/Mcp4rNBLUVGwciOr7GsCyC3oM37Kdgd6dv1LmQLm4nk+HqkzaRCxF7oKMU0goyvVLF14TshnNcw==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -409,8 +367,8 @@
     },
     {
       "name": "@radix-ui/react-presence",
-      "version": "1.1.11",
-      "integrity": "sha512-Z7/atlkab36Z8hm+V8zYc79r0W+tiOB1o0tun1By94JyadkekLQmtEAnBSP9XKXBNQsStoStS4+gX10JpS5akA==",
+      "version": "1.1.13",
+      "integrity": "sha512-+a0yHItzfR+mFM/N1G1LYyEXajSVL2g7tRXkhsITErBOQlvy+ggor3bT7NEBywnXtPTI23ifPmrpvzavV2BAxg==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -430,8 +388,8 @@
     },
     {
       "name": "@radix-ui/react-primitive",
-      "version": "2.2.0",
-      "integrity": "sha512-HCTSPMNqv55Qk0IX4geJbpyXazmqulcimwuyjxTkKi29v+QZbG2Zho9BnbBq4YS2PF+KlNb2CXoLz66uUmblkg==",
+      "version": "2.2.3",
+      "integrity": "sha512-ZjzQ6DzzYzcdRDYq9IuA5sjee7PN+a0/WvFzfTuhrWk8KVSZzheX+9FKi5gytinF0WDf72LLP5xlyDg6dlduIg==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -451,8 +409,8 @@
     },
     {
       "name": "@radix-ui/react-roving-focus",
-      "version": "1.2.1",
-      "integrity": "sha512-UwraORzVUeEPMclhO1p0vz0qI+TbdDLO9i+FiOqhJyHKwdpCRCck9yVEscUnAMIzCiuNoQa8D4A9bIpOPXGt6Q==",
+      "version": "1.2.4",
+      "integrity": "sha512-cTpX2Jn+4yZGh6fzwkylUbufCDiGVYPbnyT/fF6EnK0+LAnJWgn+J1tzDSfi9jP9chqpmRmrpLVo1HbYiWV8Uw==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -472,8 +430,8 @@
     },
     {
       "name": "@radix-ui/react-select",
-      "version": "2.4.1",
-      "integrity": "sha512-888ZwW0Md6GyptuqYABRX9nLKgoYfcooCyBBvVaX5Jp3e+8Jp2i4Zo/Uy50Hm+Ysn2JfloQXstW4U36w8teVtg==",
+      "version": "2.4.4",
+      "integrity": "sha512-TYmbtyBrLuqYojfMNf3T0Fk8cF/VldATC0SyHx/TLgcrjPEiH+crdEBW+ZUOBkFFP7LLeinK37Ck71CSJ8ZibQ==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -493,8 +451,8 @@
     },
     {
       "name": "@radix-ui/react-slot",
-      "version": "1.5.0",
-      "integrity": "sha512-tyYd9ddPXAysAbdbD9eYxgwpCSv6f3PncqVSNKQFSR5lcJVLz3cb/pANDoYrLiHBpXv7skortyUgGUWsYuPPFQ==",
+      "version": "1.5.3",
+      "integrity": "sha512-PUCzX7PM79VFt+jMLiZGZc6zUYrslrWvUt6aqDZJmH8/5Jlt4rio6ctY7IReD3Uyjn8wW11xorBuwX8bvbxL1Q==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -514,8 +472,8 @@
     },
     {
       "name": "@radix-ui/react-switch",
-      "version": "1.4.1",
-      "integrity": "sha512-NpBGwc40rY02ZmSvuyeKk0Bvc8ZsNeTMi4qHvJ+ZH4EiYCv0zIXEgdCW4bVdzgIUeP9xxbLJSxKOUfqITYNmkA==",
+      "version": "1.4.4",
+      "integrity": "sha512-KreHbPu1hSLCgtyOPtOz5ZncgNxFMpc7UqUcFtnSM2Jnh1PvauTzPUH6QBXRJO+gsQcYExrcEib42PNt/jl1fA==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -535,8 +493,8 @@
     },
     {
       "name": "@radix-ui/react-tabs",
-      "version": "1.2.1",
-      "integrity": "sha512-hRoJlode+hg5ZNlR+3tkfkUliIybdTpD5lkAvHQ9yaXseGf7XVO9Ib2GPEIOuaJJbo7YWYbNpDDRfo8Dhf6/xA==",
+      "version": "1.2.4",
+      "integrity": "sha512-1L51LJC48PLr4B31EUrdAIW0DeR1zsCujrpLzgJFai2OePAd+kflwiHgLB+2f71By87Y7B67BxK6ImFv3C/VkA==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -556,8 +514,8 @@
     },
     {
       "name": "@radix-ui/react-tooltip",
-      "version": "1.4.1",
-      "integrity": "sha512-NxLFGSFtZ78zVfcoOhTwR1xwqo5qx1Jh8Pw6FMZ9McCaqfRzz7/gIRahs2Oy5XlPgQ+8QkUcKbN5B0U44J/kCg==",
+      "version": "1.4.4",
+      "integrity": "sha512-GnfWp39eyaOShw1BqXFOmzu6fxslVewKYyBE8oklqI/5VUf6qiq2RQVw3m9JUMOf/pZRuG5JL8wwBotBf0JqYA==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -577,8 +535,8 @@
     },
     {
       "name": "@radix-ui/react-use-callback-ref",
-      "version": "1.1.5",
-      "integrity": "sha512-Y5GBf4NKeADoXI1geiMlMuMoURT3k9MizzzKhGb/m55H94aGigZ01PIpkvsO6lML13BA6XYAXSJ6gza7vTn5nw==",
+      "version": "1.1.7",
+      "integrity": "sha512-wu6l4yZ2EFm4UVmBs0yD2yYsvT1n/cOV2t3RBO72qO76DsQOJFobsAGA1yocMN4dYPTvm6Qr6FR2aiu+uxl4Tg==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -598,8 +556,8 @@
     },
     {
       "name": "@radix-ui/react-use-controllable-state",
-      "version": "1.3.0",
-      "integrity": "sha512-TAcBI7bw2ljYCbv4+zuTSd6zICu8pRt6SDN2vJ/Z06K2MXh6I9WYFe/A9ovlFDtR5HVHGm5iDxDoABm/++dbKg==",
+      "version": "1.3.3",
+      "integrity": "sha512-7fhMFU/cH0C/37Uxa5uXQ7OBy/Je7qDEcDI/gjldG9fasI/hDZp/tpXdY9LVLrUh41WFpT6UvbcjnAdoClDTAA==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -619,8 +577,8 @@
     },
     {
       "name": "@radix-ui/react-use-effect-event",
-      "version": "0.0.5",
-      "integrity": "sha512-7cshFL8HGS/7HEiHH+9kL9HBwp2sa9yX18Knwek6KYWmXwM7pegMgta2AXMQKI+rq3JnfSj9x8wYqFMTdG1Jgg==",
+      "version": "0.0.7",
+      "integrity": "sha512-ucPbzze8BOWZrh+N1HvqRcBpW5YfL3msKyiySJErjAhPV1AwjyxTDlK27TymXoiSDlQ/AoHGUmDwMTjo6gGQdw==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -640,8 +598,8 @@
     },
     {
       "name": "@radix-ui/react-use-is-hydrated",
-      "version": "0.1.3",
-      "integrity": "sha512-umO/aJ+82CpOnhDZUTbILCQf7kU/g0iv+oGs/Q8jw7IkhWBzaEP4sA268PhFAJTFetbwp3ICc6ktpI4TqtxcIw==",
+      "version": "0.1.5",
+      "integrity": "sha512-SWifunAVx+RtHiFet4LMu37B6JTH4nAFxOLsw0P7ne/o/O0Xm17jFxjnnjjKxt8Fw9K2Sc55jSyxux/aVzRPXQ==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -661,8 +619,8 @@
     },
     {
       "name": "@radix-ui/react-use-layout-effect",
-      "version": "1.1.4",
-      "integrity": "sha512-K20DkRkUwDnxEYMBPcg3Y6voLkEy5p5QQmszZgLngKKiC7dzBR/aEuK3w1qlx2JWDUNH6FluahYdgR3BP+QbYw==",
+      "version": "1.1.6",
+      "integrity": "sha512-mnR6QNdzRgmbQdGUqsX87EfKC+4xYwrOJcRNAJB8P4GrNOPBovLC+0RNqYCsKY9wVy2UklIL+dnqR9g3WBEMDQ==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -682,8 +640,8 @@
     },
     {
       "name": "@radix-ui/react-use-size",
-      "version": "1.1.5",
-      "integrity": "sha512-V1McDQkMGzgivwqdu7u96APs7oi0Jvj9LTzgq3WWrDZqxWdAqU9yZnZQqk5OizGFR8badUQwZsrlao7MOlWYOA==",
+      "version": "1.1.7",
+      "integrity": "sha512-SVU8lpdEaNRFgItlPb+/jP5EJ9+bFGGlntsHEPipVa2eDWX2am1SFBBJz0gC6ICEApimGOwdgQAPNngPae9/KA==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -703,8 +661,29 @@
     },
     {
       "name": "@radix-ui/react-visually-hidden",
-      "version": "1.2.13",
-      "integrity": "sha512-feijiN1oPk4rck4u9Dm9tsU4mT6Wp9oeEEhaz1WUEs1VuqLf8xzsFG+Qk+uWq6TnMH9O+WRECRg0NftyP9E4Fw==",
+      "version": "1.2.16",
+      "integrity": "sha512-PHKm/BT45rQgY9w0uCYXO9uny09+ofowxhBUU1h4Kj6IcGfqXH/0Ppb4dVdOvzmJe5Gl7NzrofAsEzaHJVIDhg==",
+      "license": "MIT",
+      "provenance": [
+        "javascript"
+      ],
+      "status": "resolved",
+      "legalMaterials": [
+        {
+          "displayName": "LICENSE",
+          "sourceKind": "npm-package",
+          "sourceUrl": null,
+          "sourceRevision": null,
+          "sourceSha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138",
+          "contentSha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+        }
+      ],
+      "unresolved": null
+    },
+    {
+      "name": "@radix-ui/utils",
+      "version": "0.0.5",
+      "integrity": "sha512-oWD8ir4kwvjnW3Qk6NJLRSYxnzZeQWuLX1uGu5X3RR3IXMoGIGRipKLoVAXpYE0AGjZIs3rIQI/LTjN+7/ZmeA==",
       "license": "MIT",
       "provenance": [
         "javascript"
@@ -724,8 +703,8 @@
     },
     {
       "name": "@tauri-apps/api",
-      "version": "2.12.5",
-      "integrity": "sha512-G9QIMt5fzED+aS4QhVK3w1HWLKpLIwH/MnpCr9z1ugGEHnS2ORmqrLkc0uALOjRK4qXJy+4Yiw8LDl/KicC1Hg==",
+      "version": "2.13.0",
+      "integrity": "sha512-O0uLpOZcFxbHMtkSv8sE6WNTuoUu4pOHtKQn0R6GPAFNJaOgaFa+LrR3emw1jRWA9ebVC8PZUS3Q2p881yFNrA==",
       "license": "Apache-2.0 OR MIT",
       "provenance": [
         "javascript"
@@ -753,8 +732,8 @@
     },
     {
       "name": "@tauri-apps/plugin-dialog",
-      "version": "2.8.4",
-      "integrity": "sha512-+6ZOiXenOaxXwb8qCbBPdT2jX2cFPaVVHGIskrpmJLpmWj+qKRTD6X/z9x7hTdSQn7NedcoXCkWGej4a7dC4lw==",
+      "version": "2.9.0",
+      "integrity": "sha512-2IMHbcnBGurmEEe88uPd3/okUZdL9RgAkQem7N1lNWDnegsnQufHyeu79sIm+A20GeN34jZlxj5KEckAQIWk6w==",
       "license": "MIT OR Apache-2.0",
       "provenance": [
         "javascript"
@@ -790,8 +769,8 @@
     },
     {
       "name": "@tauri-apps/plugin-fs",
-      "version": "2.7.1",
-      "integrity": "sha512-4TBVjpi/q8PuNzjpkAc2iBGXMTLjOrAyfTiiOL8ORaJCZJRG3tjzmQ4sqs2CMG75FvLyRkOkERfP7AyY4iBNwQ==",
+      "version": "2.8.0",
+      "integrity": "sha512-CapOJxFvXx9hguQ0dOERgoHlpy6RwmEqafXZHWULWCkxYWSLmJOjLt5WZtyirbpMQVDWhYdHQUH4jSUoJ3oOow==",
       "license": "MIT OR Apache-2.0",
       "provenance": [
         "javascript"
@@ -969,27 +948,6 @@
           "sourceRevision": "9d6d03269a3dea3e9dbf4635fe0fd68f23f750fa",
           "sourceSha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d",
           "contentSha256": "9dd42ea92cff2ede5cd477cbfcce051b2d0115c0ac7f368ee88cb545055dff1d"
-        }
-      ],
-      "unresolved": null
-    },
-    {
-      "name": "aria-hidden",
-      "version": "1.2.6",
-      "integrity": "sha512-ik3ZgC9dY/lYVVM++OISsaYDeg1tb0VtP5uL3ouh1koGOaUMDPpbFIei4JkFimWUFPn90sbMNMXQAIVOlnYKJA==",
-      "license": "MIT",
-      "provenance": [
-        "javascript"
-      ],
-      "status": "resolved",
-      "legalMaterials": [
-        {
-          "displayName": "LICENSE",
-          "sourceKind": "npm-package",
-          "sourceUrl": null,
-          "sourceRevision": null,
-          "sourceSha256": "30f0cfddf483d1128e3610205020f2041a6c5e837aa999e0aa82e5576187d4a9",
-          "contentSha256": "30f0cfddf483d1128e3610205020f2041a6c5e837aa999e0aa82e5576187d4a9"
         }
       ],
       "unresolved": null

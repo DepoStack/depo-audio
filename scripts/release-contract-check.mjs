@@ -273,6 +273,43 @@ expect(
   'ci.yml must scan the full git history with the pinned, hash-checked gitleaks v8.30.1 binary',
 )
 
+// The local gate runs CI's Rust licence-report check with the same pinned
+// cargo-about, so a stale report fails on a laptop before it fails in CI.
+const ciLocal = read('scripts/ci-local.sh')
+const licenseReportJob =
+  ciWorkflow.match(/^ {2}rust-license-report:\n[\s\S]*?(?=^ {2}[\w-]+:\n|(?![\s\S]))/m)?.[0] ?? ''
+const cargoAboutPins = ['URL', 'SIZE', 'SHA256'].map(
+  name => licenseReportJob.match(new RegExp(`CARGO_ABOUT_${name}: '([^']+)'`))?.[1],
+)
+const cargoAboutVersion = licenseReportJob.match(/= 'cargo-about ([^']+)'/)?.[1]
+expect(
+  cargoAboutPins.every(Boolean) &&
+    cargoAboutVersion &&
+    ['URL', 'SIZE', 'SHA256'].every((name, index) =>
+      ciLocal.includes(`CARGO_ABOUT_${name}='${cargoAboutPins[index]}'`),
+    ) &&
+    ciLocal.includes(`CARGO_ABOUT_VERSION='cargo-about ${cargoAboutVersion}'`) &&
+    [
+      'CARGO_NET_OFFLINE=true cargo about generate',
+      '--config about.toml',
+      '--locked --offline --fail',
+      'scripts/third-party-licenses.hbs',
+      'normalize-cargo-about-report.mjs --input',
+      'src-tauri/resources/third-party/rust/THIRD-PARTY-LICENSES.html',
+    ].every(text => licenseReportJob.includes(text) && ciLocal.includes(text)),
+  'scripts/ci-local.sh must run the rust-license-report check with the cargo-about version, URL, size and SHA-256 ci.yml pins',
+)
+expect(
+  /^if \[ "\$\{CI_LOCAL_SKIP_GITLEAKS:-\}" != 1 \]; then\n {2}require gitleaks '[^'\n]*CI_LOCAL_SKIP_GITLEAKS=1[^'\n]*'\nfi$/m.test(
+    ciLocal,
+  ) &&
+    /^if \[ "\$\{CI_LOCAL_SKIP_GITLEAKS:-\}" = 1 \]; then\n {2}skip gitleaks '[^'\n]+'\nelse\n {2}step gitleaks gitleaks git --no-banner --redact --exit-code 1 --log-opts=--all \.\nfi$/m.test(
+      ciLocal,
+    ) &&
+    ciLocal.split('skip gitleaks').length === 2,
+  'scripts/ci-local.sh must fail when gitleaks is missing unless CI_LOCAL_SKIP_GITLEAKS=1 is set',
+)
+
 const version = packageJson.version
 const escapedVersion = version.replaceAll('.', '\\.')
 const cargoPackageVersion = cargoToml.match(/^\[package\][\s\S]*?^version\s*=\s*"([^"]+)"/m)?.[1]
@@ -588,6 +625,23 @@ expect(
     releaseWorkflow.includes("-Filter '*.sig'"),
   'updater artifacts must only be created with verified keys and routed through the safe draft uploader',
 )
+// The DMG bundler only skips its Finder window-layout AppleScript when CI is
+// exactly "true" and TAURI_BUNDLER_DMG_IGNORE_CI is not "true". On a self-hosted
+// Mac that AppleScript waits on a Finder automation prompt and times out, so
+// both macOS build steps pin both values themselves.
+const workflowStep = name => {
+  const start = releaseWorkflow.indexOf(`- name: ${name}\n`)
+  if (start === -1) return ''
+  const end = releaseWorkflow.indexOf('\n      - name: ', start + 1)
+  return releaseWorkflow.slice(start, end === -1 ? undefined : end)
+}
+for (const name of ['Build unsigned macOS packages', 'Build signed and notarized macOS packages']) {
+  const step = workflowStep(name)
+  expect(
+    step.includes("CI: 'true'") && step.includes("TAURI_BUNDLER_DMG_IGNORE_CI: 'false'"),
+    `release.yml step "${name}" must pin CI: 'true' and TAURI_BUNDLER_DMG_IGNORE_CI: 'false' so the DMG bundler skips Finder`,
+  )
+}
 expect(releaseWorkflow.includes('draft: true'), 'release.yml must create a private draft release')
 expect(
   releaseWorkflow.includes('release_id: ${{ steps.create-draft.outputs.release_id }}') &&
@@ -968,7 +1022,7 @@ expect(
     releaseWorkflow.includes('needs: [prepare, release, dependency-evidence]') &&
     releaseWorkflow.includes('needs: [prepare, release, publish-dependency-evidence]') &&
     releaseWorkflow.includes('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9') &&
-    releaseWorkflow.includes('actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c') &&
+    releaseWorkflow.includes('actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333') &&
     sbomNormalizer.includes('delete document.serialNumber') &&
     sbomNormalizer.includes('depoaudio:source-commit') &&
     sbomNormalizer.includes('path+file://') &&
@@ -990,8 +1044,8 @@ expect(
 )
 expect(
   javascriptNoticeComponents.schemaVersion === 1 &&
-    javascriptNoticeComponents.componentCount === 59 &&
-    javascriptNoticeComponents.javascriptComponentCount === 57 &&
+    javascriptNoticeComponents.componentCount === 57 &&
+    javascriptNoticeComponents.javascriptComponentCount === 55 &&
     javascriptNoticeComponents.generatedCssComponentCount === 2 &&
     javascriptNoticeComponents.bundledFontCount === 2 &&
     ['Archivo', 'Fragment Mono'].every(family =>
@@ -1019,7 +1073,7 @@ const hasJavaScriptNoticeSourceClosure =
   thirdPartyInventory.includes('JavaScript and generated CSS notice status') &&
   thirdPartyInventory.includes('DepoAudio-owned compatibility module') &&
   thirdPartyInventory.includes('an SBOM does not replace copyright notices or license') &&
-  thirdPartyInventory.includes('57 JavaScript packages') &&
+  thirdPartyInventory.includes('55 JavaScript packages') &&
   javascriptNoticeComponents.unresolvedComponentCount === 0 &&
   javascriptNoticeComponents.unresolvedComponents?.length === 0
 expect(

@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use crate::analysis;
 use crate::catdetect;
-use crate::conversion::{do_convert, ConversionCancel};
+use crate::conversion::{commit_conversion, do_convert, ConversionCancel, ConversionCommit};
 use crate::helpers::{detect_format_blocking, get_formats, infer_case_name};
 use crate::models;
 use crate::persistence::{library_ready, mutate_library, prefs_path, prefs_ready, save_to_library};
@@ -192,7 +192,7 @@ pub async fn analyze_audio_cmd(
 }
 
 /// Cancel all in-flight scans: bumps the scan epoch, which every running
-/// analysis (including its blocking inference tasks) checks between steps.
+/// analysis (including its source preparation) checks between steps.
 #[tauri::command]
 pub fn cancel_scan_cmd(state: State<'_, AppState>) {
     state.scan_epoch.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
@@ -248,7 +248,7 @@ pub async fn scan_cat_jobs_cmd(path: String, max_depth: Option<u32>) -> Result<V
 
 // ── Convert command ───────────────────────────────────────────────────────────
 
-fn advance_conversion_epoch(epoch: &AtomicU64) -> u64 {
+pub(crate) fn advance_conversion_epoch(epoch: &AtomicU64) -> u64 {
     epoch.fetch_add(1, Ordering::AcqRel).wrapping_add(1)
 }
 
@@ -321,15 +321,12 @@ pub async fn convert(app: AppHandle, state: State<'_, AppState>, job: ConvertJob
             let _asset_commit = state.library_asset_commit.lock().unwrap_or_else(|e| e.into_inner());
             // Honor a cancel racing the final encoder event before committing
             // anything to the persistent library.
-            if cancel.cancelled() {
-                for file in &files {
-                    let _ = fs::remove_file(&file.path);
-                    let _ = fs::remove_file(crate::manifest::manifest_path_for(Path::new(&file.path)));
-                }
-                return emit_conversion_cancelled(&app, id);
-            }
+            let filed = match commit_conversion(&cancel, &files, || save_to_library(&app, &state, &job, &files)) {
+                ConversionCommit::Cancelled => return emit_conversion_cancelled(&app, id),
+                ConversionCommit::Committed(filed) => filed,
+            };
 
-            let mut warning = save_to_library(&app, &state, &job, &files)
+            let mut warning = filed
                 .err()
                 .map(|error| format!("The audio was converted, but the library could not be updated: {error}"));
             let library_warning = warning.is_some();

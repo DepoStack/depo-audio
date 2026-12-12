@@ -1,120 +1,6 @@
-use std::path::Path;
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
-
-// ── In-memory audio buffer ───────────────────────────────────────────────────
-
-/// In-memory PCM audio buffer for passing between processing stages.
-/// Eliminates temp WAV files in the pipeline.
-pub struct AudioBuffer {
-    pub samples: Vec<f32>, // interleaved samples
-    pub channels: u16,
-    pub sample_rate: u32,
-}
-
-impl AudioBuffer {
-    /// Read a WAV file into an AudioBuffer while enforcing limits derived from
-    /// the caller's peak-memory budget. Validate the header before reserving so
-    /// a corrupt decoded WAV cannot turn a safe probe estimate into an
-    /// unbounded allocation.
-    pub fn from_wav_bounded(path: &Path, max_file_bytes: u64, max_sample_values: usize) -> Result<Self, String> {
-        let file_bytes = std::fs::metadata(path)
-            .map_err(|e| format!("Cannot inspect decoded WAV: {e}"))?
-            .len();
-        if file_bytes > max_file_bytes {
-            return Err("Decoded WAV exceeds the AI processing size limit".into());
-        }
-
-        let reader = hound::WavReader::open(path).map_err(|e| format!("WAV read error: {}", e))?;
-        let spec = reader.spec();
-        if spec.channels == 0 || spec.sample_rate == 0 {
-            return Err("Decoded WAV has an invalid channel count or sample rate".into());
-        }
-        let declared_values = reader.len() as usize;
-        if declared_values > max_sample_values {
-            return Err("Decoded WAV exceeds the AI processing sample limit".into());
-        }
-
-        let mut samples = Vec::new();
-        samples
-            .try_reserve_exact(declared_values)
-            .map_err(|_| "Cannot reserve memory for decoded WAV".to_string())?;
-        match spec.sample_format {
-            hound::SampleFormat::Int => {
-                // hound yields unshifted integers (a 16-bit sample stays in
-                // ±32768), so scale by 2^(bits-1) — i32::MAX would attenuate
-                // 16-bit PCM by ~96 dB into near-silence. Guard the shift:
-                // extensible WAVs can declare arbitrary wValidBitsPerSample.
-                if !(1..=32).contains(&spec.bits_per_sample) {
-                    return Err(format!("Unsupported WAV bit depth: {}", spec.bits_per_sample));
-                }
-                let scale = (1i64 << (spec.bits_per_sample - 1)) as f32;
-                for sample in reader.into_samples::<i32>() {
-                    samples.push(sample.map_err(|e| format!("WAV sample decode error: {e}"))? as f32 / scale);
-                }
-            }
-            hound::SampleFormat::Float => {
-                for sample in reader.into_samples::<f32>() {
-                    samples.push(sample.map_err(|e| format!("WAV sample decode error: {e}"))?);
-                }
-            }
-        }
-        if samples.len() > max_sample_values {
-            return Err("Decoded WAV exceeds the AI processing sample limit".into());
-        }
-        Ok(Self {
-            samples,
-            channels: spec.channels,
-            sample_rate: spec.sample_rate,
-        })
-    }
-
-    /// Write AudioBuffer to a WAV file
-    pub fn to_wav(&self, path: &Path) -> Result<(), String> {
-        let spec = hound::WavSpec {
-            channels: self.channels,
-            sample_rate: self.sample_rate,
-            bits_per_sample: 32,
-            sample_format: hound::SampleFormat::Float,
-        };
-        let mut writer = hound::WavWriter::create(path, spec).map_err(|e| format!("WAV write error: {}", e))?;
-        for &s in &self.samples {
-            writer.write_sample(s).map_err(|e| format!("Write error: {}", e))?;
-        }
-        writer.finalize().map_err(|e| format!("Finalize error: {}", e))?;
-        Ok(())
-    }
-
-    /// De-interleave into per-channel buffers
-    pub fn channels_split(&self) -> Vec<Vec<f32>> {
-        let ch = self.channels as usize;
-        let frames = self.samples.len() / ch;
-        (0..ch)
-            .map(|c| (0..frames).map(|f| self.samples[f * ch + c]).collect())
-            .collect()
-    }
-
-    /// Re-interleave from per-channel buffers
-    pub fn from_channels(channel_bufs: &[Vec<f32>], sample_rate: u32) -> Self {
-        let ch = channel_bufs.len();
-        // Use the longest channel so a model returning slightly different
-        // per-channel lengths can't silently truncate a channel (shorter
-        // channels are zero-padded to match).
-        let frames = channel_bufs.iter().map(|b| b.len()).max().unwrap_or(0);
-        let mut samples = Vec::with_capacity(frames * ch);
-        for f in 0..frames {
-            for buf in channel_bufs {
-                samples.push(buf.get(f).copied().unwrap_or(0.0));
-            }
-        }
-        Self {
-            samples,
-            channels: ch as u16,
-            sample_rate,
-        }
-    }
-}
 
 // ── Conversion types ─────────────────────────────────────────────────────────
 
@@ -194,11 +80,6 @@ pub struct OutputFile {
     pub size: u64,
 }
 
-#[derive(Debug, Serialize, Deserialize, Clone)]
-pub struct ConvertResult {
-    pub files: Vec<OutputFile>,
-}
-
 /// Stable internal sentinel used to distinguish an intentional user cancel
 /// from a conversion failure. The command layer maps it to the dedicated
 /// `convert:cancelled` event rather than presenting it as an error.
@@ -217,16 +98,7 @@ pub struct ProgressEvent {
     pub total: Option<f64>,
 }
 
-// ── AI analysis types ────────────────────────────────────────────────────────
-
-#[derive(Debug, Serialize, Deserialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct TurnSegment {
-    pub start: f64,
-    pub end: f64,
-    pub channel: u32,
-    pub confidence: f64,
-}
+// ── Scan types ───────────────────────────────────────────────────────────────
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -240,27 +112,8 @@ pub struct AnalysisResult {
     pub needs_leveling: bool,
     pub needs_denoise: bool,
     pub is_narrowband: bool,
-    pub turns: Vec<TurnSegment>,
     pub channel_gains: Vec<f64>,
     pub recommendations: Vec<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub quality_score: Option<QualityScoreResult>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub speaker_count: Option<u32>,
-    /// Ratio of speech to total duration (0.0 - 1.0), from VAD analysis.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub speech_ratio: Option<f64>,
-}
-
-#[derive(Debug, Serialize, Deserialize, Clone)]
-#[serde(rename_all = "camelCase")]
-pub struct QualityScoreResult {
-    /// Speech signal quality (1-5)
-    pub sig: f32,
-    /// Background noise quality (1-5, higher = cleaner)
-    pub bak: f32,
-    /// Overall quality (1-5)
-    pub ovr: f32,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -489,8 +342,8 @@ pub struct AppState {
     pub prefs_load_error: Mutex<Option<String>>,
     /// Scan cancellation epoch. A scan snapshots the value when it starts and
     /// aborts once it no longer matches; `cancel_scan_cmd` bumps it. Arc so
-    /// blocking inference tasks can keep checking after the command future
-    /// itself is gone.
+    /// each scan's context, and the cancel check it hands to source
+    /// preparation, holds its own handle.
     pub scan_epoch: std::sync::Arc<std::sync::atomic::AtomicU64>,
     /// Conversion cancellation epoch. Each batch snapshots one generation;
     /// canceling advances the epoch so the active job and any stale queued IPC
@@ -532,27 +385,6 @@ impl Default for AppState {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn bounded_pcm_reader_rejects_declared_samples_over_limit() {
-        let path = std::env::temp_dir().join(format!("depoaudio_pcm_limit_{}.wav", uuid::Uuid::new_v4().simple()));
-        let spec = hound::WavSpec {
-            channels: 1,
-            sample_rate: 16_000,
-            bits_per_sample: 16,
-            sample_format: hound::SampleFormat::Int,
-        };
-        let mut writer = hound::WavWriter::create(&path, spec).unwrap();
-        for sample in [0i16, 1, -1, 2] {
-            writer.write_sample(sample).unwrap();
-        }
-        writer.finalize().unwrap();
-
-        assert!(AudioBuffer::from_wav_bounded(&path, 1, 4).is_err());
-        assert!(AudioBuffer::from_wav_bounded(&path, 1024 * 1024, 3).is_err());
-
-        let _ = std::fs::remove_file(path);
-    }
 
     // Wire-contract characterization: the frontend sends camelCase JSON and
     // relies on these defaults for fields older frontends omit. Breaking
@@ -620,6 +452,43 @@ mod tests {
         assert_eq!(p.theme, "dark");
         assert_eq!(p.mp3_bitrate, 192);
         assert_eq!(p.max_scan_depth, 5);
+    }
+
+    #[test]
+    fn scan_result_sends_only_what_scan_observes() {
+        // The Scan result as the frontend receives it: level, peak, clipping,
+        // sample-rate and gain observations, and nothing from the retired
+        // learned-model analysis (turns, quality score, speaker count, speech
+        // ratio), which was always empty.
+        let observed: AnalysisResult = serde_json::from_value(serde_json::json!({
+            "channels": 2, "duration": 12.5, "sampleRate": 8000,
+            "perChannelLufs": [-20.0, -32.0], "perChannelPeak": [-1.0, 0.0],
+            "hasClipping": true, "needsLeveling": true, "needsDenoise": false,
+            "isNarrowband": true, "channelGains": [1.0, 2.0],
+            "recommendations": ["12.0 dB spread across channels — auto-leveling recommended"],
+        }))
+        .expect("a Scan result made only of observations deserializes");
+        let wire = serde_json::to_value(&observed).unwrap();
+        let mut keys: Vec<&str> = wire.as_object().unwrap().keys().map(String::as_str).collect();
+        keys.sort_unstable();
+        assert_eq!(
+            keys,
+            [
+                "channelGains",
+                "channels",
+                "duration",
+                "hasClipping",
+                "isNarrowband",
+                "needsDenoise",
+                "needsLeveling",
+                "perChannelLufs",
+                "perChannelPeak",
+                "recommendations",
+                "sampleRate",
+            ]
+        );
+        assert_eq!(wire["perChannelLufs"], serde_json::json!([-20.0, -32.0]));
+        assert_eq!(wire["channelGains"], serde_json::json!([1.0, 2.0]));
     }
 
     #[test]

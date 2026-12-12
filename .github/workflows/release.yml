@@ -78,7 +78,7 @@ jobs:
             exit 1
           }
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -252,8 +252,11 @@ jobs:
           # One universal macOS artifact (Apple Silicon + Intel in a single
           # .app/.dmg). Rust cross-compiles both slices on the self-hosted macOS
           # runner and `lipo` fuses them, independent of the runner's host CPU.
+          # The `tartelet` label sends it to the Tartelet VM on Jarvis, which
+          # starts from a fresh macOS image each job, so every tool the leg
+          # needs is installed during the job.
           - platform: macos-latest
-            runner: '["self-hosted","macOS","ARM64"]'
+            runner: '["self-hosted","macOS","ARM64","tartelet"]'
             args: '--target universal-apple-darwin'
             rust-targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
           # `platform` stays the label the steps below test against; `runner`
@@ -269,14 +272,33 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # The macOS leg runs in a fresh Tartelet VM, so install the command-line
+      # tools later steps use when the image lacks them. The Intel FFmpeg slice
+      # is test-run under Rosetta, so fail early and clearly if it is missing.
+      - name: Install missing macOS runner tools (fresh VM)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          command -v sha256sum >/dev/null || missing+=(coreutils)
+          command -v jq >/dev/null || missing+=(jq)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            brew install "${missing[@]}"
+          fi
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            echo 'ERROR: Rosetta 2 is not installed in this macOS runner image; the Intel FFmpeg slice cannot be tested.' >&2
+            exit 1
+          fi
+
       - name: Install Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
       - name: Download verified dependency evidence
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dependency-evidence-${{ github.sha }}
           path: ${{ runner.temp }}/depoaudio-dependency-evidence
@@ -326,7 +348,7 @@ jobs:
         run: bash scripts/build-ffmpeg-macos.sh
 
       - name: Download source-built FFmpeg (Windows x64 and source archive)
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ffmpeg-windows-${{ github.sha }}
           path: ${{ runner.temp }}/depoaudio-ffmpeg-windows
@@ -886,6 +908,12 @@ jobs:
         if: runner.os == 'macOS' && steps.signing.outputs.platform_signing != 'true'
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
         env:
+          # The DMG bundler skips its Finder window-layout AppleScript only when
+          # CI is exactly "true" and TAURI_BUNDLER_DMG_IGNORE_CI is not "true".
+          # On the self-hosted Mac that AppleScript waits on a Finder automation
+          # prompt and times out, so pin both here over any runner environment.
+          CI: 'true'
+          TAURI_BUNDLER_DMG_IGNORE_CI: 'false'
           APPLE_SIGNING_IDENTITY: '-'
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
@@ -896,6 +924,12 @@ jobs:
         if: runner.os == 'macOS' && steps.signing.outputs.platform_signing == 'true'
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
         env:
+          # The DMG bundler skips its Finder window-layout AppleScript only when
+          # CI is exactly "true" and TAURI_BUNDLER_DMG_IGNORE_CI is not "true".
+          # On the self-hosted Mac that AppleScript waits on a Finder automation
+          # prompt and times out, so pin both here over any runner environment.
+          CI: 'true'
+          TAURI_BUNDLER_DMG_IGNORE_CI: 'false'
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -1216,7 +1250,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -1397,7 +1431,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Download verified dependency evidence
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dependency-evidence-${{ github.sha }}
           path: ${{ runner.temp }}/depoaudio-dependency-evidence

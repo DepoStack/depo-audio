@@ -365,8 +365,14 @@ hash-pinned release workflow.
 ## ✦ Quality gates
 
 `npm run ci:local` runs every check below in CI order, stops on the first failure, and writes a
-JSON evidence file to `.ci-evidence/`. It needs `cargo-deny`, the Tauri system libraries, and an
-`ffmpeg`/`ffprobe` on `PATH` (it stages them as temporary sidecars and removes them afterwards).
+JSON evidence file to `.ci-evidence/`. It needs `cargo-deny`, `gitleaks`, the Tauri system
+libraries, and an `ffmpeg`/`ffprobe` on `PATH` (it stages them as temporary sidecars and removes
+them afterwards). A missing `gitleaks` fails the run at the start; set `CI_LOCAL_SKIP_GITLEAKS=1`
+to skip the secret scan instead (for example where it can't be installed), and the evidence file
+records it as skipped. For the Rust licence report it uses a `cargo-about` 0.9.2 already on
+`PATH`, or on Linux x86_64 fetches CI's pinned release binary and checks its size and SHA-256
+before running it. Other hosts need `cargo install --locked cargo-about --version 0.9.2` first. At
+the end it lists the checks only hosted CI runs: the macOS and Windows compiles and CodeQL.
 The individual commands are:
 
 ```bash
@@ -378,7 +384,9 @@ npm run build
 npm run size:check
 cargo test --locked --manifest-path src-tauri/Cargo.toml
 cargo deny --manifest-path src-tauri/Cargo.toml --locked --all-features check bans licenses sources
-gitleaks git --no-banner --redact --exit-code 1 --log-opts=--all .   # skipped by ci:local if not installed
+cargo fetch --locked --manifest-path src-tauri/Cargo.toml
+CARGO_NET_OFFLINE=true cargo about generate --config about.toml --manifest-path src-tauri/Cargo.toml --locked --offline --fail --output-file <file> scripts/third-party-licenses.hbs   # then normalized and compared with the committed report
+gitleaks git --no-banner --redact --exit-code 1 --log-opts=--all .   # ci:local skips it only with CI_LOCAL_SKIP_GITLEAKS=1
 ```
 
 The deterministic size check protects the emitted desktop frontend from accidental JavaScript or
@@ -402,10 +410,10 @@ and re-enable it after a quiet spell. `npm run ci:local` gives the same result a
 
 | Workflow                                                                        | Starts on                                                   | What it checks or does                                                                                         | Runner                                                                                   |
 | ------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [CI](.github/workflows/ci.yml)                                                  | Pull requests, push to `main`, weekly                       | Frontend lint, tokens, tests and build; gitleaks secret scan; Rust dependency policy and licence report; Rust clippy and tests; macOS and Windows compile | `[self-hosted, Linux, X64]`, plus `[self-hosted, macOS, ARM64]` and `[self-hosted, Windows, X64]` for the compile jobs |
+| [CI](.github/workflows/ci.yml)                                                  | Pull requests, push to `main`, weekly                       | Frontend lint, tokens, tests and build; gitleaks secret scan; Rust dependency policy and licence report; Rust clippy and tests; macOS and Windows compile | `[self-hosted, Linux, X64]`, plus `[self-hosted, macOS, ARM64, tartelet]` (the Tartelet VM on Jarvis) and `[self-hosted, Windows, X64]` for the compile jobs |
 | [CodeQL Advanced](.github/workflows/codeql.yml)                                 | Pull requests and pushes to `main`, weekly                  | Code scanning                                                                                                  | `[self-hosted, Linux, X64]`                                                              |
 | [Windows FFmpeg](.github/workflows/ffmpeg-windows.yml)                          | Pull requests that change the Windows FFmpeg build; called by Release | Builds the Windows FFmpeg sidecars and checks them on Windows                                          | `[self-hosted, Linux, X64]`, then `[self-hosted, Windows, X64]`                          |
-| [Release](.github/workflows/release.yml)                                        | Manual                                                      | Private draft, dependency evidence, universal macOS `.dmg` and Windows installers; never publishes             | `[self-hosted, Linux, X64]`, `[self-hosted, macOS, ARM64]`, and Windows `[self-hosted, Windows, X64]` by default (or GitHub-hosted `windows-latest` with `windows_runner=github-hosted`) |
+| [Release](.github/workflows/release.yml)                                        | Manual                                                      | Private draft, dependency evidence, universal macOS `.dmg` and Windows installers; never publishes             | `[self-hosted, Linux, X64]`, `[self-hosted, macOS, ARM64, tartelet]` (the Tartelet VM on Jarvis), and Windows `[self-hosted, Windows, X64]` by default (or GitHub-hosted `windows-latest` with `windows_runner=github-hosted`) |
 | [Audit release draft](.github/workflows/promote-draft.yml)                      | Manual, or called by another workflow                       | Read-only audit of one private release draft                                                                   | `[self-hosted, Linux, X64]`                                                              |
 | [Publish approved release](.github/workflows/publish-release.yml)               | Manual                                                      | Inspects, then publishes a gated draft from the protected `release-publication` environment                    | `[self-hosted, Linux, X64]`                                                              |
 | [Delete draft release](.github/workflows/delete-draft.yml)                      | Manual                                                      | Deletes an abandoned draft release, never a published one                                                      | `[self-hosted, Linux, X64]`                                                              |
