@@ -342,8 +342,8 @@ pub struct AppState {
     pub prefs_load_error: Mutex<Option<String>>,
     /// Scan cancellation epoch. A scan snapshots the value when it starts and
     /// aborts once it no longer matches; `cancel_scan_cmd` bumps it. Arc so
-    /// blocking inference tasks can keep checking after the command future
-    /// itself is gone.
+    /// each scan's context, and the cancel check it hands to source
+    /// preparation, holds its own handle.
     pub scan_epoch: std::sync::Arc<std::sync::atomic::AtomicU64>,
     /// Conversion cancellation epoch. Each batch snapshots one generation;
     /// canceling advances the epoch so the active job and any stale queued IPC

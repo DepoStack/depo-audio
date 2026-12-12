@@ -272,8 +272,9 @@ pub(crate) async fn analyze_audio(
         false
     };
 
-    // DepoAudio intentionally performs no learned-model inference. The
-    // frontend still reads needsDenoise, so it stays on the wire, always false.
+    // DepoAudio intentionally performs no learned-model inference.
+    // needsDenoise stays on the wire, always false, because the frontend's
+    // Scan totals still combine it.
     let needs_denoise = false;
     let is_narrowband = sample_rate <= NARROWBAND_RATE;
     let channel_gains = channel_gains_from_lufs(&per_channel_lufs);
