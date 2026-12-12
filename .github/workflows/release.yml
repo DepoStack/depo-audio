@@ -252,8 +252,11 @@ jobs:
           # One universal macOS artifact (Apple Silicon + Intel in a single
           # .app/.dmg). Rust cross-compiles both slices on the self-hosted macOS
           # runner and `lipo` fuses them, independent of the runner's host CPU.
+          # The `tartelet` label sends it to the Tartelet VM on Jarvis, which
+          # starts from a fresh macOS image each job, so every tool the leg
+          # needs is installed during the job.
           - platform: macos-latest
-            runner: '["self-hosted","macOS","ARM64"]'
+            runner: '["self-hosted","macOS","ARM64","tartelet"]'
             args: '--target universal-apple-darwin'
             rust-targets: 'aarch64-apple-darwin,x86_64-apple-darwin'
           # `platform` stays the label the steps below test against; `runner`
@@ -268,6 +271,25 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The macOS leg runs in a fresh Tartelet VM, so install the command-line
+      # tools later steps use when the image lacks them. The Intel FFmpeg slice
+      # is test-run under Rosetta, so fail early and clearly if it is missing.
+      - name: Install missing macOS runner tools (fresh VM)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          command -v sha256sum >/dev/null || missing+=(coreutils)
+          command -v jq >/dev/null || missing+=(jq)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            brew install "${missing[@]}"
+          fi
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            echo 'ERROR: Rosetta 2 is not installed in this macOS runner image; the Intel FFmpeg slice cannot be tested.' >&2
+            exit 1
+          fi
 
       - name: Install Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
