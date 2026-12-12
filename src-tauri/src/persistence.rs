@@ -274,15 +274,16 @@ pub(crate) fn save_to_library(
     job: &ConvertJob,
     files: &[OutputFile],
 ) -> Result<(), String> {
-    mutate_library(app, state, |lib| {
-        file_conversion(lib, job, files);
+    let (case_name, session) = conversion_session(job, files);
+    mutate_library(app, state, move |lib| {
+        file_session(lib, case_name, session);
         Ok(())
     })
 }
 
-/// File a conversion's outputs in `lib` as one new session under its case,
-/// creating the case if none matches.
-pub(crate) fn file_conversion(lib: &mut Library, job: &ConvertJob, files: &[OutputFile]) {
+/// A conversion's outputs as one new Case library session, and the name of
+/// the case it files under.
+pub(crate) fn conversion_session(job: &ConvertJob, files: &[OutputFile]) -> (String, Session) {
     let source_name = basename(&job.src_path);
     let case_name = resolve_case_name(job, &source_name);
     let participants = build_participants(job, files);
@@ -294,7 +295,11 @@ pub(crate) fn file_conversion(lib: &mut Library, job: &ConvertJob, files: &[Outp
         source_name,
         participants,
     };
+    (case_name, session)
+}
 
+/// File a session under its case, creating the case if none matches.
+pub(crate) fn file_session(lib: &mut Library, case_name: String, session: Session) {
     let case_idx = find_case_idx(&lib.cases, &case_name);
     if let Some(idx) = case_idx {
         lib.cases[idx].sessions.push(session);

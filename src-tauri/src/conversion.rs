@@ -6380,7 +6380,8 @@ mod tests {
     // also takes, so a cancel lands either before the commit (it wins) or
     // after it (the commit wins). Each test pins one of those two orders on a
     // real conversion with its export records, and files into a library the
-    // way `persistence::save_to_library` does.
+    // way `persistence::save_to_library` does. The cancel moves the batch's
+    // epoch exactly as `cancel_conversion_cmd` does.
 
     /// A two-channel 16-bit WAV, one second at 48 kHz.
     fn two_channel_wav(path: &Path) {
@@ -6425,9 +6426,10 @@ mod tests {
         (job, files, epoch, cancel)
     }
 
-    /// What the cancel command does to a batch's epoch.
-    fn cancel_batch(epoch: &AtomicU64) {
-        epoch.fetch_add(1, Ordering::AcqRel);
+    /// What `persistence::save_to_library` files, into `library`.
+    fn file_in(library: &mut crate::types::Library, job: &ConvertJob, files: &[OutputFile]) {
+        let (case_name, session) = crate::persistence::conversion_session(job, files);
+        crate::persistence::file_session(library, case_name, session);
     }
 
     fn entries_in(dir: &Path) -> Vec<String> {
@@ -6447,15 +6449,18 @@ mod tests {
         let dir = ConversionTestDir::new();
         let (job, files, epoch, cancel) = finished_conversion(&dir.0);
         let mut library = crate::types::Library::default();
+        let mut filing_ran = false;
 
-        cancel_batch(&epoch);
+        crate::commands::advance_conversion_epoch(&epoch);
         let outcome = commit_conversion(&cancel, &files, || {
-            crate::persistence::file_conversion(&mut library, &job, &files);
+            filing_ran = true;
+            file_in(&mut library, &job, &files);
             Ok(())
         });
 
         assert!(matches!(outcome, ConversionCommit::Cancelled), "{outcome:?}");
         assert_eq!(entries_in(&dir.0.join("out")), Vec::<String>::new());
+        assert!(!filing_ran, "a cancelled conversion was sent to the library");
         assert!(library.cases.is_empty(), "{:?}", library.cases);
     }
 
@@ -6469,10 +6474,10 @@ mod tests {
         let mut library = crate::types::Library::default();
 
         let outcome = commit_conversion(&cancel, &files, || {
-            crate::persistence::file_conversion(&mut library, &job, &files);
+            file_in(&mut library, &job, &files);
             Ok(())
         });
-        cancel_batch(&epoch);
+        crate::commands::advance_conversion_epoch(&epoch);
 
         assert!(matches!(outcome, ConversionCommit::Committed(Ok(()))), "{outcome:?}");
         let mut expected: Vec<String> = Vec::new();

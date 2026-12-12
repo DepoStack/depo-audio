@@ -248,7 +248,7 @@ pub async fn scan_cat_jobs_cmd(path: String, max_depth: Option<u32>) -> Result<V
 
 // ── Convert command ───────────────────────────────────────────────────────────
 
-fn advance_conversion_epoch(epoch: &AtomicU64) -> u64 {
+pub(crate) fn advance_conversion_epoch(epoch: &AtomicU64) -> u64 {
     epoch.fetch_add(1, Ordering::AcqRel).wrapping_add(1)
 }
 
