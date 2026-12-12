@@ -150,15 +150,6 @@ fn exts(extensions: &[&str]) -> Vec<String> {
     extensions.iter().map(|extension| extension.to_string()).collect()
 }
 
-/// Check if a file extension is a standard audio format (no conversion needed for basic use)
-#[allow(dead_code)]
-pub(crate) fn is_standard_format(ext: &str) -> bool {
-    matches!(
-        ext,
-        "wav" | "mp3" | "flac" | "m4a" | "aac" | "ogg" | "opus" | "wma" | "aif" | "aiff" | "caf" | "amr"
-    )
-}
-
 /// Input-decoder arguments that must appear before `-i` when FFmpeg reads an
 /// FTR recording as it is.
 ///
@@ -2351,13 +2342,5 @@ mod tests {
         assert!(sanitize_case_name("///").is_err());
         assert!(sanitize_case_name(&"x".repeat(201)).is_err());
         assert!(sanitize_case_name(&"x".repeat(200)).is_ok());
-    }
-
-    #[test]
-    fn is_standard_format_checks_correctly() {
-        assert!(is_standard_format("wav"));
-        assert!(is_standard_format("mp3"));
-        assert!(!is_standard_format("sgmca"));
-        assert!(!is_standard_format("trm"));
     }
 }

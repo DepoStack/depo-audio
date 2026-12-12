@@ -128,19 +128,3 @@ export const FORMAT_ROWS = FORMAT_TABLE.map(({ only, ...row }) => {
   const extensions = only ?? entries.flatMap(entry => entry?.extensions ?? [])
   return { ...row, ext: extensions.map(extension => `.${extension}`).join('  '), status: entries[0]?.status }
 })
-
-/// Standard formats that can be played/imported without conversion
-export const STANDARD_EXTS = new Set([
-  'wav',
-  'mp3',
-  'flac',
-  'm4a',
-  'aac',
-  'ogg',
-  'opus',
-  'wma',
-  'aif',
-  'aiff',
-  'caf',
-  'amr',
-])
