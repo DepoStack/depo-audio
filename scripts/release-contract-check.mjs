@@ -1339,6 +1339,30 @@ expect(
   'release.yml must smoke-test the exact decoded-length filter (ffmpeg.rs DECODED_LENGTH_FILTER) on the macOS and Windows FFmpeg',
 )
 
+// Self-hosted runners have no Node on PATH, so every job that runs `node`
+// must install it with actions/setup-node in that same job.
+const workflowJobs = source => {
+  const body = source.split(/^jobs:\s*$/m)[1] ?? ''
+  return body
+    .split(/^(?= {2}[A-Za-z0-9_-]+:\s*$)/m)
+    .filter(chunk => /^ {2}[A-Za-z0-9_-]+:\s*$/m.test(chunk.split('\n')[0]))
+    .map(chunk => ({ name: chunk.split('\n')[0].trim().replace(/:$/, ''), text: chunk }))
+}
+for (const [file, source] of [
+  ['release.yml', releaseWorkflow],
+  ['ci.yml', ciWorkflow],
+  ['promote-draft.yml', promoteDraftWorkflow],
+  ['publish-release.yml', publishReleaseWorkflow],
+]) {
+  for (const job of workflowJobs(source)) {
+    const runsNode = /(^|[\s&(])node\s+(scripts\/|-p\b|--|@)/m.test(job.text)
+    expect(
+      !runsNode || job.text.includes('actions/setup-node@'),
+      `${file} job "${job.name}" runs node but never sets it up with actions/setup-node (self-hosted runners have no Node on PATH)`,
+    )
+  }
+}
+
 if (failures.length > 0) {
   console.error('Release contract check failed:')
   for (const failure of failures) console.error(`- ${failure}`)
