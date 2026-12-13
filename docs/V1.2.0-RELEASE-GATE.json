@@ -55,16 +55,22 @@
     },
     {
       "id": "format-reader-interoperability-rights",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
       "reviewedDate": "2026-12-13",
+      "closedDate": "2026-12-13",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Legal and rights review of the format readers new in v1.2.0: DigitalCAT / SoundSync .dm (and .bmf marker files), Liberty / BIS Digital .dcr, the FTR channel-splitting route and the SGMCA Direct Audio reader and writer. Their layouts come from owner-supplied interoperability notes; the committed samples were made by the owner's tools, not by vendor software. Owner/legal decision; no CI evidence can close it.",
       "evidenceNeeded": [
         "Retain the owner-supplied interoperability notes for each format (docs/formats/dm.md, docs/DCR.md, docs/SGMCA.md and the FTR notes) with their source and the terms under which they were obtained.",
         "Record the owner's or counsel's conclusion that shipping readers (and the SGMCA writer) built from those notes is permitted, including any vendor licence, EULA or interoperability-exception question, and that no vendor code, library or recording is included.",
         "Confirm the committed fixtures under scripts/fixtures/ (trm, dcr, dm, sgmca) were made by the owner's own tools and hold no case audio or personal data."
       ],
-      "evidenceRefs": []
+      "evidenceRefs": [
+        "Interoperability notes retained in the repository at 3d7c5c5: docs/formats/dm.md (DigitalCAT / SoundSync .dm, which states its source as owner-supplied interoperability notes written from a study of how SoundSync reads and writes these files), docs/DCR.md (Liberty / BIS Digital .dcr) and docs/SGMCA.md (SGMCA Direct Audio).",
+        "Fixtures retained under scripts/fixtures/ (dm, dcr, sgmca, trm); scripts/fixtures/dm/README.md states none is a real recording.",
+        "Owner sign-off 2026-12-13 (Andrew Mayes, release owner): the readers (and the SGMCA writer) are built from his own interoperability notes; the committed fixtures were made with his own tools and hold no case audio or personal data; no vendor code, library or recording is included; and shipping them in v1.2.0 is permitted. No counsel review was obtained."
+      ]
     },
     {
       "id": "preview-format-real-recording-checks",
