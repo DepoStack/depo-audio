@@ -146,6 +146,7 @@
         "https://github.com/DepoStack/depo-audio/actions/runs/49056307654/job/150897222225",
         "Windows candidate built on the self-hosted runner u-audio (windows_runner self-hosted in run 49056307654, attempt 1). ffmpeg.exe and ffprobe.exe were cross-compiled from source by the windows-ffmpeg / build job on u-audio-linux.",
         "Windows job steps passed: Stage source-built FFmpeg sidecars, Verify FFmpeg sidecars, the .dm and DCR decoder checks, Smoke-test packaged native payloads and NSIS startup. Verify FFmpeg sidecars (Windows) printed 'Source-built Windows FFmpeg sidecars report the reviewed LGPL configuration.' The MSI and NSIS inventories carry the same ffmpeg.exe sha256:d70dcf69da450c58d639d1c0f2ab54341c7ce5fe0318f9fc765df935a9ec322e and ffprobe.exe sha256:6a72e7363b00f105b82a582a181a1201fcb20b7e7bad4a6f29865b16103601d8. Not compared with the run's ffmpeg-windows artifact (artifact download is not reachable from the recording session).",
+        "In job 150898883211, Stage source-built FFmpeg sidecars downloaded artifact ffmpeg-windows-3d7c5c569cf7d84240fecd8863236a47d24df14e (digest sha256:e6a37f64e92aa547f96e35eb505e8bea707b5d184e049a9c85dcd0eeecb3339f, verified on download), checked every file against its SHA256SUMS-ffmpeg-windows.txt (the step stops on any mismatch or if ffmpeg or ffprobe is unlisted), and copied those exact files into src-tauri/binaries for packaging.",
         "DepoAudio_1.2.0_third-party-source.tar.gz carries build-ffmpeg-windows.sh (sha256:80b4f2e3...), notices/windows/SOURCE.txt (sha256:99c8e336...) and notices/windows/BUILD-CONFIGURATION.txt (sha256:4372d0b3...); both notices match the copies bundled in the NSIS and MSI inventories; SOURCE.txt names FFmpeg 7.1.5, LAME 3.100 and Opus 1.6.1 with their pinned hashes.",
         "Not covered: owner legal review of the Windows notices and the corresponding-source delivery.",
         "CI evidence only, recorded 2026-12-13 by Claude from run 49056307654 and draft 480023204's assets; not yet reviewed by a named person, so this blocker stays open.",
@@ -286,9 +287,11 @@
     },
     {
       "id": "bundled-fonts-ofl-ledger",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
       "reviewedDate": "2026-12-13",
+      "closedDate": "2026-12-13",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "v1.2.0 is the first published release to bundle third-party fonts: Archivo and Fragment Mono (SIL Open Font License 1.1) in public/fonts, compiled into the app. They are recorded in THIRD_PARTY_LICENSES.md and listed, with their copyright lines and OFL texts, in the bundled third-party notices, but need an owner licence and distribution decision.",
       "evidenceNeeded": [
         "Confirm the exact upstream source and copyright notice of the subset Archivo and Fragment Mono woff2 files copied from depo-stack public/fonts, and that each matches its bundled OFL text.",
@@ -298,7 +301,8 @@
       "evidenceRefs": [
         "Owner decision 2026-11-25 (Andrew Mayes, release owner): reproducing the Archivo and Fragment Mono copyright lines and OFL 1.1 texts in the bundled third-party notices (COMPONENTS.json 0347acee..., THIRD-PARTY-NOTICES.html 5049186d... in run 45561632081) meets the OFL condition; no About-screen link is added. Bundling both fonts is accepted for the distribution ledger.",
         "Rebuilt candidate (run 49056307654): the bundled notices are COMPONENTS.json e09d4205... and THIRD-PARTY-NOTICES.html 632cde5b...; both still list Archivo and Fragment Mono.",
-        "Still open: confirm the exact upstream source and copyright notice of each subset woff2 copied from depo-stack public/fonts against its bundled OFL text."
+        "public/fonts/archivo-OFL.txt opens with \"Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)\" and public/fonts/fragment-mono-OFL.txt with \"Copyright 2022 The Fragment-Mono Project Authors (https://github.com/weiweihuanghuang/fragment-mono)\"; THIRD_PARTY_LICENSES.md names the same authors and the depo-stack public/fonts subsets. The copyright fields inside the woff2 files were not read from the recording session.",
+        "Owner sign-off 2026-12-13 (Andrew Mayes, release owner): close on the bundled OFL files and the 2026-11-25 licence and distribution-ledger decision."
       ]
     },
     {
