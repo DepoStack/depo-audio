@@ -211,9 +211,11 @@
     },
     {
       "id": "signing-notarization-and-updater-decision",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
       "reviewedDate": "2026-12-13",
+      "closedDate": "2026-12-13",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Owner decision recorded for v1.2.0: macOS and Windows code signing are off, so the candidate is built unsigned (ad-hoc macOS signature, unsigned Windows installers, no notarization). Closure is owner-only: record the publication decision for each unavailable protection (Authenticode, Apple signing, notarization, Gatekeeper, SmartScreen) and what users are told. The in-app updater is the separate updater-keys-or-unavailable blocker.",
       "evidenceNeeded": [
         "From the v1.2.0 release.yml run log, retain the 'Detect signing configuration' notices for Apple and Windows signing, and confirm 'Build unsigned macOS packages' ran and the signed build steps were skipped.",
@@ -223,7 +225,8 @@
       "evidenceRefs": [
         "Owner publication decision 2026-11-25 (Andrew Mayes, release owner): v1.2.0 ships unsigned. Authenticode, Apple Developer ID signing, notarization, Gatekeeper approval and SmartScreen reputation are all unavailable for this release; users are told the installers are unsigned and how to open them.",
         "Run https://github.com/DepoStack/depo-audio/actions/runs/49056307654 built draft 480023204 unsigned from main at 3d7c5c5. Detect signing configuration printed '::notice::Apple signing/notarization secrets absent — building an UNSIGNED macOS app (ad-hoc signature).' (https://github.com/DepoStack/depo-audio/actions/runs/49056307654/job/150898883192, 2026-12-13T02:57:44Z) and '::notice::Windows signing secrets absent — building an UNSIGNED Windows installer.' (https://github.com/DepoStack/depo-audio/actions/runs/49056307654/job/150898883211, 2026-12-13T03:04:36Z). Build unsigned macOS packages ran; Build signed and notarized macOS packages and Import Windows signing certificate were skipped.",
-        "Still open: README and release notes must give the steps to open an unsigned build on each platform."
+        "README.md (Opening an unsigned build) and the v1.2.0 changelog section frozen into draft 480023204 say the installers are unsigned and give the macOS (Privacy & Security, Open Anyway) and Windows (More info, Run anyway) steps, without claiming any platform protection.",
+        "Owner sign-off 2026-12-13 (Andrew Mayes, release owner): ship v1.2.0 unsigned, as decided on 2026-11-25; Authenticode, Apple signing, notarization, Gatekeeper approval and SmartScreen reputation are all unavailable for this release."
       ]
     },
     {
