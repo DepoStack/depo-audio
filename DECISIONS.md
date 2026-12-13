@@ -2,7 +2,7 @@
 
 ## 2026-11-24 Grill with docs (owner, docs only, nothing built)
 - DepoAudio stays free. Converting, improving, playing and organizing need no account.
-- DepoAudio stays a fully separate brand: no "by DepoStack" line on the app. depoaudio.com keeps one quiet made-by
+- DepoAudio stays a fully separate brand: no "by DepoStack" line on the app (changed 2026-12-12: the app keeps its "powered by DepoStack" credit, see below). depoaudio.com keeps one quiet made-by
   credit in its footer and nothing else (see the website repo's DECISIONS.md).
 - DepoAudio does not connect to DepoStack yet: no depostack.com sign-in and no sending recordings to Transcript or
   Video. The owner wants to wait until DepoStack is closer to production and stable. Why it came up: the other
@@ -30,3 +30,21 @@
 - Review rules that no check can decide are in `CODING_STANDARDS.md`, and CLAUDE.md points to it.
 - Nothing in the 1.2.0 release is touched: no change to CHANGELOG.md, the v1.2.0 release docs, version numbers,
   release workflows or app code.
+
+## 2026-12-12 Agent setup and a design file (owner)
+- The owner chose "Skills and design file": the Antislop skills (antislop-ai 4.1.0) and the wondelai marketplace join
+  the Matt Pocock skills, and the repo gets a `DESIGN.md` now, ahead of the 1.2.0 release rather than after it.
+  Nothing in the 1.2.0 release work changes.
+- `DESIGN.md` points to depo-stack's `DESIGN.md` and to `design/tokens.json` and does not copy their values. It adds
+  the Antislop dials (all calm, 1 of 3), the layout and components specific to this app, and the brand note.
+- Shadows and Astryx stay out for now. Whether DepoAudio follows depostack.com's PR 251 shadows and its later Astryx
+  Stone look is part of the shared design standard question.
+- The app keeps its "powered by DepoStack" credit in the sidebar and in Settings > About (owner, "Keep the credit").
+  This replaces the 2026-11-24 "no by DepoStack line on the app" part. The credit is a link to depostack.com and
+  connects no accounts, so DepoAudio still does not connect to DepoStack, and 1.2.0 ships as built.
+
+## 2026-12-12 Apps follow the site (owner)
+- depostack.com's DESIGN.md is the one design source for every DepoStack app, DepoAudio included.
+- DepoAudio takes PR 251's look (hard ink shadows) when it merges, then the site's Stone look when depostack.com moves to it, each on its own draft PR after the 1.2.0 release.
+- Shared clean-up: decisions live only in this file; colours move to the site's `--ds-*` names after 1.2.0 (the map is in DESIGN.md, "Shared names"); Astryx at the site's version (0.7.23) when the app adopts it, after 1.2.0 with the owner's yes; the README keeps its banner.
+- Why: the owner wants every DepoStack product to match ("Apps follow the site"). The 1.2.0 release is not touched.

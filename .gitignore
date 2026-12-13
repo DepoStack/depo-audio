@@ -24,8 +24,9 @@ Thumbs.db
 *.swo
 *~
 
-# Claude Code: local settings and notes stay out; only the shared skills below are tracked
+# Claude Code: local settings and notes stay out; the shared settings.json and the skills below are tracked
 .claude/*
+!.claude/settings.json
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/codebase-design/
@@ -43,6 +44,11 @@ Thumbs.db
 !.claude/skills/tdd/
 !.claude/skills/to-spec/
 !.claude/skills/to-tickets/
+!.claude/skills/antislop/
+!.claude/skills/antislop-code/
+!.claude/skills/antislop-copywriting/
+!.claude/skills/antislop-human/
+!.claude/skills/antislop-layoutmobile/
 !.claude/skills/triage/
 !.claude/skills/wayfinder/
 !.claude/skills/wizard/
