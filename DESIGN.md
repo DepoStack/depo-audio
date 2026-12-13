@@ -96,7 +96,7 @@ DepoAudio is a separate brand from DepoStack (`DECISIONS.md`, 2026-11-24). It sh
 
 The DepoStack mark is drawn only from `DepoStackMark.jsx`: never recolored, rotated, skewed or shadowed, and never smaller than 24px.
 
-**Open question:** the sidebar shows a "Powered by DepoStack" credit with the mark. The 2026-11-24 decision says there is no "by DepoStack" line on the app. One of the two needs to change, and that choice is the owner's.
+The app carries one endorsement: "Powered by DepoStack" with the mark at the foot of the sidebar, and "DepoAudio, powered by DepoStack" in Settings > About. The DepoAudio name leads and the credit follows, smaller and in ink 2. The credit is a link to depostack.com and nothing more: no sign-in and no uploads (`DECISIONS.md`, 2026-12-12).
 
 ## Do's and Don'ts
 

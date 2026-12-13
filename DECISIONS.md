@@ -2,7 +2,7 @@
 
 ## 2026-11-24 Grill with docs (owner, docs only, nothing built)
 - DepoAudio stays free. Converting, improving, playing and organizing need no account.
-- DepoAudio stays a fully separate brand: no "by DepoStack" line on the app. depoaudio.com keeps one quiet made-by
+- DepoAudio stays a fully separate brand: no "by DepoStack" line on the app (changed 2026-12-12: the app keeps its "powered by DepoStack" credit, see below). depoaudio.com keeps one quiet made-by
   credit in its footer and nothing else (see the website repo's DECISIONS.md).
 - DepoAudio does not connect to DepoStack yet: no depostack.com sign-in and no sending recordings to Transcript or
   Video. The owner wants to wait until DepoStack is closer to production and stable. Why it came up: the other
@@ -29,5 +29,6 @@
   the Antislop dials (all calm, 1 of 3), the layout and components specific to this app, and the brand note.
 - Shadows and Astryx stay out for now. Whether DepoAudio follows depostack.com's PR 251 shadows and its later Astryx
   Stone look is part of the shared design standard question.
-- Open: the sidebar's "Powered by DepoStack" credit conflicts with the 2026-11-24 "no by DepoStack line" decision.
-  The owner picks which one changes.
+- The app keeps its "powered by DepoStack" credit in the sidebar and in Settings > About (owner, "Keep the credit").
+  This replaces the 2026-11-24 "no by DepoStack line on the app" part. The credit is a link to depostack.com and
+  connects no accounts, so DepoAudio still does not connect to DepoStack, and 1.2.0 ships as built.
