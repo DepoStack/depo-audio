@@ -348,7 +348,10 @@
       ],
       "evidenceRefs": [
         "2026-11-24 releases listing (owner GitHub connection): v1.0.0, v1.0.1, v1.0.2, models-v1; no drafts",
-        "2026-12-13 releases API read-back: the only release is the v1.2.0 private draft 480023204; no v1.0.3 or v1.1.0 draft remains, and no release is published (v1.0.0 and models-v1 remain as bare tags). The environment and tag-ruleset settings could not be read from the recording session (HTTP 403); the owner confirms them."
+        "2026-12-13 releases API read-back: the only release is the v1.2.0 private draft 480023204; no v1.0.3 or v1.1.0 draft remains, and no release is published (v1.0.0 and models-v1 remain as bare tags).",
+        "2026-12-13 environment release-publication (id 30618299266), created in the owner's browser on his instruction and read back from its settings page at 18:10Z: Wait timer on at 1440 minutes, Required reviewers off, Allow administrators to bypass configured protection rules off, deployment limited to selected branches with one branch rule, main (1 branch and 0 tags allowed).",
+        "2026-12-13 tag ruleset 29423410 \"Release tags v*\", created by the owner at 18:08:39Z; API read-back: target tag, enforcement active, include refs/tags/v*, exclude none, rules creation, update, deletion and non_fast_forward, bypass_actors one RepositoryRole actor_id 5 (repository admin) in always mode.",
+        "Still open: the inspect run (operation=inspect, confirmation INSPECT v1.2.0) from main after this PR merges."
       ]
     },
     {
