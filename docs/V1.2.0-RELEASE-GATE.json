@@ -283,15 +283,19 @@
     },
     {
       "id": "codec-patent-review",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
       "reviewedDate": "2026-12-13",
+      "closedDate": "2026-12-13",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Legal codec and patent review; no CI evidence can close it.",
       "evidenceNeeded": [
         "Complete and retain a codec and patent-pool review appropriate to the intended commercial distribution territories for the enabled AAC, MP3, Opus, FLAC, WAV and FTR processing path, and for the decoders the new readers use (GSM 6.10, IMA and Microsoft ADPCM, A-law, mu-law, MP2, AC-3, WMA).",
         "Record the release-owner decision separately from the open-source copyright-license review."
       ],
-      "evidenceRefs": []
+      "evidenceRefs": [
+        "Owner decision 2026-12-13 (Andrew Mayes, release owner), recorded separately from the open-source copyright-licence review: ship v1.2.0 with the codecs and decoders as built (AAC, MP3, Opus, FLAC, WAV and the FTR path; GSM 6.10, IMA and Microsoft ADPCM, A-law, mu-law, MP2, AC-3 and WMA decoding), with no codec or patent-pool review. No counsel review was obtained."
+      ]
     },
     {
       "id": "bundled-fonts-ofl-ledger",
