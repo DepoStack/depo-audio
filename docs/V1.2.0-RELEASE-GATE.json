@@ -254,9 +254,11 @@
     },
     {
       "id": "rust-advisory-exception-acceptance",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
       "reviewedDate": "2026-12-13",
+      "closedDate": "2026-12-13",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "v1.2.0 is built from main with no deny.toml advisory exception (ignore = []). Since v1.1.0 was prepared, cookie moved to 0.18.3 for a new advisory against 0.18.2 (#221). RUSTSEC-2026-0543 (chrono) stays cleared by removing chrono, with the owner's bounded fallback exception (remove by 2027-03-31) unused.",
       "evidenceNeeded": [
         "Release owner sign-off that the v1.0.3 and v1.1.0 candidates are superseded and that v1.2.0 is built from main with no advisory exception.",
@@ -265,7 +267,9 @@
       "evidenceRefs": [
         "Owner sign-off 2026-11-25 (Andrew Mayes, release owner): the v1.0.3 and v1.1.0 candidates are superseded, and v1.2.0 is built from main at 5c24da8 with no advisory exception (deny.toml advisories ignore = []).",
         "The candidate was rebuilt on 2026-12-13 from main at 3d7c5c5; deny.toml still has advisories ignore = [].",
-        "Still open: rerun cargo deny check advisories against 3d7c5c5 at publication time and retain the result."
+        "https://github.com/DepoStack/depo-audio/actions/runs/49054037279/job/150889610676",
+        "Main CI \"Rust dependency policy\" on the self-hosted runner u-audio-linux at 3d7c5c569cf7d84240fecd8863236a47d24df14e (completed 2026-12-13T02:17:31Z) ran cargo deny --manifest-path src-tauri/Cargo.toml --locked --all-features check advisories and printed \"advisories ok\"; the only advisory-section warnings were yanked-crate notices for serde, serde_core and serde_derive, which are not advisories.",
+        "Owner sign-off 2026-12-13 (Andrew Mayes, release owner): close on this passing check at the exact candidate source commit. cargo deny check advisories is rerun against 3d7c5c5 before the publish dispatch, and any new advisory without a recorded owner acceptance stops publication."
       ]
     },
     {
