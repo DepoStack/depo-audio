@@ -1,0 +1,15 @@
+{
+  "extraKnownMarketplaces": {
+    "wondelai-skills": {
+      "source": {
+        "source": "github",
+        "repo": "wondelai/skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "ux-design@wondelai-skills": true,
+    "code-craftsmanship@wondelai-skills": true,
+    "systems-architecture@wondelai-skills": true
+  }
+}
