@@ -163,9 +163,11 @@
     },
     {
       "id": "webview2-final-installer-evidence",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
       "reviewedDate": "2026-12-13",
+      "closedDate": "2026-12-13",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "The installers download Microsoft's WebView2 bootstrapper at install time and carry no Microsoft binaries (#247, owner decision 2026-11-25). Needs fresh v1.2.0 evidence that neither installer carries one and that the download works on Windows 10.",
       "evidenceNeeded": [
         "From the v1.2.0 run, retain WEBVIEW2-EVIDENCE-windows.json showing microsoftBinariesRedistributed false, no WebView2 file in either extracted payload or the MSI Binary table, and the MSI bootstrapper download action.",
@@ -175,9 +177,9 @@
       "evidenceRefs": [
         "https://github.com/DepoStack/depo-audio/actions/runs/49056307654/job/150898883211",
         "Verify the installers carry no WebView2 installer (Windows) passed. WEBVIEW2-EVIDENCE-windows.json records webviewInstallMode downloadBootstrapper, microsoftBinariesRedistributed false, webviewInstallerFiles 0 in both extracted payloads (MSI 19 files, NSIS 26), no WebView2 entry in the MSI Binary table, and the MSI action DownloadAndInvokeBootstrapper.",
-        "Not covered: a clean Windows 10 install without WebView2.",
-        "CI evidence only, recorded 2026-12-13 by Claude from run 49056307654 and draft 480023204's assets; not yet reviewed by a named person, so this blocker stays open.",
-        "Owner decision 2026-11-25 (Andrew Mayes, release owner): do not embed the WebView2 offline installer. Switch the Windows installers to Tauri's downloadBootstrapper mode so no Microsoft runtime bytes are redistributed; a PC without WebView2 downloads it from Microsoft during install. This replaces the offline-installer evidence and the redistribution-terms review; the evidence script and release contract change with it, and draft 457735527 is superseded."
+        "CI evidence recorded 2026-12-13 by Claude from run 49056307654 and draft 480023204's assets, then reviewed by the release owner (below).",
+        "Owner decision 2026-11-25 (Andrew Mayes, release owner): do not embed the WebView2 offline installer. Switch the Windows installers to Tauri's downloadBootstrapper mode so no Microsoft runtime bytes are redistributed; a PC without WebView2 downloads it from Microsoft during install. This replaces the offline-installer evidence and the redistribution-terms review; the evidence script and release contract change with it, and draft 457735527 is superseded.",
+        "Owner install test 2026-12-13 (Andrew Mayes, release owner): on a clean Windows 10 machine with no WebView2 Runtime listed in Settings > Apps, DepoAudio_1.2.0_x64-setup.exe from draft 480023204 (past SmartScreen via More info > Run anyway) downloaded WebView2 during install; DepoAudio opened, About showed 1.2.0, and Settings > Apps then listed the WebView2 Runtime."
       ]
     },
     {
