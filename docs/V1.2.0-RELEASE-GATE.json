@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "version": "1.2.0",
-  "reviewedDate": "2026-11-24",
+  "reviewedDate": "2026-12-13",
   "status": "NO-GO",
   "candidate": {
     "tag": "v1.2.0",
@@ -19,7 +19,7 @@
       "id": "shipped-model-commercial-rights",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "v1.2.0 must ship zero learned models (local AI is planned for v2). CI can prove the zero-model build; the owner closes this after review. The separate decision about the public models-v1 release is the models-v1-distribution-decision blocker. No v1.2.0 evidence yet; the v1.0.3 and v1.1.0 run evidence is void.",
       "evidenceNeeded": [
         "From the v1.2.0 release run, retain the models:check result on the exact source commit and the four RELEASE-INVENTORY-*.json files showing every extracted installer (MSI, NSIS EXE, DMG, app archive) carries zero learned-model weights, no ONNX Runtime, and no model install or download path.",
@@ -38,7 +38,7 @@
       "id": "models-v1-distribution-decision",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "The public models-v1 release (id 354629817) still holds the nine learned-model files v1.0.2 can download, and their commercial-rights review is open (THIRD_PARTY_LICENSES.md, Historical model inventory). v1.2.0 does not use them; not distributing them in v1.2.0 is not retroactive rights clearance. Owner decision; .github/workflows/restore-models.yml and its release-contract assertions stay until it is made.",
       "evidenceNeeded": [
         "Record the release owner's decision on the public models-v1 release: keep it as immutable compatibility history for v1.0.2, restrict it, or withdraw it (with what that means for v1.0.2 installs that still offer downloads).",
@@ -54,7 +54,7 @@
       "id": "format-reader-interoperability-rights",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "Legal and rights review of the format readers new in v1.2.0: DigitalCAT / SoundSync .dm (and .bmf marker files), Liberty / BIS Digital .dcr, the FTR channel-splitting route and the SGMCA Direct Audio reader and writer. Their layouts come from owner-supplied interoperability notes; the committed samples were made by the owner's tools, not by vendor software. Owner/legal decision; no CI evidence can close it.",
       "evidenceNeeded": [
         "Retain the owner-supplied interoperability notes for each format (docs/formats/dm.md, docs/DCR.md, docs/SGMCA.md and the FTR notes) with their source and the terms under which they were obtained.",
@@ -65,9 +65,11 @@
     },
     {
       "id": "preview-format-real-recording-checks",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
+      "closedDate": "2026-12-13",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "DigitalCAT .dm, Liberty / BIS Digital .dcr, the FTR robustness route (channel splitting, damaged-round fill, start time), SGMCA multi-session reading and writing, and the legacy video containers (MPG/MPEG/VOB, TS/MTS/M2TS, WMV/ASF) have been tested with synthetic samples only and are labelled Preview. A check with real recordings is not required to ship v1.2.0, but the outcome must be stated. Owner closes.",
       "evidenceNeeded": [
         "For each Preview format, record either a check against a real recording made by the vendor's software (what was converted, on which release build, and the result, with no case audio or names retained) or the explicit owner decision to ship it as Preview without one.",
@@ -75,14 +77,15 @@
         "For SGMCA output, record whether CATalyst has opened a DepoAudio-written file; until then the changelog and README must keep saying it has not."
       ],
       "evidenceRefs": [
-        "2026-11-24 owner instruction to resolve the open items: ship the legacy video containers (MPG/MPEG/VOB, TS/MTS/M2TS, WMV/ASF) as Preview without a real-recording check, labelled 'tested with synthetic files only'. Same applies to .dm, .dcr, FTR robustness and SGMCA multi-session. Owner closes this blocker."
+        "2026-11-24 owner instruction to resolve the open items: ship the legacy video containers (MPG/MPEG/VOB, TS/MTS/M2TS, WMV/ASF) as Preview without a real-recording check, labelled 'tested with synthetic files only'. Same applies to .dm, .dcr, FTR robustness and SGMCA multi-session. Owner closes this blocker.",
+        "Owner decision 2026-12-13 (Andrew Mayes, release owner): ship all five as Preview without a real-recording check (DigitalCAT / SoundSync .dm, Liberty / BIS Digital .dcr, the FTR robustness route, SGMCA multi-session reading and SGMCA output, and the legacy video containers). The README format table, the in-app format table (src/components/Convert/FormatTable.jsx, read from src/constants.js) and the v1.2.0 changelog label all five Preview and say they were tested with synthetic samples only; the README and changelog say the SGMCA layout has not been confirmed against a file CATalyst wrote, and the README says CATalyst has not been shown to open a DepoAudio-written file."
       ]
     },
     {
       "id": "javascript-runtime-notices",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "JavaScript notice evidence for the exact v1.2.0 npm graph. The v1.1.0 run evidence is void. Needs fresh v1.2.0 run evidence and a named reviewer.",
       "evidenceNeeded": [
         "From the v1.2.0 release run, retain the strict notices check (generate-javascript-notices.mjs --strict --check) on the exact source commit and the four RELEASE-INVENTORY-*.json files byte-binding COMPONENTS.json and THIRD-PARTY-NOTICES.html, with zero unresolved components.",
@@ -100,7 +103,7 @@
       "id": "macos-ffmpeg-rc2-evidence",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "macOS FFmpeg sidecar evidence for the v1.2.0 candidate. The v1.0.3 and v1.1.0 evidence does not carry over.",
       "evidenceNeeded": [
         "From the v1.2.0 release run, retain the macOS job evidence that both universal sidecars build from the hash-pinned FFmpeg 7.1.5, LAME 3.100 and Opus 1.6.1 sources, reject GPL/nonfree configuration, link only to macOS system libraries, and pass native FTR decode, the decoders the Preview formats need, and every released encoder/filter check.",
@@ -119,7 +122,7 @@
       "id": "windows-ffmpeg-source-and-notices",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "Windows ffmpeg.exe and ffprobe.exe are now cross-compiled from the same pinned LGPL FFmpeg, LAME and Opus sources as macOS (#247). Needs fresh v1.2.0 candidate evidence and the owner's legal review of the notices and source archive.",
       "evidenceNeeded": [
         "Extract the v1.2.0 MSI and NSIS payloads and match the packaged ffmpeg.exe and ffprobe.exe to the hashes in that run's SHA256SUMS-ffmpeg-windows.txt.",
@@ -142,7 +145,7 @@
       "id": "webview2-final-installer-evidence",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "The installers download Microsoft's WebView2 bootstrapper at install time and carry no Microsoft binaries (#247, owner decision 2026-11-25). Needs fresh v1.2.0 evidence that neither installer carries one and that the download works on Windows 10.",
       "evidenceNeeded": [
         "From the v1.2.0 run, retain WEBVIEW2-EVIDENCE-windows.json showing microsoftBinariesRedistributed false, no WebView2 file in either extracted payload or the MSI Binary table, and the MSI bootstrapper download action.",
@@ -161,7 +164,7 @@
       "id": "synthetic-ftr-packaged-decode",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "Packaged FTR decode evidence for the v1.2.0 candidate. Earlier run references must not be reused.",
       "evidenceNeeded": [
         "From the v1.2.0 release run, prove the exact macOS and Windows sidecars and installer payloads normally decode the deterministic synthetic 440 Hz FTR-tagged fixture generated by scripts/ftr-smoke-fixture.mjs, and that the container and .dm smoke fixtures pass.",
@@ -180,7 +183,7 @@
       "id": "packaged-install-and-upgrade-validation",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "Clean-machine installs and upgrades from v1.0.2 on real macOS and Windows hardware. None of the work since v1.0.2 has run in an installed app.",
       "evidenceNeeded": [
         "Reconcile the exact v1.2.0 MSI, NSIS EXE, DMG and app archive payloads against the binary contract, third-party ledger (including the bundled fonts), checksums and expected resource inventory.",
@@ -195,7 +198,7 @@
       "id": "signing-notarization-and-updater-decision",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "Owner decision recorded for v1.2.0: macOS and Windows code signing are off, so the candidate is built unsigned (ad-hoc macOS signature, unsigned Windows installers, no notarization). Closure is owner-only: record the publication decision for each unavailable protection (Authenticode, Apple signing, notarization, Gatekeeper, SmartScreen) and what users are told. The in-app updater is the separate updater-keys-or-unavailable blocker.",
       "evidenceNeeded": [
         "From the v1.2.0 release.yml run log, retain the 'Detect signing configuration' notices for Apple and Windows signing, and confirm 'Build unsigned macOS packages' ran and the signed build steps were skipped.",
@@ -212,7 +215,7 @@
       "id": "updater-keys-or-unavailable",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "The release workflow detects the updater secrets at build time; the owner may or may not set them before the v1.2.0 build. Either outcome is acceptable once recorded. v1.0.2 has no in-app updater, so v1.2.0 users cannot receive v1.2.0 itself through it either way.",
       "evidenceNeeded": [
         "From the v1.2.0 run log, retain the 'Detect signing configuration' updater output (updater=true or the 'Updater signing secrets absent' notice).",
@@ -232,7 +235,7 @@
       "id": "rust-advisory-exception-acceptance",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "v1.2.0 is built from main with no deny.toml advisory exception (ignore = []). Since v1.1.0 was prepared, cookie moved to 0.18.3 for a new advisory against 0.18.2 (#221). RUSTSEC-2026-0543 (chrono) stays cleared by removing chrono, with the owner's bounded fallback exception (remove by 2027-03-31) unused.",
       "evidenceNeeded": [
         "Release owner sign-off that the v1.0.3 and v1.1.0 candidates are superseded and that v1.2.0 is built from main with no advisory exception.",
@@ -248,7 +251,7 @@
       "id": "codec-patent-review",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "Legal codec and patent review; no CI evidence can close it.",
       "evidenceNeeded": [
         "Complete and retain a codec and patent-pool review appropriate to the intended commercial distribution territories for the enabled AAC, MP3, Opus, FLAC, WAV and FTR processing path, and for the decoders the new readers use (GSM 6.10, IMA and Microsoft ADPCM, A-law, mu-law, MP2, AC-3, WMA).",
@@ -260,7 +263,7 @@
       "id": "bundled-fonts-ofl-ledger",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "v1.2.0 is the first published release to bundle third-party fonts: Archivo and Fragment Mono (SIL Open Font License 1.1) in public/fonts, compiled into the app. They are recorded in THIRD_PARTY_LICENSES.md and listed, with their copyright lines and OFL texts, in the bundled third-party notices, but need an owner licence and distribution decision.",
       "evidenceNeeded": [
         "Confirm the exact upstream source and copyright notice of the subset Archivo and Fragment Mono woff2 files copied from depo-stack public/fonts, and that each matches its bundled OFL text.",
@@ -277,7 +280,7 @@
       "id": "release-publication-environment-and-tag-ruleset",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "The publish job has never run, so the GitHub settings it depends on have not been confirmed by a run. Repository YAML cannot set them.",
       "evidenceNeeded": [
         "Environment release-publication: a wait timer of at least 1440 minutes, administrator bypass turned off (can_admins_bypass false), and deployment limited to the single branch main. Retain a screenshot or API read-back with the date.",
@@ -294,7 +297,7 @@
       "id": "signed-release-tag",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "The v1.2.0 tag must be a signed annotated tag at the exact candidate source commit, by the release owner, created only after the candidate is built and recorded.",
       "evidenceNeeded": [
         "The release owner's SSH or GPG signing key is on their GitHub account, and candidate.releaseTaggerEmail is a verified email on that account.",
@@ -306,7 +309,7 @@
       "id": "publication-24h-hold",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "Publication waits at least 24 hours after dispatch in the release-publication environment, with no administrator bypass, so the release can be cancelled before anything is written.",
       "evidenceNeeded": [
         "Retain the publish run (confirmation 'PUBLISH v1.2.0') showing the wait timer ran its full length before the job started, and that the job's own environment-protection check passed.",
@@ -318,7 +321,7 @@
       "id": "release-changelog-finalization",
       "status": "open",
       "version": "1.2.0",
-      "reviewedDate": "2026-11-24",
+      "reviewedDate": "2026-12-13",
       "description": "Closes only in the approval commit, after every other blocker is closed.",
       "evidenceNeeded": [
         "Replace the v1.2.0 Unpublished changelog marker with the approved publication date (equal to candidate.publicationDate) only after every other publication blocker is closed, without changing the frozen release-notes body.",
