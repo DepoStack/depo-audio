@@ -21,6 +21,16 @@
   release. Spec: issue #227. Tests sit at the merge job: two tones with a known offset in, the merged file and the
   offset out.
 
+## 2026-12-13 Retro (owner)
+- The owner chose to run the retro step (`.claude/skills/retro`) on Video, Channels and the DepoAudio app. For
+  DepoAudio it covers the repo's history up to 2026-12-13, mostly the agent-driven work since mid-November.
+- Findings, most severe first, are in `docs/retro.md`. Workflow and repository-setting changes there are proposals
+  that wait for the owner's yes, and anything that changes the app, its build or the release tooling waits until after
+  the 1.2.0 release.
+- Review rules that no check can decide are in `CODING_STANDARDS.md`, and CLAUDE.md points to it.
+- Nothing in the 1.2.0 release is touched: no change to CHANGELOG.md, the v1.2.0 release docs, version numbers,
+  release workflows or app code.
+
 ## 2026-12-12 Agent setup and a design file (owner)
 - The owner chose "Skills and design file": the Antislop skills (antislop-ai 4.1.0) and the wondelai marketplace join
   the Matt Pocock skills, and the repo gets a `DESIGN.md` now, ahead of the 1.2.0 release rather than after it.

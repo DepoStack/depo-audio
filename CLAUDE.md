@@ -15,6 +15,8 @@ Matt Pocock's skills (MIT, pinned copy in `.claude/skills/`, see `docs/agents/ma
 
 For a bug, start with `diagnosing-bugs` in place of steps 1 to 3. For work too big for one session, run `/wayfinder` before `/to-spec`. Use `/handoff` when another agent will pick the work up.
 
+Review applies [CODING_STANDARDS.md](CODING_STANDARDS.md).
+
 ### Issue tracker
 
 GitHub Issues on this repo, via `gh`. See `docs/agents/issue-tracker.md`.
