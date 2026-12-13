@@ -7,7 +7,7 @@
     "tag": "v1.2.0",
     "releaseId": 480023204,
     "sourceCommit": "3d7c5c569cf7d84240fecd8863236a47d24df14e",
-    "assetManifestSha256": null,
+    "assetManifestSha256": "dbf2fd1de4e8902ed0c9454fc015ac9aa003564327d1a836bbfac901a7b06548",
     "updater": "unavailable",
     "updaterPublicKey": null,
     "publicationDate": null,
@@ -336,9 +336,11 @@
     },
     {
       "id": "release-publication-environment-and-tag-ruleset",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
       "reviewedDate": "2026-12-13",
+      "closedDate": "2026-12-13",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "The publish job has never run, so the GitHub settings it depends on have not been confirmed by a run. Repository YAML cannot set them.",
       "evidenceNeeded": [
         "Environment release-publication: a wait timer of at least 1440 minutes, administrator bypass turned off (can_admins_bypass false), and deployment limited to the single branch main. Retain a screenshot or API read-back with the date.",
@@ -351,7 +353,8 @@
         "2026-12-13 releases API read-back: the only release is the v1.2.0 private draft 480023204; no v1.0.3 or v1.1.0 draft remains, and no release is published (v1.0.0 and models-v1 remain as bare tags).",
         "2026-12-13 environment release-publication (id 30618299266), created in the owner's browser on his instruction and read back from its settings page at 18:10Z: Wait timer on at 1440 minutes, Required reviewers off, Allow administrators to bypass configured protection rules off, deployment limited to selected branches with one branch rule, main (1 branch and 0 tags allowed).",
         "2026-12-13 tag ruleset 29423410 \"Release tags v*\", created by the owner at 18:08:39Z; API read-back: target tag, enforcement active, include refs/tags/v*, exclude none, rules creation, update, deletion and non_fast_forward, bypass_actors one RepositoryRole actor_id 5 (repository admin) in always mode.",
-        "Still open: the inspect run (operation=inspect, confirmation INSPECT v1.2.0) from main after this PR merges."
+        "2026-12-13 inspect run 49150155247 (publish-release.yml, operation=inspect, confirmation INSPECT v1.2.0), dispatched by the release owner from main 95f6507 at 18:58Z; job 151194990750 on the self-hosted Linux runner passed every step (main and confirmation guard, candidate source contained in main, read-only manifest receipt, receipt preserved) at 18:59Z and reported candidate asset manifest SHA-256 dbf2fd1de4e8902ed0c9454fc015ac9aa003564327d1a836bbfac901a7b06548 (artifact release-candidate-inspection-49150155247).",
+        "2026-12-13 independent check: the manifest rebuilt from the GitHub releases API asset digests of private draft 480023204 (23 assets, last updated 03:07:42Z; sha256  size  name, LF, bytewise name order) hashes to the same dbf2fd1d...7b06548, so the recorded digest covers exactly the installers and evidence files tested and reviewed under the closed blockers."
       ]
     },
     {
