@@ -20,3 +20,14 @@
   per-source length, "Loudest source" in place of "Best Quality", tests) and the website shows it only with that
   release. Spec: issue #227. Tests sit at the merge job: two tones with a known offset in, the merged file and the
   offset out.
+
+## 2026-12-12 Agent setup and a design file (owner)
+- The owner chose "Skills and design file": the Antislop skills (antislop-ai 4.1.0) and the wondelai marketplace join
+  the Matt Pocock skills, and the repo gets a `DESIGN.md` now, ahead of the 1.2.0 release rather than after it.
+  Nothing in the 1.2.0 release work changes.
+- `DESIGN.md` points to depo-stack's `DESIGN.md` and to `design/tokens.json` and does not copy their values. It adds
+  the Antislop dials (all calm, 1 of 3), the layout and components specific to this app, and the brand note.
+- Shadows and Astryx stay out for now. Whether DepoAudio follows depostack.com's PR 251 shadows and its later Astryx
+  Stone look is part of the shared design standard question.
+- Open: the sidebar's "Powered by DepoStack" credit conflicts with the 2026-11-24 "no by DepoStack line" decision.
+  The owner picks which one changes.
