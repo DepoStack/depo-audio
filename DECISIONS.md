@@ -32,3 +32,9 @@
 - The app keeps its "powered by DepoStack" credit in the sidebar and in Settings > About (owner, "Keep the credit").
   This replaces the 2026-11-24 "no by DepoStack line on the app" part. The credit is a link to depostack.com and
   connects no accounts, so DepoAudio still does not connect to DepoStack, and 1.2.0 ships as built.
+
+## 2026-12-12 Apps follow the site (owner)
+- depostack.com's DESIGN.md is the one design source for every DepoStack app, DepoAudio included.
+- DepoAudio takes PR 251's look (hard ink shadows) when it merges, then the site's Stone look when depostack.com moves to it, each on its own draft PR after the 1.2.0 release.
+- Shared clean-up: decisions live only in this file; colours move to the site's `--ds-*` names after 1.2.0 (the map is in DESIGN.md, "Shared names"); Astryx at the site's version (0.7.23) when the app adopts it, after 1.2.0 with the owner's yes; the README keeps its banner.
+- Why: the owner wants every DepoStack product to match ("Apps follow the site"). The 1.2.0 release is not touched.

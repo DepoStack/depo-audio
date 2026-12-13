@@ -43,6 +43,26 @@ Role names are in `design/tokens.json` under `semantic.light` and `semantic.dark
 - **Success, warning, blue**: status chips and the engine banner. These three are app-local colors (`ref.local`) that depo-stack does not define, each checked for contrast in both themes.
 - **Speaker 1 to 4**: waveform and channel colors in the player and Merge. Never gold or red.
 
+### Shared names
+depostack.com names its colours `--ds-*`. DepoAudio keeps its own role names until after the 1.2.0 release, then renames them to the site's names on their own draft PR. Every value already matches the site's except the quiet fill in dark mode.
+
+| DepoAudio role | Site name |
+|---|---|
+| `background` | `--ds-board` |
+| `card` | `--ds-sheet` |
+| `popover` | `--ds-paper` |
+| `secondary`, `muted` | `--ds-paper-shade` (dark mode differs: DepoAudio #2A2333, site #1A1521) |
+| `foreground` | `--ds-ink` |
+| `text2`, `muted-foreground`, `input` | `--ds-ink-2` |
+| `border` | `--ds-line` |
+| `ring` | `--ds-focus` |
+| `primary`, `gold` | `--ds-gold` |
+| `gold-hi` | `--ds-gold-hover` |
+| `gold-press` | `--ds-gold-press` |
+| `primary-foreground` | `--ds-on-gold` |
+| `destructive` | `--ds-red` |
+| `success`, `warning`, `blue`, speakers | app-only, no site name |
+
 ### Named rules
 **The Gold Is Not Text Rule.** Gold never carries words. Text that sits on gold is plum-black.
 
@@ -69,7 +89,7 @@ Type roles come from depo-stack's `DESIGN.md` at workspace density (`base.type` 
 
 None. Depth is the board, card and popover steps plus ink lines. The only drawn edge is the 1px inset ring on a selected item.
 
-**Shadows are an open question.** The owner chose on 2026-12-12 that Exhibits, Video and Channels take depostack.com's hard ink shadows once its PR 251 merges, and that depostack.com later moves to Astryx's Stone look. Whether DepoAudio follows either is part of the shared design standard question. Until that is settled, DepoAudio stays flat.
+**Shadows follow the site.** The owner chose on 2026-12-12 that the apps follow depostack.com's design file. DepoAudio takes PR 251's hard ink shadows when that PR merges, then the site's Stone look (Astryx's own look) when depostack.com moves to it, each on its own draft PR after the 1.2.0 release. Until then the app stays flat.
 
 ## Shapes
 
