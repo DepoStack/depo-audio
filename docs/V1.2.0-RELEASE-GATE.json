@@ -36,9 +36,11 @@
     },
     {
       "id": "models-v1-distribution-decision",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
       "reviewedDate": "2026-12-13",
+      "closedDate": "2026-12-13",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "The public models-v1 release (id 354629817) still holds the nine learned-model files v1.0.2 can download, and their commercial-rights review is open (THIRD_PARTY_LICENSES.md, Historical model inventory). v1.2.0 does not use them; not distributing them in v1.2.0 is not retroactive rights clearance. Owner decision; .github/workflows/restore-models.yml and its release-contract assertions stay until it is made.",
       "evidenceNeeded": [
         "Record the release owner's decision on the public models-v1 release: keep it as immutable compatibility history for v1.0.2, restrict it, or withdraw it (with what that means for v1.0.2 installs that still offer downloads).",
@@ -47,7 +49,8 @@
       "evidenceRefs": [
         "Owner decision 2026-11-25 (Andrew Mayes, release owner): withdraw the public models-v1 release (id 354629817) by turning it back into a private draft, keeping its nine files privately. v1.0.2 bundles seven of the nine; its two download-only models (dnsmos_sig_bak_ovr.onnx, speaker_embed.onnx) then fail with an HTTP error in the app.",
         "Not yet done: this session cannot edit releases (GitHub refused with HTTP 403), so the owner runs 'gh release edit models-v1 --repo DepoStack/depo-audio --draft'. Read back 2026-11-25: the release is still public. restore-models.yml, its release-contract assertions and THIRD_PARTY_LICENSES.md wording follow once it is hidden; none blocks v1.2.0.",
-        "Read back 2026-12-13 through the releases API: the models-v1 release no longer exists (by id and by tag it returns 404; the releases listing holds only the v1.2.0 draft 480023204). Only the bare models-v1 tag remains. The owner decision to withdraw it is therefore carried out, by deletion rather than by turning it into a draft; restore-models.yml can no longer download it."
+        "Read back 2026-12-13 through the releases API: the models-v1 release no longer exists (by id and by tag it returns 404; the releases listing holds only the v1.2.0 draft 480023204). Only the bare models-v1 tag remains. The owner decision to withdraw it is therefore carried out, by deletion rather than by turning it into a draft; restore-models.yml can no longer download it.",
+        "Owner sign-off 2026-12-13 (Andrew Mayes, release owner): the 2026-11-25 decision to withdraw the models-v1 release is carried out, since the release no longer exists; close this blocker. The follow-up changes to restore-models.yml, its release-contract assertions and THIRD_PARTY_LICENSES.md wording do not block v1.2.0."
       ]
     },
     {
