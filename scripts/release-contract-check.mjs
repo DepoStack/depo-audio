@@ -1344,8 +1344,8 @@ expect(
 const workflowJobs = source => {
   const body = source.split(/^jobs:\s*$/m)[1] ?? ''
   return body
-    .split(/^(?=  [A-Za-z0-9_-]+:\s*$)/m)
-    .filter(chunk => /^  [A-Za-z0-9_-]+:\s*$/m.test(chunk.split('\n')[0]))
+    .split(/^(?= {2}[A-Za-z0-9_-]+:\s*$)/m)
+    .filter(chunk => /^ {2}[A-Za-z0-9_-]+:\s*$/m.test(chunk.split('\n')[0]))
     .map(chunk => ({ name: chunk.split('\n')[0].trim().replace(/:$/, ''), text: chunk }))
 }
 for (const [file, source] of [
