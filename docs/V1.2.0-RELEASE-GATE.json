@@ -17,9 +17,11 @@
   "blockers": [
     {
       "id": "shipped-model-commercial-rights",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
       "reviewedDate": "2026-12-13",
+      "closedDate": "2026-12-13",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "v1.2.0 must ship zero learned models (local AI is planned for v2). CI can prove the zero-model build; the owner closes this after review. The separate decision about the public models-v1 release is the models-v1-distribution-decision blocker. No v1.2.0 evidence yet; the v1.0.3 and v1.1.0 run evidence is void.",
       "evidenceNeeded": [
         "From the v1.2.0 release run, retain the models:check result on the exact source commit and the four RELEASE-INVENTORY-*.json files showing every extracted installer (MSI, NSIS EXE, DMG, app archive) carries zero learned-model weights, no ONNX Runtime, and no model install or download path.",
@@ -30,8 +32,10 @@
         "https://github.com/DepoStack/depo-audio/actions/runs/49056307654",
         "The four v1.2.0 inventories are bound to source commit 3d7c5c569cf7d84240fecd8863236a47d24df14e: macos-dmg and macos-app-archive are byte-identical at sha256:33f1ff9168168ede0b686b5db18a6d2789f64eb127df0c7002269284b551cbee, windows-msi sha256:8b9a8561549db6e625bde24892b0784019fd2561325bf368c884f63c93856b29, windows-nsis sha256:62dcf09d8a85fc7955b7b4f9ccf0f596852be5ff9df35e0ee0670c9eb3975886.",
         "models:check printed \"Model distribution contract verified\" in prepare and again before packaging on macOS and Windows; none of the four inventories lists an .onnx, ONNX Runtime or model path.",
-        "Not covered: the installed-app check of legacy v1.0.2 model files.",
-        "CI evidence only, recorded 2026-12-13 by Claude from run 49056307654 and draft 480023204's assets; not yet reviewed by a named person, so this blocker stays open."
+        "Installed-app check by the release owner, 2026-12-13: after the v1.2.0 DMG upgrade over v1.0.2 on his Mac and the v1.2.0 MSI upgrade over v1.0.2 on his Windows PC, Settings -> Model files listed the legacy v1.0.2 model files with Delete only, and neither app loaded or offered them for use.",
+        "Not tested: Clear all DepoAudio data removing the legacy model files. The owner chose not to wipe his library for this check; it ships untested in an installed app.",
+        "CI evidence recorded 2026-12-13 by Claude from run 49056307654 and draft 480023204's assets, then reviewed by the release owner (sign-off below).",
+        "Owner sign-off: Andrew Mayes (release owner) closed this on 2026-12-13 on the installed-app tests he ran that night, accepting the untested items listed above for v1.2.0."
       ]
     },
     {
@@ -207,9 +211,11 @@
     },
     {
       "id": "packaged-install-and-upgrade-validation",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
       "reviewedDate": "2026-12-13",
+      "closedDate": "2026-12-13",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Clean-machine installs and upgrades from v1.0.2 on real macOS and Windows hardware. None of the work since v1.0.2 has run in an installed app.",
       "evidenceNeeded": [
         "Reconcile the exact v1.2.0 MSI, NSIS EXE, DMG and app archive payloads against the binary contract, third-party ledger (including the bundled fonts), checksums and expected resource inventory.",
@@ -218,7 +224,16 @@
         "On the installed apps, exercise conversion with its export record and BWF start time on the release sidecars, the three-pane Player with transcript proofing, the listening mix and playback keys, Compare with original, Reveal in folder and Open in Player, Scan suggestions, Library re-export confirmation, Settings scrolling, Your data backup/import/clear, Copy diagnostics, the bundled Archivo and Fragment Mono fonts rendering offline, and legacy-model deletion.",
         "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
       ],
-      "evidenceRefs": []
+      "evidenceRefs": [
+        "https://github.com/DepoStack/depo-audio/actions/runs/49056307654",
+        "Payloads: the four RELEASE-INVENTORY-*.json files from that run, bound to source commit 3d7c5c569cf7d84240fecd8863236a47d24df14e, reconcile the MSI, NSIS EXE, DMG and app archive against the binary contract, third-party ledger including the bundled fonts, SHA256SUMS and the resource inventory (see shipped-model-commercial-rights and bundled-fonts-ofl-ledger).",
+        "Upgrade, macOS (owner, 2026-12-13): DepoAudio_1.2.0_universal.dmg replaced an installed v1.0.2; opened past Gatekeeper with the README steps (Done, then Privacy & Security -> Open Anyway); About showed 1.2.0; library, his setting, saved transcripts and bookmarks kept; legacy model files shown only for deletion. Mac chip (Apple Silicon or Intel) not recorded.",
+        "Upgrade, Windows (owner, 2026-12-13): DepoAudio_1.2.0_x64_en-US.msi over an installed v1.0.2; SmartScreen passed with More info -> Run anyway; About showed 1.2.0; library and setting kept; legacy model files delete-only.",
+        "Clean Windows 10 without WebView2 (owner, 2026-12-13): DepoAudio_1.2.0_x64-setup.exe fetched the WebView2 Runtime and 1.2.0 opened (see webview2-final-installer-evidence).",
+        "Installed-app features on the Mac (owner, 2026-12-13): conversion with its export record, three-pane Player with transcript proofing, listening mix, playback keys, Compare with original, Reveal in folder, Scan suggestions, Library re-export confirmation, Settings scrolling, Your data backup and import, Copy diagnostics, Archivo and Fragment Mono rendering offline. On Windows: conversion, Player and Reveal in folder.",
+        "Not tested: an Intel Mac, Windows 11, the NSIS setup.exe upgrade from v1.0.2, the MSI on a clean machine, the macOS app archive (DepoAudio_1.2.0_universal.app.tar.gz, byte-identical app payload to the DMG per its inventory), Clear all DepoAudio data, and the BWF start time and Open in Player checks were not separately confirmed.",
+        "Owner sign-off: Andrew Mayes (release owner) closed this on 2026-12-13 on the installed-app tests he ran that night, accepting the untested items listed above for v1.2.0."
+      ]
     },
     {
       "id": "signing-notarization-and-updater-decision",
