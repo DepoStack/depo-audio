@@ -454,6 +454,35 @@ describe('ConvertTab preset picker', () => {
     listen.mockResolvedValue(vi.fn())
   })
 
+  it('describes the preset under the pointer or focus in one shared note', () => {
+    preferencesContext.current = preferences()
+    render(<ConvertTab {...props()} />)
+
+    const note = screen.getByTestId('preset-note')
+    expect(note).toHaveTextContent('They have not been tested in CAT software.')
+
+    const opus = screen.getByRole('button', { name: 'Smallest file (Opus)' })
+    fireEvent.focus(opus)
+    expect(note).toHaveTextContent(/^Smallest file \(Opus\):.*CATalyst 20 or newer/)
+    fireEvent.blur(opus)
+    expect(note).not.toHaveTextContent('Smallest file')
+
+    fireEvent.pointerEnter(opus)
+    expect(note).toHaveTextContent(/^Smallest file \(Opus\):/)
+    fireEvent.pointerLeave(opus)
+    expect(note).not.toHaveTextContent('Smallest file')
+  })
+
+  it('labels SGMCA as Preview before it is chosen and describes the chosen format', () => {
+    preferencesContext.current = preferences()
+    render(<ConvertTab {...props()} />)
+
+    const sgmca = screen.getByRole('button', { name: /^SGMCA/ })
+    expect(sgmca).toHaveTextContent('Preview')
+    expect(sgmca).toHaveAccessibleName(/tested with synthetic files only/)
+    expect(screen.getByTestId('format-note')).toHaveTextContent(/^Lossless PCM/)
+  })
+
   it('shows each preset with its basis and that it is not tested in CAT software', () => {
     preferencesContext.current = preferences()
     render(<ConvertTab {...props()} />)
