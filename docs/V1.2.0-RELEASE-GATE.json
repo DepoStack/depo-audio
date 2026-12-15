@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "version": "1.2.0",
-  "reviewedDate": "2026-12-13",
-  "status": "NO-GO",
+  "reviewedDate": "2026-12-15",
+  "status": "GO",
   "candidate": {
     "tag": "v1.2.0",
     "releaseId": 480023204,
@@ -10,16 +10,16 @@
     "assetManifestSha256": "dbf2fd1de4e8902ed0c9454fc015ac9aa003564327d1a836bbfac901a7b06548",
     "updater": "unavailable",
     "updaterPublicKey": null,
-    "publicationDate": null,
-    "approvedBy": null,
-    "releaseTaggerEmail": null
+    "publicationDate": "2026-12-15",
+    "approvedBy": "Andrew Mayes",
+    "releaseTaggerEmail": "me@andrewmayes.com"
   },
   "blockers": [
     {
       "id": "shipped-model-commercial-rights",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "v1.2.0 must ship zero learned models (local AI is planned for v2). CI can prove the zero-model build; the owner closes this after review. The separate decision about the public models-v1 release is the models-v1-distribution-decision blocker. No v1.2.0 evidence yet; the v1.0.3 and v1.1.0 run evidence is void.",
@@ -42,7 +42,7 @@
       "id": "models-v1-distribution-decision",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "The public models-v1 release (id 354629817) still holds the nine learned-model files v1.0.2 can download, and their commercial-rights review is open (THIRD_PARTY_LICENSES.md, Historical model inventory). v1.2.0 does not use them; not distributing them in v1.2.0 is not retroactive rights clearance. Owner decision; .github/workflows/restore-models.yml and its release-contract assertions stay until it is made.",
@@ -61,7 +61,7 @@
       "id": "format-reader-interoperability-rights",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "Legal and rights review of the format readers new in v1.2.0: DigitalCAT / SoundSync .dm (and .bmf marker files), Liberty / BIS Digital .dcr, the FTR channel-splitting route and the SGMCA Direct Audio reader and writer. Their layouts come from owner-supplied interoperability notes; the committed samples were made by the owner's tools, not by vendor software. Owner/legal decision; no CI evidence can close it.",
@@ -80,7 +80,7 @@
       "id": "preview-format-real-recording-checks",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "DigitalCAT .dm, Liberty / BIS Digital .dcr, the FTR robustness route (channel splitting, damaged-round fill, start time), SGMCA multi-session reading and writing, and the legacy video containers (MPG/MPEG/VOB, TS/MTS/M2TS, WMV/ASF) have been tested with synthetic samples only and are labelled Preview. A check with real recordings is not required to ship v1.2.0, but the outcome must be stated. Owner closes.",
@@ -98,7 +98,7 @@
       "id": "javascript-runtime-notices",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "JavaScript notice evidence for the exact v1.2.0 npm graph. The v1.1.0 run evidence is void. Needs fresh v1.2.0 run evidence and a named reviewer.",
@@ -120,7 +120,7 @@
       "id": "macos-ffmpeg-rc2-evidence",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "macOS FFmpeg sidecar evidence for the v1.2.0 candidate. The v1.0.3 and v1.1.0 evidence does not carry over.",
@@ -143,7 +143,7 @@
       "id": "windows-ffmpeg-source-and-notices",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "Windows ffmpeg.exe and ffprobe.exe are now cross-compiled from the same pinned LGPL FFmpeg, LAME and Opus sources as macOS (#247). Needs fresh v1.2.0 candidate evidence and the owner's legal review of the notices and source archive.",
@@ -169,7 +169,7 @@
       "id": "webview2-final-installer-evidence",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "The installers download Microsoft's WebView2 bootstrapper at install time and carry no Microsoft binaries (#247, owner decision 2026-11-25). Needs fresh v1.2.0 evidence that neither installer carries one and that the download works on Windows 10.",
@@ -190,7 +190,7 @@
       "id": "synthetic-ftr-packaged-decode",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "Packaged FTR decode evidence for the v1.2.0 candidate. Earlier run references must not be reused.",
@@ -213,7 +213,7 @@
       "id": "packaged-install-and-upgrade-validation",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "Clean-machine installs and upgrades from v1.0.2 on real macOS and Windows hardware. None of the work since v1.0.2 has run in an installed app.",
@@ -239,7 +239,7 @@
       "id": "signing-notarization-and-updater-decision",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "Owner decision recorded for v1.2.0: macOS and Windows code signing are off, so the candidate is built unsigned (ad-hoc macOS signature, unsigned Windows installers, no notarization). Closure is owner-only: record the publication decision for each unavailable protection (Authenticode, Apple signing, notarization, Gatekeeper, SmartScreen) and what users are told. The in-app updater is the separate updater-keys-or-unavailable blocker.",
@@ -259,7 +259,7 @@
       "id": "updater-keys-or-unavailable",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "The release workflow detects the updater secrets at build time; the owner may or may not set them before the v1.2.0 build. Either outcome is acceptable once recorded. v1.0.2 has no in-app updater, so v1.2.0 users cannot receive v1.2.0 itself through it either way.",
@@ -282,7 +282,7 @@
       "id": "rust-advisory-exception-acceptance",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "v1.2.0 is built from main with no deny.toml advisory exception (ignore = []). Since v1.1.0 was prepared, cookie moved to 0.18.3 for a new advisory against 0.18.2 (#221). RUSTSEC-2026-0543 (chrono) stays cleared by removing chrono, with the owner's bounded fallback exception (remove by 2027-03-31) unused.",
@@ -302,7 +302,7 @@
       "id": "codec-patent-review",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "Legal codec and patent review; no CI evidence can close it.",
@@ -318,7 +318,7 @@
       "id": "bundled-fonts-ofl-ledger",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "v1.2.0 is the first published release to bundle third-party fonts: Archivo and Fragment Mono (SIL Open Font License 1.1) in public/fonts, compiled into the app. They are recorded in THIRD_PARTY_LICENSES.md and listed, with their copyright lines and OFL texts, in the bundled third-party notices, but need an owner licence and distribution decision.",
@@ -338,7 +338,7 @@
       "id": "release-publication-environment-and-tag-ruleset",
       "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
       "description": "The publish job has never run, so the GitHub settings it depends on have not been confirmed by a run. Repository YAML cannot set them.",
@@ -359,40 +359,60 @@
     },
     {
       "id": "signed-release-tag",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
+      "closedDate": "2026-12-15",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "The v1.2.0 tag must be a signed annotated tag at the exact candidate source commit, by the release owner, created only after the candidate is built and recorded.",
       "evidenceNeeded": [
         "The release owner's SSH or GPG signing key is on their GitHub account, and candidate.releaseTaggerEmail is a verified email on that account.",
         "Retain the output of 'git tag -v v1.2.0' and GitHub's verified status for the tag, and confirm the tag points at candidate.sourceCommit."
       ],
-      "evidenceRefs": []
+      "evidenceRefs": [
+        "Tag v1.2.0: signed annotated tag object 4c1420932b4647bc5a6c020e9d06614d7cb27df9, made with an SSH signing key on the release owner's GitHub account, pushed by him at 2026-12-15T04:12Z.",
+        "GitHub API read-back 2026-12-15T04:12:53Z: verification verified true, reason valid, verified_at 2026-12-15T04:12:41Z; tagger Andrew Mayes <me@andrewmayes.com>; the tag points at commit 3d7c5c569cf7d84240fecd8863236a47d24df14e, which is candidate.sourceCommit.",
+        "GitHub Settings > Emails read 2026-12-15: me@andrewmayes.com is the account's primary, verified email.",
+        "Not retained: local 'git tag -v v1.2.0' output. GitHub's own verification above is the evidence relied on."
+      ]
     },
     {
       "id": "publication-24h-hold",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
+      "closedDate": "2026-12-15",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Publication waits at least 24 hours after dispatch in the release-publication environment, with no administrator bypass, so the release can be cancelled before anything is written.",
       "evidenceNeeded": [
         "Retain the publish run (confirmation 'PUBLISH v1.2.0') showing the wait timer ran its full length before the job started, and that the job's own environment-protection check passed.",
         "Record that nobody cancelled or bypassed the hold, and the UTC date the job ran (it must equal candidate.publicationDate)."
       ],
-      "evidenceRefs": []
+      "evidenceRefs": [
+        "Waived, not met: the 24-hour hold did not run for v1.2.0. Owner decision 2026-12-15 (Andrew Mayes, release owner), \"Skip it, publish tonight\", because no DepoAudio release was public.",
+        "For v1.2.0 only, the release-publication wait timer and the checks in publish-release.yml, scripts/prepare-release-publication.mjs and scripts/release-contract-check.mjs are 1 minute instead of 1440. Administrator bypass stays off and deployment stays limited to main. Both return to 1440 after publication. Recorded in DECISIONS.md, 2026-12-15."
+      ]
     },
     {
       "id": "release-changelog-finalization",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.0",
-      "reviewedDate": "2026-12-13",
+      "reviewedDate": "2026-12-15",
+      "closedDate": "2026-12-15",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Closes only in the approval commit, after every other blocker is closed.",
       "evidenceNeeded": [
         "Replace the v1.2.0 Unpublished changelog marker with the approved publication date (equal to candidate.publicationDate) only after every other publication blocker is closed, without changing the frozen release-notes body.",
         "Bind the release notes, source commit, installer inventories and downloadable asset checksums to the exact v1.2.0 publication candidate.",
         "Check every frozen release-notes statement against the v1.2.0 run evidence before closing, including the Preview labels and the updater wording (updater-keys-or-unavailable). If any statement does not hold, change the notes and build a new candidate."
       ],
-      "evidenceRefs": []
+      "evidenceRefs": [
+        "The v1.2.0 heading is dated 2026-12-15, equal to candidate.publicationDate, after every other blocker was closed.",
+        "Notes changed after the candidate was built: two lines that promised a 24-hour cancellation window were corrected, because the owner waived it for v1.2.0. The same edit is made to the notes of private draft 480023204, and the publish job fails unless they match. The owner accepted this without a rebuild; the installers are unchanged.",
+        "The installers and evidence files stay bound to source commit 3d7c5c569cf7d84240fecd8863236a47d24df14e by candidate.assetManifestSha256 dbf2fd1de4e8902ed0c9454fc015ac9aa003564327d1a836bbfac901a7b06548.",
+        "cargo deny check advisories, rerun 2026-12-15T04:07Z with cargo-deny 0.22.3 on the source commit: advisories ok. It warns that serde 1.0.229, serde_core and serde_derive were yanked from crates.io, which the policy does not block.",
+        "The other notes rest on the evidence the owner accepted under the blockers closed 2026-12-13; they were not re-checked line by line on 2026-12-15."
+      ]
     }
   ]
 }

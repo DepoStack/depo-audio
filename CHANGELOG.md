@@ -6,7 +6,7 @@
 
 - **Older deposition video shows Preview in the queue.** A queued `.mpg`, `.mpeg`, `.vob`, `.ts`, `.mts`, `.m2ts`, `.wmv` or `.asf` recording now gets the amber Preview badge, as the Supported formats table always said; before, it showed the same badge as an MP4. The table and the queue now read one list of formats, so they cannot disagree again. The table also lists `.m4v` and `.3gp`, which DepoAudio already opened.
 
-## [1.2.0] - Unpublished
+## [1.2.0] - 2026-12-15
 
 DepoAudio 1.2.0 is the first release since 1.0.2. It includes everything that was prepared for 1.0.3 and 1.1.0. Neither of those versions was published, so there is no 1.0.3 or 1.1.0 download.
 
@@ -60,7 +60,7 @@ A short summary for court reporters, scopists and agencies. The detailed entries
 
 **Security and installing**
 
-- No exception is configured for any Rust security advisory, and the release goes through a one-person publication path with a 24-hour cancellation window and a signed release tag.
+- No exception is configured for any Rust security advisory, and the release goes through a one-person publication path with a signed release tag.
 - The installers are not code-signed. macOS and Windows warn the first time you open DepoAudio.
 - 1.0.2 cannot update itself: download 1.2.0 and install it over 1.0.2. Your library, settings, saved transcripts and bookmarks are kept. Later versions can always be downloaded from GitHub Releases; DepoAudio installs an update itself only when that release carries a verified update signature.
 
@@ -156,7 +156,7 @@ A short summary for court reporters, scopists and agencies. The detailed entries
 - **Local data is not encrypted by DepoAudio.** The library, settings, saved transcripts and backup files rely on the operating system's full-disk encryption, which Settings → Your data asks you to turn on (`SECURITY.md`, `docs/LOCAL-DATA.md`).
 - **No Rust advisory exception is configured.** Tauri 2.12 removes the five unmaintained `unic-*` crates, and updated `plist`, `quick-xml`, `rustls` 0.23.46, `rustls-webpki` 0.103.17, `tokio` 1.54.1 and `zip` 9.4.1 (through the updater plugin) resolve the advisories published since 1.0.2. CI checks advisories on every change and weekly.
 - **DepoAudio no longer uses chrono**, which RustSec lists as unmaintained (`RUSTSEC-2026-0543`). Timestamps now come from the `time` crate, and export records, backups, Library cases and session dates are written exactly as before. No advisory exception was needed.
-- **Releases go through a fail-closed, one-person publication path.** A build only ever makes a private draft. Publishing needs a fully closed release gate, a 24-hour cancellation window that administrators cannot skip, protected release tags, and a signed release tag from the release owner at the exact source commit. Installers are inventoried after extraction, and each release carries per-platform SHA-256 checksums, third-party notices, SBOMs and the corresponding source for the macOS FFmpeg build.
+- **Releases go through a fail-closed, one-person publication path.** A build only ever makes a private draft. Publishing needs a fully closed release gate, protected release tags, and a signed release tag from the release owner at the exact source commit. Installers are inventoried after extraction, and each release carries per-platform SHA-256 checksums, third-party notices, SBOMs and the corresponding source for the macOS FFmpeg build.
 - **CI scans the full history for committed secrets** on every pull request, push to `main` and weekly run.
 - **Security reporting goes to the DepoStack repository.** `SECURITY.md` points to the DepoStack repository, public issues no longer ask for vulnerability details, optional update traffic is distinguished from local recording processing, and two incident runbooks cover a bad release and lost or compromised signing keys.
 

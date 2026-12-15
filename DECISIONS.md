@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-15 v1.2.0 ships without the 24-hour hold (owner)
+- The owner chose "Skip it, publish tonight", because no DepoAudio release was public. This covers v1.2.0 only.
+- The `release-publication` wait timer and the three checks that read it go from 1440 minutes to 1. The signed tag,
+  asset digests, main-only deployment and no-administrator-bypass checks stay.
+- The two v1.2.0 changelog lines that promised a 24-hour window no longer do. The private draft's notes get the same
+  edit, and the installers are not rebuilt.
+- After v1.2.0 is public, the timer and the checks go back to 1440 minutes.
+
 ## 2026-11-24 Grill with docs (owner, docs only, nothing built)
 - DepoAudio stays free. Converting, improving, playing and organizing need no account.
 - DepoAudio stays a fully separate brand: no "by DepoStack" line on the app (changed 2026-12-12: the app keeps its "powered by DepoStack" credit, see below). depoaudio.com keeps one quiet made-by
