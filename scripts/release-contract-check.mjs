@@ -66,7 +66,7 @@ const tauriLib = read('src-tauri/src/lib.rs')
 const modelsSource = read('src-tauri/src/models.rs')
 const canonicalReleaseUrl = 'https://github.com/DepoStack/depo-audio/releases'
 const configuredReleaseUrl = appConstants.match(/^export const DEPOAUDIO_RELEASES_URL = ['"]([^'"]+)['"]$/m)?.[1]
-const installerReleaseUrl = installerLicense.match(/^(https:\/\/[^\s]+)\. DepoAudio's MIT license does\\par$/m)?.[1]
+const installerReleaseUrl = installerLicense.match(/^(https:\/\/[^\s\\]+)\\par$/m)?.[1]
 const lockedTauriCliVersion = packageLock.packages?.['node_modules/@tauri-apps/cli']?.version
 const releaseFinalizeJob = releaseWorkflow.slice(releaseWorkflow.indexOf('\n  finalize:\n'))
 const releaseInspectionJob = publishReleaseWorkflow.slice(

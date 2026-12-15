@@ -49,7 +49,7 @@
       "icons/icon.png"
     ],
     "category": "public.app-category.productivity",
-    "copyright": "2025 Andrew Mayes",
+    "copyright": "2025-2026 Andrew Mayes",
     "licenseFile": "installer/license.rtf",
     "resources": [
       "resources/third-party/javascript",
