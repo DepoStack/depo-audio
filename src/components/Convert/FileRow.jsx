@@ -100,16 +100,13 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
       {status === 'converting' &&
         (() => {
           // Real percentage when the backend knows the source duration; capped
-          // at 99% because trim can shorten the output — a bar sitting at 100%
-          // while work continues reads as stuck. AI phases (no seconds yet)
-          // stay indeterminate.
+          // at 99% because trim can shorten the output, and a bar sitting at 100%
+          // while work continues reads as stuck. The analysis phase (no seconds
+          // yet) stays indeterminate.
           const pct = job?.total > 0 && job?.seconds > 0 ? Math.min((job.seconds / job.total) * 100, 99) : null
-          const phaseLabel =
-            job?.phase === 'analyzing'
-              ? 'Analyzing audio…'
-              : job?.phase === 'processing'
-                ? 'Removing noise…'
-                : 'Encoding…'
+          // The backend reports one named phase, 'analyzing' (auto-level);
+          // everything else is the encode.
+          const phaseLabel = job?.phase === 'analyzing' ? 'Analyzing audio…' : 'Encoding…'
           const progressText = `${phaseLabel}${
             pct != null ? ` ${Math.round(pct)}%` : job?.seconds > 0 ? ` ${Math.round(job.seconds)}s` : ''
           }`
@@ -133,7 +130,9 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
                     style={{ width: `${pct}%` }}
                   />
                 ) : (
-                  <div className="h-full bg-foreground animate-[loading_1.2s_ease-in-out_infinite] motion-reduce:animate-none" />
+                  // A third-width bar that sweeps (progress-pulse in globals.css);
+                  // with reduced motion it stays a still third, never a full bar.
+                  <div className="h-full w-1/3 bg-foreground animate-progress-pulse" />
                 )}
               </div>
             </div>
