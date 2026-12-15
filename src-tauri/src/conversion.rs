@@ -1612,6 +1612,85 @@ mod tests {
         }
     }
 
+    /// Times each step of adding, drawing and converting one recording.
+    /// DEPO_BENCH=/file cargo test --release timing_harness -- --ignored --nocapture
+    #[test]
+    #[ignore = "timing harness, run by hand with DEPO_BENCH"]
+    fn timing_harness() {
+        let src = PathBuf::from(std::env::var("DEPO_BENCH").expect("DEPO_BENCH"));
+        let dir = ConversionTestDir::new();
+        let step = |name: &str, run: &mut dyn FnMut()| {
+            let start = std::time::Instant::now();
+            run();
+            println!("{name:<34}{:>9.2} s", start.elapsed().as_secs_f64());
+        };
+        let options = FeedOptions {
+            native_ftr: true,
+            native_failed: false,
+        };
+        if src.extension().is_some_and(|ext| ext == "opus") {
+            let dst = src.with_extension("sgmca");
+            let plan = [crate::sgmca::PlannedSegment {
+                start_text: "2026-12-15 09:00:00 -05:00".into(),
+                start_sample: 0,
+            }];
+            step("build sgmca", &mut || {
+                crate::sgmca::write_direct_audio(&src, &dst, &plan, None).unwrap()
+            });
+            return;
+        }
+        println!("{} bytes", fs::metadata(&src).unwrap().len());
+        if src.extension().is_some_and(|ext| ext == "sgmca") {
+            step("add: read every page", &mut || {
+                drop(crate::sgmca::inspect(&src, None).unwrap())
+            });
+        }
+        let mut feed = None;
+        step("convert: prepare (reads again)", &mut || {
+            feed = Some(prepare_audio_feed_with_cancel(&src, options, None).unwrap())
+        });
+        let feed = feed.unwrap();
+        step("convert: fingerprint source", &mut || {
+            drop(crate::manifest::sha256_file(&src, &|| false).unwrap())
+        });
+        for (name, extra) in [
+            (
+                "encode mp3 192k stereo",
+                vec!["-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k"],
+            ),
+            ("encode wav stereo", vec!["-ac", "2", "-c:a", "pcm_s16le"]),
+            ("encode opus stereo", vec!["-ac", "2", "-c:a", "libopus", "-b:a", "64k"]),
+        ] {
+            let ext = name.split(' ').nth(1).unwrap();
+            let out = dir.0.join(format!("out.{ext}"));
+            step(name, &mut || {
+                let mut args: Vec<String> = ["-nostdin", "-v", "error", "-y", "-protocol_whitelist", "file,pipe"]
+                    .map(String::from)
+                    .to_vec();
+                args.extend(feed.input_args(&[]));
+                args.extend(feed.source_output_args(None));
+                args.extend(extra.iter().map(|arg| arg.to_string()));
+                args.push(out.to_string_lossy().into());
+                assert!(std::process::Command::new("ffmpeg")
+                    .args(&args)
+                    .status()
+                    .unwrap()
+                    .success());
+            });
+            step("  fingerprint output", &mut || {
+                drop(crate::manifest::sha256_file(&out, &|| false).unwrap())
+            });
+        }
+        step("waveform of the whole recording", &mut || {
+            let mut args = crate::waveform::decode_args(&feed);
+            let at = args.iter().position(|arg| arg == "-t").unwrap();
+            args.drain(at..at + 2);
+            let out = std::process::Command::new("ffmpeg").args(&args).output().unwrap();
+            assert!(out.status.success());
+            println!("  {} MB in memory", out.stdout.len() / 1_000_000);
+        });
+    }
+
     // Golden-master tests: these strings are the audio-processing contract.
     // A change here changes what users' converted files sound like.
 
