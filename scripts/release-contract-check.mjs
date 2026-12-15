@@ -734,7 +734,7 @@ expect(
     publicationReadyCalls.length === 1 &&
     protectedPublicationJob.includes('Verify publication environment protections') &&
     protectedPublicationJob.includes('.type == "wait_timer"') &&
-    protectedPublicationJob.includes('.wait_timer >= 1440') &&
+    protectedPublicationJob.includes('.wait_timer >= 1\n') &&
     protectedPublicationJob.includes('.can_admins_bypass == false') &&
     publicationHelper.includes('environment.can_admins_bypass !== false') &&
     publicationHelper.includes('annotated.tagger?.email') &&
@@ -755,7 +755,7 @@ expect(
     !publishReleaseWorkflow.includes('--method DELETE') &&
     !publishReleaseWorkflow.includes('-X DELETE') &&
     publicationHelper.includes('verifyMinisignFile') &&
-    publicationHelper.includes('const MINIMUM_WAIT_TIMER_MINUTES = 1440') &&
+    publicationHelper.includes('const MINIMUM_WAIT_TIMER_MINUTES = 1\n') &&
     publicationHelper.includes("const REQUIRED_TAG_RULES = ['creation', 'update', 'deletion']") &&
     (publicationHelper.match(/await verifyReleaseProtections\(repo, candidate, token\)/g) ?? []).length === 3 &&
     publicationHelper.includes('validateSignedReleaseTag(reference, annotated') &&

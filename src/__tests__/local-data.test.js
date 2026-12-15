@@ -138,6 +138,16 @@ describe('clearing web data', () => {
     }
     expect(clearWebData(storage)).toEqual({ removed: 0, failed: 9 })
   })
+
+  it('reports storage it could not read', () => {
+    const unreadable = {
+      get length() {
+        throw new Error('blocked')
+      },
+    }
+    expect(clearWebData(unreadable)).toEqual({ removed: 0, failed: 0, unreadable: true })
+    expect(clearWebData(null)).toEqual({ removed: 0, failed: 0, unreadable: true })
+  })
 })
 
 describe('restoring web data from a backup', () => {
