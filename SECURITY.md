@@ -4,12 +4,10 @@
 
 | Version | Supported                                        |
 | ------- | ------------------------------------------------ |
-| 1.2.x   | Planned: supported once 1.2.0 is published       |
-| 1.0.x   | Supported; 1.0.2 is the latest published release |
-| < 1.0   | No longer supported                              |
+| 1.2.x   | Supported                                        |
+| < 1.2   | No longer supported. Install the newest release. |
 
-1.1.0 and 1.0.3 were never published. When 1.2.0 is published, 1.2.x becomes
-the supported line.
+1.1.0 and 1.0.3 were never published.
 
 ## Reporting a Vulnerability
 
@@ -32,13 +30,13 @@ recordings for conversion, playback, analysis, or cleanup. Runtime network
 activity in v1.2.0 is limited to features the user or release configuration
 enables:
 
-- **No learned-model code path** — v1.2.0 does not bundle, install,
+- **No learned-model code path**: v1.2.0 does not bundle, install,
   download, or execute learned-model files (local AI is planned for v2). Exact legacy app-data files can be
   listed only for user-initiated deletion.
-- **Optional update checks and downloads** — available only when a published
-  build contains a verified updater configuration. Releases without signed
-  updater metadata keep this path dormant.
-- **FFmpeg sidecars** — bundled locally; conversion does not download them or
+- **Update checks and downloads**: from v1.2.0, DepoAudio checks GitHub for a
+  newer version when it opens. It installs an update only when the person
+  chooses to, and only if the update carries a valid signature.
+- **FFmpeg sidecars**: bundled locally; conversion does not download them or
   send recording data over the network.
 
 ## Local data and encryption at rest
