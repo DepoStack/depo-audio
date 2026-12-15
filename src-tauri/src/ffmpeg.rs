@@ -802,6 +802,16 @@ const MIN_FFMPEG_TIMEOUT_SECS: u64 = 30;
 /// conversion child alive for days after the UI has stopped making progress.
 const MAX_FFMPEG_TIMEOUT_SECS: u64 = 6 * 60 * 60;
 
+/// Seconds one pass over a recording may take: the person's limit, or the
+/// recording's own length when that is longer. A pass slower than real time
+/// is stuck; a long recording on a slow computer is not. The result still
+/// goes through `bounded_ffmpeg_timeout`.
+pub(crate) fn timeout_for_recording(limit_secs: u32, recording_secs: Option<f64>) -> u32 {
+    // A float-to-integer cast turns NaN and negatives into 0.
+    let length = recording_secs.filter(|secs| secs.is_finite()).unwrap_or(0.0).ceil() as u32;
+    limit_secs.max(length)
+}
+
 fn bounded_ffmpeg_timeout(timeout_secs: u64) -> u64 {
     timeout_secs.clamp(MIN_FFMPEG_TIMEOUT_SECS, MAX_FFMPEG_TIMEOUT_SECS)
 }
@@ -1285,6 +1295,18 @@ astats@kept=metadata=0:reset=0:measure_perchannel=none:measure_overall=Number_of
         assert!(output_start_offset_args(&job(r#", "normalize": true"#), Some(500_000), None).is_empty());
         let nothing = leading_trim_record(&trim_job, (120_000, 120_000), 48_000).unwrap();
         assert!(output_start_offset_args(&trim_job, Some(500_000), Some(&nothing)).is_empty());
+    }
+
+    #[test]
+    fn a_recording_always_gets_at_least_its_own_length_to_process() {
+        // A seven-hour deposition takes longer than the 300-second default
+        // to normalize on a slow computer, and is not stuck.
+        assert_eq!(timeout_for_recording(300, Some(25_200.0)), 25_200);
+        assert_eq!(timeout_for_recording(300, Some(60.4)), 300);
+        assert_eq!(timeout_for_recording(3_600, Some(1_800.0)), 3_600);
+        for unknown in [None, Some(f64::NAN), Some(f64::INFINITY), Some(-5.0)] {
+            assert_eq!(timeout_for_recording(300, unknown), 300);
+        }
     }
 
     #[test]

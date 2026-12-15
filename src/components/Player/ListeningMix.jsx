@@ -17,7 +17,7 @@ import {
 // Every control here is at least 44px high (WCAG 2.5.5, AAA target size).
 const toggleClass = pressed =>
   cn(
-    'h-11 border px-3 type-small transition-colors',
+    'h-11 rounded-full border px-3 type-small transition-colors',
     pressed
       ? 'border-foreground bg-secondary ring-1 ring-inset ring-foreground font-semibold'
       : 'border-input text-ink-2 hover:text-foreground hover:bg-secondary',

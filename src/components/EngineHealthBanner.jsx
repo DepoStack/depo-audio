@@ -99,7 +99,7 @@ export default function EngineHealthBanner({
       </div>
       <button
         type="button"
-        className="rounded-sm p-1 text-[hsl(var(--sub))] hover:text-foreground"
+        className="rounded-full p-1 text-[hsl(var(--sub))] hover:text-foreground"
         aria-label="Dismiss audio engine warning for this session"
         onClick={onDismiss}
       >

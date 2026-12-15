@@ -15,8 +15,9 @@
 //   { alpha, over }     the color at that opacity composited onto the `over`
 //                       color (the hairline on the board) into one opaque value,
 //                       so Tailwind opacity modifiers still work on it
-//   { unit: '%' }       a number written with that unit (type widths →
-//                       font-stretch), as the canonical file does
+//   { unit: '%' }       a number written with that unit, as the canonical
+//                       file does
+//   { alpha: [a, ...] } on a shadow: each layer's color at that opacity
 //
 // Output formats:
 //   - semantic colors whose name does not start with `color-` become `H S% L%`
@@ -25,6 +26,8 @@
 //     round-trip to the canonical hex exactly; the build fails otherwise.
 //   - `color-*` tokens stay full paint values: hex, or rgba() with an alpha.
 //   - fontFamily arrays become a CSS font-family list.
+//   - shadows become a box-shadow list with #RRGGBBAA layer colors, written
+//     as Stone writes them (0 2px 4px #25252A0D, ...).
 
 export const EXT = 'com.depoaudio'
 
@@ -123,6 +126,27 @@ function dimension(name, value) {
   return `${value.value}${value.unit}`
 }
 
+const length = (name, value) => (value?.value === 0 ? '0' : dimension(name, value))
+
+function shadow(name, layers, alphas, resolver) {
+  if (!Array.isArray(layers) || !Array.isArray(alphas) || alphas.length !== layers.length) {
+    throw new Error(`${name}: a shadow is an array of layers with one alpha each in $extensions`)
+  }
+  return layers
+    .map((layer, i) => {
+      const hex = resolver.raw(layer.color)
+      if (typeof hex !== 'string' || !OPAQUE.test(hex)) throw new Error(`${name}: a layer color must resolve to #RRGGBB`)
+      const aa = Math.round(alphas[i] * 255)
+        .toString(16)
+        .padStart(2, '0')
+        .toUpperCase()
+      const parts = [layer.offsetX, layer.offsetY, layer.blur].map(v => length(name, v))
+      if (layer.spread?.value) parts.push(length(name, layer.spread))
+      return `${parts.join(' ')} ${hex.toUpperCase()}${aa}`
+    })
+    .join(', ')
+}
+
 /** The CSS value of one token in its output format. */
 export function cssValue(name, token, resolver) {
   const ext = token.$extensions?.[EXT] ?? {}
@@ -150,6 +174,8 @@ export function cssValue(name, token, resolver) {
       if (name.startsWith('color-')) return alpha === undefined ? hex : `rgba(${hexToRgb(hex).join(',')},${alpha})`
       return alpha === undefined ? hexToChannels(hex) : `${hexToChannels(hex)} / ${alpha}`
     }
+    case 'shadow':
+      return shadow(name, value, ext.alpha, resolver)
     default:
       throw new Error(`${name}: unsupported $type ${token.$type}`)
   }

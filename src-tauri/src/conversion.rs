@@ -1461,6 +1461,11 @@ async fn do_convert_inner(
     // at 99% until done rather than pretending exact knowledge.
     let total_secs = probe_duration_cancellable(app, effective_feed, Some(&is_cancelled)).await;
     cancel.check()?;
+    // Every pass below, measuring and encoding, runs under this limit.
+    let job = &ConvertJob {
+        ffmpeg_timeout: crate::ffmpeg::timeout_for_recording(job.ffmpeg_timeout, total_secs),
+        ..job.clone()
+    };
 
     let probed = probe_manifest_source_cancellable(app, effective_feed, Some(&is_cancelled)).await;
     cancel.check()?;

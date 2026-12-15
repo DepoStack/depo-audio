@@ -188,6 +188,8 @@ export default function ConvertTab({
   // name promises the recording unchanged (Archive) asks first when
   // processing is on: the person keeps it, turns it off, or cancels.
   const [processingQuestion, setProcessingQuestion] = useState(null)
+  // The preset under the pointer or keyboard focus, described in the shared note.
+  const [notedPreset, setNotedPreset] = useState(null)
   const setPresetNow = preset => {
     setProcessingQuestion(null)
     setChosenPresetId(preset.id)
@@ -479,6 +481,8 @@ export default function ConvertTab({
   const formatLabel = FORMATS_OUT.find(f => f.id === formatOut)?.label || formatOut
   const wavEstimate = formatOut === 'wav' ? wavSizeEstimateText(files, audioStreams, { mode, rate }) : ''
   const sessionNotices = trmSessionNotices(files, audioStreams)
+  const chosenFormat = FORMATS_OUT.find(f => f.id === formatOut) || FORMATS_OUT[0]
+  const presetNoted = notedPreset || presetInUse
   const modeLabel = MODES.find(m => m.id === mode)?.label || mode
   const unsupportedFiles = files.filter(file => file.fmt?.status === 'unsupported')
   const resultParts = [
@@ -511,56 +515,56 @@ export default function ConvertTab({
   return (
     <>
       <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
-        <div className="conversion-workspace w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-4">
+        <div className="conversion-workspace w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-3">
           <WorkspaceHeader
-            eyebrow="Court-audio conversion"
+            className="sm:flex-col sm:items-start lg:flex-row lg:items-end"
             title="Convert court recordings"
-            description="Open difficult court audio, choose a practical output, and prepare files for review or transcript production."
-            status="Recordings and processing stay on this computer"
+            note="Recordings and processing stay on this computer"
+            actions={
+              // State-driven and purely informational.
+              <ol className="conversion-stepper flex items-center gap-2" aria-label="Conversion progress">
+                {['Add recording', 'Choose settings', 'Convert'].map((label, i) => {
+                  const n = i + 1
+                  const done = stepDone(n)
+                  const now = !done && n === step
+                  return (
+                    <li
+                      key={label}
+                      className="conversion-step flex items-center gap-2"
+                      aria-current={now ? 'step' : undefined}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`w-6 h-6 rounded-full grid place-items-center type-label tabular-nums border transition-colors ${
+                          done
+                            ? 'bg-success border-success text-background'
+                            : now
+                              ? 'bg-foreground border-foreground text-background'
+                              : 'bg-card border-border text-ink-2'
+                        }`}
+                      >
+                        {done ? <Check aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.2} /> : n}
+                      </span>
+                      <span className={`type-small ${now ? 'font-semibold' : 'text-ink-2'}`}>{label}</span>
+                      {n < 3 && (
+                        <span
+                          aria-hidden="true"
+                          className={`conversion-step-line w-8 h-px ${done ? 'bg-success' : 'bg-border'}`}
+                        />
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            }
           />
-
-          {/* ── STEPPER (state-driven, purely informational) ─────────────── */}
-          <ol className="conversion-stepper flex items-center gap-2" aria-label="Conversion progress">
-            {['Add recording', 'Choose settings', 'Convert'].map((label, i) => {
-              const n = i + 1
-              const done = stepDone(n)
-              const now = !done && n === step
-              return (
-                <li
-                  key={label}
-                  className="conversion-step flex items-center gap-2"
-                  aria-current={now ? 'step' : undefined}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`w-6 h-6 rounded-full grid place-items-center type-label tabular-nums border transition-colors ${
-                      done
-                        ? 'bg-success border-success text-background'
-                        : now
-                          ? 'bg-foreground border-foreground text-background'
-                          : 'bg-card border-border text-ink-2'
-                    }`}
-                  >
-                    {done ? <Check aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.2} /> : n}
-                  </span>
-                  <span className={`type-small ${now ? 'font-semibold' : 'text-ink-2'}`}>{label}</span>
-                  {n < 3 && (
-                    <span
-                      aria-hidden="true"
-                      className={`conversion-step-line w-8 h-px ${done ? 'bg-success' : 'bg-border'}`}
-                    />
-                  )}
-                </li>
-              )
-            })}
-          </ol>
 
           {/* ── FILES (drop zone + queue) — the workflow starts here ─────── */}
           <div
             aria-busy={queueLocked}
             // Dashed marks a live drop target only. Locked: a plain hairline,
             // ink 2, and the lock glyph in place of the waveform.
-            className={`recording-intake grid items-center gap-4 border p-4 transition-colors sm:grid-cols-[auto_minmax(0,1fr)_auto] ${
+            className={`recording-intake grid items-center gap-4 rounded-xl border px-4 py-3 transition-colors sm:grid-cols-[auto_minmax(0,1fr)_auto] ${
               queueLocked
                 ? 'border-border text-ink-2'
                 : dragOver
@@ -716,27 +720,26 @@ export default function ConvertTab({
                     <button
                       key={p.id}
                       type="button"
-                      title={p.desc}
                       aria-pressed={active}
                       aria-labelledby={`preset-name-${p.id}`}
                       aria-describedby={`preset-basis-${p.id} preset-processing-${p.id} preset-tested-${p.id}`}
                       className="choice"
+                      onPointerEnter={() => setNotedPreset(p)}
+                      onPointerLeave={() => setNotedPreset(null)}
+                      onFocus={() => setNotedPreset(p)}
+                      onBlur={() => setNotedPreset(null)}
                       onClick={() => applyPreset(p)}
                     >
                       <span id={`preset-name-${p.id}`} className="type-small font-semibold pr-5">
                         {p.name}
                       </span>
-                      <span id={`preset-basis-${p.id}`} className="type-small text-ink-2">
+                      <span id={`preset-basis-${p.id}`} className="sr-only">
                         {p.basis}
                       </span>
-                      <span
-                        id={`preset-processing-${p.id}`}
-                        data-testid="preset-processing"
-                        className="type-small text-ink-2"
-                      >
+                      <span id={`preset-processing-${p.id}`} data-testid="preset-processing" className="sr-only">
                         {processingLine}
                       </span>
-                      <span id={`preset-tested-${p.id}`} className="type-small text-ink-2">
+                      <span id={`preset-tested-${p.id}`} className="sr-only">
                         {NOT_TESTED_NOTE}
                       </span>
                       {active && (
@@ -748,6 +751,18 @@ export default function ConvertTab({
                   )
                 })}
               </div>
+              {/* Two lines are reserved, so the page does not move as the note
+                  changes. Screen readers get the same words on each button. */}
+              <p aria-hidden="true" data-testid="preset-note" className="type-small min-h-[2.75em] text-ink-2">
+                {presetNoted ? (
+                  <>
+                    <span className="font-semibold text-foreground">{presetNoted.name}:</span> {presetNoted.basis}{' '}
+                    {processingLine}
+                  </>
+                ) : (
+                  'Point at a preset to see why it uses its format. They have not been tested in CAT software.'
+                )}
+              </p>
               <p className="type-small text-ink-2">
                 Format notes come from Stenograph&rsquo;s Solution Center articles{' '}
                 {STENOGRAPH_SOURCES.map((source, index) => (
@@ -806,45 +821,12 @@ export default function ConvertTab({
           <div className="workflow-section zone">
             <div className="zone-head">
               <h3 className={title}>Format</h3>
-            </div>
-            <>
-              <div className="format-output-grid grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-                {FORMATS_OUT.map(f => (
-                  <button
-                    key={f.id}
-                    aria-pressed={formatOut === f.id}
-                    className="choice"
-                    onClick={() => setFormatOut(f.id)}
-                  >
-                    <span className="type-small font-semibold">{f.label}</span>
-                    <span className="type-small text-ink-2">{f.desc}</span>
-                    {f.preview && <span className="type-small font-semibold text-warning">{f.preview}</span>}
-                    {formatOut === f.id && (
-                      <span aria-hidden="true" className="absolute top-2 right-2">
-                        <Check aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.2} />
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-              {formatOut === 'opus' && (
-                <p data-testid="opus-catalyst-note" className="notice flex items-start gap-2">
-                  {warnGlyph}
-                  {OPUS_CATALYST_NOTE}
-                </p>
-              )}
-              {mode === 'keep' && KEEP_STEREO_ONLY_FORMATS.includes(formatOut) && (
-                <p data-testid="keep-stereo-only-note" className="notice flex items-start gap-2">
-                  {warnGlyph}
-                  {KEEP_STEREO_ONLY_NOTE}
-                </p>
-              )}
-              <div className="flex items-end gap-3 flex-wrap">
-                <div className="flex min-w-[130px] flex-col gap-1">
+              <div className="flex items-center gap-x-4 gap-y-2 flex-wrap">
+                <div className="flex items-center gap-2">
                   <Label htmlFor="sample-rate">Sample rate</Label>
                   <select
                     id="sample-rate"
-                    className="h-8 w-full border border-input bg-card px-2 type-small cursor-pointer disabled:border-dashed disabled:text-ink-2"
+                    className="h-8 rounded-md border border-input bg-card px-2 type-small cursor-pointer disabled:border-dashed disabled:text-ink-2"
                     value={effectiveOutputRate(formatOut, rate)}
                     disabled={formatOut in FIXED_OUTPUT_RATES}
                     title={
@@ -862,15 +844,15 @@ export default function ConvertTab({
                   </select>
                 </div>
                 {formatOut === 'mp3' && (
-                  <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-2">
                     <Label>MP3 bitrate</Label>
-                    <div className="flex gap-0.5 bg-secondary p-0.5">
+                    <div className="flex gap-0.5 rounded-full bg-secondary p-0.5">
                       {MP3_BITRATES.map(b => (
                         <button
                           key={b.value}
                           title={b.desc}
                           aria-pressed={mp3Bitrate === b.value}
-                          className={`h-7 px-3 type-label cursor-pointer ${mp3Bitrate === b.value ? 'bg-card ring-1 ring-inset ring-foreground' : 'text-ink-2 hover:text-foreground'}`}
+                          className={`h-7 rounded-full px-3 type-label cursor-pointer ${mp3Bitrate === b.value ? 'bg-card ring-1 ring-inset ring-foreground' : 'text-ink-2 hover:text-foreground'}`}
                           onClick={() => setMp3Bitrate(b.value)}
                         >
                           {b.label}
@@ -880,6 +862,50 @@ export default function ConvertTab({
                   </div>
                 )}
               </div>
+            </div>
+            <>
+              <div className="format-output-grid grid grid-cols-3 gap-2 lg:grid-cols-6">
+                {FORMATS_OUT.map(f => (
+                  <button
+                    key={f.id}
+                    aria-pressed={formatOut === f.id}
+                    className="choice"
+                    onClick={() => setFormatOut(f.id)}
+                  >
+                    <span className="type-small font-semibold">
+                      {f.label}
+                      {f.preview && (
+                        <span aria-hidden="true" className="ml-1.5 font-semibold text-warning">
+                          Preview
+                        </span>
+                      )}
+                    </span>
+                    <span className="sr-only">{f.desc}</span>
+                    {f.preview && <span className="sr-only">{f.preview}</span>}
+                    {formatOut === f.id && (
+                      <span aria-hidden="true" className="absolute top-2 right-2">
+                        <Check aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.2} />
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+              <p aria-hidden="true" data-testid="format-note" className="type-small text-ink-2">
+                {chosenFormat.desc}
+                {chosenFormat.preview && <span className="font-semibold text-warning"> {chosenFormat.preview}</span>}
+              </p>
+              {formatOut === 'opus' && (
+                <p data-testid="opus-catalyst-note" className="notice flex items-start gap-2">
+                  {warnGlyph}
+                  {OPUS_CATALYST_NOTE}
+                </p>
+              )}
+              {mode === 'keep' && KEEP_STEREO_ONLY_FORMATS.includes(formatOut) && (
+                <p data-testid="keep-stereo-only-note" className="notice flex items-start gap-2">
+                  {warnGlyph}
+                  {KEEP_STEREO_ONLY_NOTE}
+                </p>
+              )}
               {wavEstimate && <p className="type-small text-ink-2">{wavEstimate}</p>}
             </>
           </div>
@@ -1030,7 +1056,7 @@ export default function ConvertTab({
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={scanProgressPercent}
-                    className="w-full h-1 bg-border overflow-hidden"
+                    className="w-full h-1 rounded-full bg-border overflow-hidden"
                   >
                     <div
                       className="h-full bg-foreground transition-all motion-reduce:transition-none duration-300"
@@ -1044,84 +1070,85 @@ export default function ConvertTab({
 
               {/* ── Every processing option, always shown and off until the
                   person turns it on. A scan only marks what it recommends. ── */}
-              <p className={`border-t border-border pt-4 pb-1 ${title}`}>Signal repair</p>
+              <p className={`border-t border-border pt-3 pb-1 ${title}`}>Signal repair</p>
+              <div className="processing-grid grid gap-x-8 md:grid-cols-2">
+                <ProcessingToggle
+                  smart
+                  name={PROCESSING.autoLevel.name}
+                  desc={
+                    mode === 'keep'
+                      ? 'Unavailable while preserving the original channel layout'
+                      : PROCESSING.autoLevel.reason
+                  }
+                  checked={autoLevelEffective}
+                  disabled={mode === 'keep'}
+                  onChange={setAutoLevel}
+                  detected={
+                    analysis?.needsLeveling
+                      ? `${analysis.recommendations?.find(r => r.includes('spread'))?.match(/[\d.]+/)?.[0] || ''}dB imbalance found`
+                      : null
+                  }
+                />
 
-              <ProcessingToggle
-                smart
-                name={PROCESSING.autoLevel.name}
-                desc={
-                  mode === 'keep'
-                    ? 'Unavailable while preserving the original channel layout'
-                    : PROCESSING.autoLevel.reason
-                }
-                checked={autoLevelEffective}
-                disabled={mode === 'keep'}
-                onChange={setAutoLevel}
-                detected={
-                  analysis?.needsLeveling
-                    ? `${analysis.recommendations?.find(r => r.includes('spread'))?.match(/[\d.]+/)?.[0] || ''}dB imbalance found`
-                    : null
-                }
-              />
+                <ProcessingToggle
+                  smart
+                  name={PROCESSING.declip.name}
+                  desc={PROCESSING.declip.reason}
+                  checked={declip}
+                  onChange={setDeclip}
+                  detected={analysis?.hasClipping ? 'Clipping found' : null}
+                />
+              </div>
+              <p className={`pt-3 pb-1 ${title}`}>Fine-tune</p>
+              <div className="processing-grid grid gap-x-8 md:grid-cols-2">
+                <ProcessingToggle
+                  name={PROCESSING.hpf.name}
+                  desc={PROCESSING.hpf.reason}
+                  checked={hpf}
+                  onChange={setHpf}
+                />
 
-              <ProcessingToggle
-                smart
-                name={PROCESSING.declip.name}
-                desc={PROCESSING.declip.reason}
-                checked={declip}
-                onChange={setDeclip}
-                detected={analysis?.hasClipping ? 'Clipping found' : null}
-              />
+                <ProcessingToggle
+                  name={PROCESSING.normalize.name}
+                  desc={PROCESSING.normalize.reason}
+                  checked={normalize}
+                  onChange={setNormalize}
+                />
 
-              <p className={`pt-4 pb-1 ${title}`}>Fine-tune</p>
+                <ProcessingToggle
+                  name={PROCESSING.trim.name}
+                  desc={
+                    mode === 'split'
+                      ? 'Skipped in Split Channels mode to preserve cross-channel alignment'
+                      : PROCESSING.trim.reason
+                  }
+                  checked={trim}
+                  onChange={setTrim}
+                />
 
-              <ProcessingToggle
-                name={PROCESSING.hpf.name}
-                desc={PROCESSING.hpf.reason}
-                checked={hpf}
-                onChange={setHpf}
-              />
-
-              <ProcessingToggle
-                name={PROCESSING.normalize.name}
-                desc={PROCESSING.normalize.reason}
-                checked={normalize}
-                onChange={setNormalize}
-              />
-
-              <ProcessingToggle
-                name={PROCESSING.trim.name}
-                desc={
-                  mode === 'split'
-                    ? 'Skipped in Split Channels mode to preserve cross-channel alignment'
-                    : PROCESSING.trim.reason
-                }
-                checked={trim}
-                onChange={setTrim}
-              />
-
-              <ProcessingToggle
-                name={PROCESSING.fade.name}
-                desc={PROCESSING.fade.reason}
-                checked={fade}
-                onChange={setFade}
-                extra={
-                  fade && (
-                    <span className="inline-flex items-center gap-1" onClick={e => e.preventDefault()}>
-                      <input
-                        type="number"
-                        className="h-7 w-12 bg-transparent border border-input px-1 type-small tabular-nums text-center"
-                        min="0.1"
-                        max="5"
-                        step="0.1"
-                        value={fadeDur}
-                        onChange={e => setFadeDur(Math.max(0.1, parseFloat(e.target.value) || 0.5))}
-                      />
-                      <span className="type-small text-ink-2">s</span>
-                    </span>
-                  )
-                }
-              />
+                <ProcessingToggle
+                  name={PROCESSING.fade.name}
+                  desc={PROCESSING.fade.reason}
+                  checked={fade}
+                  onChange={setFade}
+                  extra={
+                    fade && (
+                      <span className="inline-flex items-center gap-1" onClick={e => e.preventDefault()}>
+                        <input
+                          type="number"
+                          className="h-7 w-12 rounded-md bg-transparent border border-input px-1 type-small tabular-nums text-center"
+                          min="0.1"
+                          max="5"
+                          step="0.1"
+                          value={fadeDur}
+                          onChange={e => setFadeDur(Math.max(0.1, parseFloat(e.target.value) || 0.5))}
+                        />
+                        <span className="type-small text-ink-2">s</span>
+                      </span>
+                    )
+                  }
+                />
+              </div>
 
               {/* Processing chain preview */}
               <div className="flex items-center gap-2 pr-3 py-2 border-b border-border">
@@ -1165,10 +1192,6 @@ export default function ConvertTab({
                   <span className="type-small text-ink-2 italic">No processing — direct transcode only</span>
                 )}
               </div>
-
-              <p className="pt-2 type-small text-ink-2">
-                All processing runs on your machine — nothing is uploaded or sent anywhere.
-              </p>
             </div>
           </div>
 

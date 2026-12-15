@@ -64,7 +64,7 @@ const tauriLib = read('src-tauri/src/lib.rs')
 const modelsSource = read('src-tauri/src/models.rs')
 const canonicalReleaseUrl = 'https://github.com/DepoStack/depo-audio/releases'
 const configuredReleaseUrl = appConstants.match(/^export const DEPOAUDIO_RELEASES_URL = ['"]([^'"]+)['"]$/m)?.[1]
-const installerReleaseUrl = installerLicense.match(/^(https:\/\/[^\s]+)\. DepoAudio's MIT license does\\par$/m)?.[1]
+const installerReleaseUrl = installerLicense.match(/^(https:\/\/[^\s\\]+)\\par$/m)?.[1]
 const lockedTauriCliVersion = packageLock.packages?.['node_modules/@tauri-apps/cli']?.version
 const releaseFinalizeJob = releaseWorkflow.slice(releaseWorkflow.indexOf('\n  finalize:\n'))
 const releaseInspectionJob = publishReleaseWorkflow.slice(
@@ -1032,8 +1032,8 @@ expect(
     javascriptNoticeComponents.componentCount === 57 &&
     javascriptNoticeComponents.javascriptComponentCount === 55 &&
     javascriptNoticeComponents.generatedCssComponentCount === 2 &&
-    javascriptNoticeComponents.bundledFontCount === 2 &&
-    ['Archivo', 'Fragment Mono'].every(family =>
+    javascriptNoticeComponents.bundledFontCount === 4 &&
+    ['Archivo', 'Figtree', 'Fragment Mono', 'Montserrat'].every(family =>
       javascriptNoticeComponents.bundledFonts?.some(font => font.family === family && font.license === 'OFL-1.1'),
     ) &&
     javascriptNoticeHtml.includes('DepoAudio JavaScript and generated-CSS third-party notices') &&
@@ -1216,10 +1216,10 @@ const releaseGateEvidenceBindings = {
   'bundled-fonts-ofl-ledger':
     thirdPartyInventory.includes('## Bundled fonts') &&
     thirdPartyInventory.includes('SIL Open Font License 1.1') &&
-    ['archivo-OFL.txt', 'fragment-mono-OFL.txt'].every(name =>
+    ['archivo-OFL.txt', 'figtree-OFL.txt', 'fragment-mono-OFL.txt', 'montserrat-OFL.txt'].every(name =>
       existsSync(new URL(`../public/fonts/${name}`, import.meta.url)),
     ) &&
-    releaseCandidate.includes('Archivo and Fragment Mono'),
+    releaseCandidate.includes('Figtree, Montserrat, Fragment Mono and Archivo'),
   'codec-patent-review':
     thirdPartyInventory.includes('complete codec/patent review') &&
     thirdPartyInventory.includes('an open-source copyright license does not grant every patent'),

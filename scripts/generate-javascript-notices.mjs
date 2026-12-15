@@ -12,7 +12,9 @@ const manifestPath = path.join(outputDirectory, 'COMPONENTS.json')
 const defaultFontsDirectory = path.join(repoRoot, 'public', 'fonts')
 const bundledFontFamilies = [
   { family: 'Archivo', prefix: 'archivo-', licenseFile: 'archivo-OFL.txt' },
+  { family: 'Figtree', prefix: 'figtree-', licenseFile: 'figtree-OFL.txt' },
   { family: 'Fragment Mono', prefix: 'fragment-mono-', licenseFile: 'fragment-mono-OFL.txt' },
+  { family: 'Montserrat', prefix: 'montserrat-', licenseFile: 'montserrat-OFL.txt' },
 ]
 const legalFilePattern = /^(?:licen[cs]e|notice|copying|copyright)/iu
 

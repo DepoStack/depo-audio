@@ -8,7 +8,7 @@ const TabsList = React.forwardRef(({ className, ...props }, ref) => (
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'inline-flex items-center gap-0.5 rounded-lg bg-[hsl(var(--surface))] border border-border p-[3px]',
+      'inline-flex items-center gap-0.5 rounded-full bg-[hsl(var(--surface))] border border-input p-[3px]',
       className,
     )}
     {...props}
@@ -20,7 +20,7 @@ const TabsTrigger = React.forwardRef(({ className, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-4 py-1.5',
+      'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-1.5',
       'border border-transparent type-label text-[hsl(var(--sub))] transition-[color,background-color,border-color,transform] duration-150 active:translate-y-px',
       'hover:text-[hsl(var(--text2))]',
       // Active = an ink frame on the quiet fill, in ink. Gold is kept for the

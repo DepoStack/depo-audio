@@ -22,7 +22,7 @@ const DialogClose = React.forwardRef(({ className, children, asChild, ...props }
     <DialogPrimitive.Close
       ref={ref}
       className={cn(
-        'rounded-md p-1.5 text-[hsl(var(--sub))] transition-colors hover:text-foreground hover:bg-secondary',
+        'rounded-full p-1.5 text-[hsl(var(--sub))] transition-colors hover:text-foreground hover:bg-secondary',
         className,
       )}
       {...props}
@@ -53,7 +53,7 @@ const DialogContent = React.forwardRef(({ className, children, ...props }, ref) 
       ref={ref}
       className={cn(
         'fixed left-[50%] top-[50%] z-50 w-full max-w-[480px] translate-x-[-50%] translate-y-[-50%]',
-        'bg-card border border-foreground max-h-[90vh] overflow-y-auto',
+        'rounded-xl bg-card border border-border shadow-high max-h-[90vh] overflow-y-auto',
         'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
         className,
       )}

@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 /* Theme variables are generated from design/tokens.json — edit tokens, not CSS */
 @import './styles/tokens.css';
-/* Bundled Archivo and Fragment Mono (public/fonts) */
+/* Bundled Figtree, Montserrat, Fragment Mono and the wordmark's Archivo (public/fonts) */
 @import './styles/fonts.css';
 /* Agent skill and setup docs are not app content; keep their words out of
    Tailwind's automatic class scan so they add no CSS. */
@@ -48,19 +48,26 @@
      resolve to it in both themes; this is the short name for utilities. */
   --color-ink-2: hsl(var(--text2));
 
-  /* The world is square (depo-stack/DESIGN.md Shapes): every radius follows
-     the token, which is the canonical radius.none. rounded-full stays only for
-     the leader/status dots and the stepper balloons. */
-  --radius-xs: var(--radius);
-  --radius-sm: var(--radius);
-  --radius-md: var(--radius);
-  --radius-lg: var(--radius);
-  --radius-xl: var(--radius);
-  --radius-2xl: var(--radius);
+  /* Stone's corner scale, so Tailwind's radius steps can only land on it:
+     sm is inner, md and lg element, xl container, 2xl page. Pills use
+     rounded-full. */
+  --radius-xs: var(--ds-radius-inner);
+  --radius-sm: var(--ds-radius-inner);
+  --radius-md: var(--ds-radius-element);
+  --radius-lg: var(--ds-radius-element);
+  --radius-xl: var(--ds-radius-container);
+  --radius-2xl: var(--ds-radius-page);
 
-  /* Archivo for every UI and display word; Fragment Mono for real code only.
-     Both stacks come from design/tokens.json (base.font-sans / base.font-mono). */
+  /* Only Stone's three soft shadows exist as utilities (shadow-low, -med, -high). */
+  --shadow-*: initial;
+  --shadow-low: var(--ds-shadow-low);
+  --shadow-med: var(--ds-shadow-med);
+  --shadow-high: var(--ds-shadow-high);
+
+  /* Figtree for text, Montserrat for titles, buttons and product names,
+     Fragment Mono for figures and code (design/tokens.json base.font-*). */
   --font-sans: var(--ds-font-sans);
+  --font-name: var(--ds-font-name);
   --font-mono: var(--ds-font-mono);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
@@ -113,9 +120,9 @@
    base.type): 14px body, 13px small, a 12px floor that only labels sit on.
    type-small sets no weight, so a font-medium beside it still applies. */
 @utility type-h3 {
+  font-family: var(--ds-type-h3-family);
   font-size: var(--ds-type-h3-size);
   font-weight: var(--ds-type-h3-weight);
-  font-stretch: var(--ds-type-h3-width);
   line-height: var(--ds-type-h3-leading);
 }
 @utility type-small {
@@ -123,15 +130,14 @@
   line-height: var(--ds-type-small-leading);
 }
 @utility type-button {
+  font-family: var(--ds-type-button-family);
   font-size: var(--ds-type-button-size);
   font-weight: var(--ds-type-button-weight);
-  font-stretch: var(--ds-type-button-width);
   line-height: var(--ds-type-button-leading);
 }
 @utility type-label {
   font-size: var(--ds-type-label-size);
   font-weight: var(--ds-type-label-weight);
-  font-stretch: var(--ds-type-label-width);
   line-height: var(--ds-type-label-leading);
 }
 /* Tabular record numbers only (line numbers, times, track index, CH n,
@@ -142,9 +148,9 @@
   line-height: var(--ds-type-small-leading);
 }
 @utility type-wordmark {
+  font-family: var(--ds-type-wordmark-family);
   font-size: var(--ds-type-wordmark-size);
   font-weight: var(--ds-type-wordmark-weight);
-  font-stretch: var(--ds-type-wordmark-width);
   line-height: var(--ds-type-wordmark-leading);
 }
 @utility type-code {
@@ -193,10 +199,10 @@
   }
 }
 
-/* ── Player and Convert (v1.2 restyle) ─────────────────────────────────────
-   Astryx's layout language on DepoStack tokens: square, flat, ruled. Space
-   groups before boxes do; one 1px hairline separates regions; controls are
-   bounded in ink 2 (--input); status is a 3px rule plus a glyph plus words. */
+/* ── Player and Convert ────────────────────────────────────────────────────
+   Stone on DepoStack tokens. Space groups before boxes do; one 1px hairline
+   separates regions; controls are bounded by the 1px control line (--input);
+   status is a 3px rule plus a glyph plus words. */
 @layer components {
   /* A pane or section head: title in the start lane, actions in the end lane,
      on one 40px line. */
@@ -230,6 +236,7 @@
     align-items: flex-start;
     gap: 0.25rem;
     border: 1px solid hsl(var(--input));
+    border-radius: var(--ds-radius-element);
     background: hsl(var(--card));
     padding: 0.5rem 0.75rem;
     text-align: left;
@@ -248,9 +255,9 @@
   .zone {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.5rem;
     border-top: 1px solid hsl(var(--border));
-    padding-top: 1rem;
+    padding-top: 0.625rem;
   }
   .zone-head {
     display: flex;
@@ -276,7 +283,7 @@
 .settings-section {
   background: hsl(var(--surface));
   border: 1px solid hsl(var(--border));
-  border-radius: var(--radius);
+  border-radius: var(--ds-radius-container);
   padding: 0.75rem 1rem 1rem;
 }
 
@@ -292,7 +299,6 @@
 .settings-section-title {
   font-size: var(--ds-type-label-size);
   font-weight: var(--ds-type-label-weight);
-  font-stretch: var(--ds-type-label-width);
   line-height: var(--ds-type-label-leading);
   color: hsl(var(--text2));
 }
@@ -327,7 +333,6 @@
 .settings-label {
   font-size: var(--ds-type-label-size);
   font-weight: var(--ds-type-label-weight);
-  font-stretch: var(--ds-type-label-width);
   line-height: var(--ds-type-label-leading);
   color: hsl(var(--text2));
 }
@@ -381,19 +386,18 @@
   gap: 0.5rem;
   flex-wrap: wrap;
   padding: 0.5rem 0.75rem;
-  border-radius: var(--radius);
+  border-radius: var(--ds-radius-element);
   background: hsl(var(--accent) / 0.15);
   font-size: var(--ds-type-small-size);
   line-height: var(--ds-type-small-leading);
   color: hsl(var(--accent-foreground));
 }
 .model-cap-badge {
-  padding: 0.125rem 0.375rem;
-  border-radius: var(--radius);
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--ds-radius-full);
   background: hsl(var(--primary) / 0.2);
   font-size: var(--ds-type-label-size);
   font-weight: var(--ds-type-label-weight);
-  font-stretch: var(--ds-type-label-width);
   line-height: var(--ds-type-label-leading);
 }
 
@@ -408,7 +412,7 @@
   align-items: center;
   gap: 0.375rem;
   padding: 0.375rem 0.5rem;
-  border-radius: var(--radius);
+  border-radius: var(--ds-radius-element);
   /* Redline errors: redline text beside a 3px redline rule, never on a red tint. */
   border-left: 3px solid hsl(var(--destructive));
   color: hsl(var(--destructive));
@@ -424,7 +428,6 @@
 .model-group-title {
   font-size: var(--ds-type-label-size);
   font-weight: var(--ds-type-label-weight);
-  font-stretch: var(--ds-type-label-width);
   line-height: var(--ds-type-label-leading);
   color: hsl(var(--muted-foreground));
   padding-bottom: 0.125rem;
@@ -437,7 +440,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.375rem 0.5rem;
-  border-radius: var(--radius);
+  border-radius: var(--ds-radius-element);
 }
 .model-row:hover {
   background: hsl(var(--accent) / 0.05);
@@ -468,23 +471,21 @@
 }
 
 .model-badge-req {
-  padding: 0.0625rem 0.3rem;
-  border-radius: var(--radius);
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--ds-radius-full);
   border: 1px solid hsl(var(--destructive));
   color: hsl(var(--destructive));
   font-size: var(--ds-type-label-size);
   font-weight: var(--ds-type-label-weight);
-  font-stretch: var(--ds-type-label-width);
   line-height: var(--ds-type-label-leading);
 }
 .model-badge-rec {
-  padding: 0.0625rem 0.3rem;
-  border-radius: var(--radius);
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--ds-radius-full);
   background: hsl(var(--primary) / 0.2);
   color: hsl(var(--foreground));
   font-size: var(--ds-type-label-size);
   font-weight: var(--ds-type-label-weight);
-  font-stretch: var(--ds-type-label-width);
   line-height: var(--ds-type-label-leading);
 }
 
@@ -760,7 +761,7 @@
    1.4.11's 3:1, so the track is drawn here: a 1px ink-2 border (well over 3:1
    on the card in both themes), filled in ink 2 up to the value (--mix-fill,
    set by the component), so it never outweighs the gold action in dark. The
-   thumb is a hollow square, card filled with a 2px ink frame, so it stands
+   thumb is a hollow circle, card filled with a 2px ink frame, so it stands
    apart from the fill at any value. Disabled: dashed track, no fill, ink-2
    thumb frame, matching the other unavailable controls. */
 .mix-range {
@@ -771,11 +772,13 @@
 .mix-range::-webkit-slider-runnable-track {
   height: 8px;
   border: 1px solid hsl(var(--sub));
+  border-radius: var(--ds-radius-full);
   background: linear-gradient(to right, hsl(var(--sub)) var(--mix-fill, 0%), hsl(var(--card)) 0);
 }
 .mix-range::-moz-range-track {
   height: 6px;
   border: 1px solid hsl(var(--sub));
+  border-radius: var(--ds-radius-full);
   background: linear-gradient(to right, hsl(var(--sub)) var(--mix-fill, 0%), hsl(var(--card)) 0);
 }
 .mix-range::-webkit-slider-thumb {
@@ -785,12 +788,14 @@
   height: 18px;
   margin-top: -6px;
   border: 2px solid hsl(var(--foreground));
+  border-radius: 50%;
   background: hsl(var(--card));
 }
 .mix-range::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border: 2px solid hsl(var(--foreground));
+  border-radius: 50%;
   background: hsl(var(--card));
 }
 .mix-range:disabled::-webkit-slider-runnable-track {

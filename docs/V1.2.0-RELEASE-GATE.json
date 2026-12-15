@@ -164,7 +164,7 @@
         "Reconcile the exact v1.2.0 MSI, NSIS EXE, DMG and app archive payloads against the binary contract, third-party ledger (including the bundled fonts), checksums and expected resource inventory.",
         "Clean machines: install and start both Windows installers on clean Windows 10 and 11 x64 systems without WebView2, and start both macOS deliverables on macOS 13.3+ on Apple Silicon and Intel. Record what an unsigned build shows (Gatekeeper and SmartScreen prompts) and the steps a user takes past them.",
         "Upgrade: upgrade an existing v1.0.2 installation through MSI, NSIS and macOS paths, and confirm the library, preferences, saved transcripts and bookmarks survive, old bundled model resources are gone, and legacy app-data model files are shown only for deletion.",
-        "On the installed apps, exercise conversion with its export record and BWF start time on the release sidecars, the three-pane Player with transcript proofing, the listening mix and playback keys, Compare with original, Reveal in folder and Open in Player, Scan suggestions, Library re-export confirmation, Settings scrolling, Your data backup/import/clear, Copy diagnostics, the bundled Archivo and Fragment Mono fonts rendering offline, and legacy-model deletion.",
+        "On the installed apps, exercise conversion with its export record and BWF start time on the release sidecars, the three-pane Player with transcript proofing, the listening mix and playback keys, Compare with original, Reveal in folder and Open in Player, Scan suggestions, Library re-export confirmation, Settings scrolling, Your data backup/import/clear, Copy diagnostics, the bundled Figtree, Montserrat, Fragment Mono and Archivo fonts rendering offline, and legacy-model deletion.",
         "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
       ],
       "evidenceRefs": []
@@ -230,22 +230,19 @@
     },
     {
       "id": "bundled-fonts-ofl-ledger",
-      "status": "closed",
+      "status": "open",
       "version": "1.2.0",
       "reviewedDate": "2026-12-15",
-      "closedDate": "2026-12-13",
-      "closedBy": "Andrew Mayes (release owner)",
-      "description": "v1.2.0 is the first published release to bundle third-party fonts: Archivo and Fragment Mono (SIL Open Font License 1.1) in public/fonts, compiled into the app. They are recorded in THIRD_PARTY_LICENSES.md and listed, with their copyright lines and OFL texts, in the bundled third-party notices, but need an owner licence and distribution decision.",
+      "description": "v1.2.0 is the first published release to bundle third-party fonts: Figtree, Montserrat, Fragment Mono and Archivo (SIL Open Font License 1.1) in public/fonts, compiled into the app. They are recorded in THIRD_PARTY_LICENSES.md and listed, with their copyright lines and OFL texts, in the bundled third-party notices, but need an owner licence and distribution decision.",
       "evidenceNeeded": [
-        "Confirm the exact upstream source and copyright notice of the subset Archivo and Fragment Mono woff2 files copied from depo-stack public/fonts, and that each matches its bundled OFL text.",
-        "Decide whether reproducing both OFL texts in the bundled third-party notices meets the OFL condition that the copyright notice and licence accompany each copy, or whether the About screen should also link to them.",
-        "Record the release owner's licence and distribution-ledger decision for bundling the fonts."
+        "Record the release owner's licence and distribution decision for Figtree and Montserrat, added with the Stone look on 2026-12-15. The 2026-11-25 decision covers Archivo and Fragment Mono only."
       ],
       "evidenceRefs": [
         "Owner decision 2026-11-25 (Andrew Mayes, release owner): reproducing the Archivo and Fragment Mono copyright lines and OFL 1.1 texts in the bundled third-party notices (COMPONENTS.json 0347acee..., THIRD-PARTY-NOTICES.html 5049186d... in run 45561632081) meets the OFL condition; no About-screen link is added. Bundling both fonts is accepted for the distribution ledger.",
         "Rebuilt candidate (run 49056307654): the bundled notices are COMPONENTS.json e09d4205... and THIRD-PARTY-NOTICES.html 632cde5b...; both still list Archivo and Fragment Mono.",
         "public/fonts/archivo-OFL.txt opens with \"Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)\" and public/fonts/fragment-mono-OFL.txt with \"Copyright 2022 The Fragment-Mono Project Authors (https://github.com/weiweihuanghuang/fragment-mono)\"; THIRD_PARTY_LICENSES.md names the same authors and the depo-stack public/fonts subsets. The copyright fields inside the woff2 files were not read from the recording session.",
-        "Owner sign-off 2026-12-13 (Andrew Mayes, release owner): close on the bundled OFL files and the 2026-11-25 licence and distribution-ledger decision."
+        "Owner sign-off 2026-12-13 (Andrew Mayes, release owner): close on the bundled OFL files and the 2026-11-25 licence and distribution-ledger decision.",
+        "2026-12-15: the five Figtree and Montserrat woff2 files and both OFL texts in public/fonts are byte-identical (SHA-256) to those in the npm packages @astryxdesign/theme-stone 0.7.23, @fontsource/figtree 5.3.1 and @fontsource/montserrat 5.3.1."
       ]
     },
     {
