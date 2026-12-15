@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-15 The Stone build ships as v1.2.1 (owner)
+- The owner published v1.2.0 (source `af2f21b`) from its GitHub release page at 07:10 UTC, while #308 was still being checked. v1.2.0 stays up.
+- #308 (Stone look, installer, shorter Convert screen, processing time limit) therefore ships as v1.2.1. It is the first version an installed copy can update to.
+- The 24-hour hold is skipped for v1.2.1 too. It returns with the next version.
+
 ## 2026-12-15 v1.2.0 is rebuilt with in-app updates (owner)
 
 - The owner chose "Rebuild 1.2.0 with it" over releasing the finished build and starting updates with 1.2.1. This

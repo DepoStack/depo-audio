@@ -14,7 +14,7 @@
 
 ## Releasing
 
-- [1.2.0 release steps](V1.2.0-RELEASE-CANDIDATE.md) and its [checklist file](V1.2.0-RELEASE-GATE.json)
+- [1.2.1 release steps](V1.2.1-RELEASE-CANDIDATE.md) and its [checklist file](V1.2.1-RELEASE-GATE.json)
 - [What to do about a bad release](RUNBOOK-BAD-RELEASE.md)
 - [Lost or leaked signing keys](RUNBOOK-SIGNING-KEYS.md)
 
