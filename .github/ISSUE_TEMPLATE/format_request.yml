@@ -1,0 +1,34 @@
+name: Ask for a recording format
+description: You have a recording DepoAudio does not open.
+labels: [enhancement, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public. Do not attach a recording here, even a test one.**
+  - type: input
+    id: extension
+    attributes:
+      label: File extension
+      placeholder: .ds2
+    validations:
+      required: true
+  - type: input
+    id: software
+    attributes:
+      label: Recorder or program that made it
+      description: Include the version if you know it.
+    validations:
+      required: true
+  - type: dropdown
+    id: sample
+    attributes:
+      label: Could you make a short test recording with made-up speech?
+      options: ['Yes', 'No', Not sure]
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: How you open the file today, and what you want to do with the audio.
