@@ -50,6 +50,36 @@
 - **No AI in v1.2.0.** This version has no learned-model processing and does not install or download model files. Local AI is Planned for v2.
 - **Releases pass a gated, manual path.** The build workflow only fills a private draft. Publication runs from a protected environment after the committed release gate binds the exact draft, assets and commits.
 
+## Locked court formats
+
+These recordings normally need the program that made them. DepoAudio reads them itself, on your computer. Every status is in [Supported formats](#supported-formats).
+
+### Stenograph Direct Audio (`.sgmca`)
+
+<p align="center">
+  <a href="https://depoaudio.com/sgmca/"><img src="docs/readme/direct-audio.png" alt="Open Stenograph Direct Audio without CATalyst. A drawing of a fictional .sgmca file with two recording sessions and four microphones, converted to WAV, MP3 or one file per microphone." width="100%"></a>
+</p>
+
+Case CATalyst records Direct Audio to an `.sgmca` file. DepoAudio converts it to WAV, MP3 and other formats, so a scopist or proofreader can listen without Stenograph software. Single-session files are Available. Joining several sessions and writing `.sgmca` files are Preview. It has been tested with sample files built from format notes, not yet with a file CATalyst wrote, so keep your original. Stenograph does not make or endorse DepoAudio.
+
+### FTR courtroom recordings (`.trm`, `.ftr`, `.tll`)
+
+<p align="center">
+  <a href="https://depoaudio.com/ftr-trm/"><img src="docs/readme/ftr.png" alt="FTR courtroom recordings, Preview. DepoAudio puts the chunks in order, splits the microphones when it needs to, and keeps the recording's start time." width="100%"></a>
+</p>
+
+### DigitalCAT SoundSync audio (`.dm`)
+
+<p align="center">
+  <a href="https://depoaudio.com/dm/"><img src="docs/readme/dm.png" alt="DigitalCAT SoundSync audio, Preview. DepoAudio reads the audio out of the file, skips blocks that were recorded over, and tells you what it left out." width="100%"></a>
+</p>
+
+### Liberty court recordings (`.dcr`)
+
+<p align="center">
+  <a href="https://depoaudio.com/dcr/"><img src="docs/readme/dcr.png" alt="Liberty court recordings, Preview. Skipped parts are left out, and blacked-out and password-protected parts are silent." width="100%"></a>
+</p>
+
 ## Download
 
 | Platform          | Download                                                           |
@@ -207,10 +237,6 @@ to its next stop yourself. The Convert presets are named for those stops.
 - **Updates**: v1.0.2 cannot update itself, so install v1.2.0 by downloading it. From v1.2.0 on, DepoAudio checks for a newer version when it opens, and you choose when to install it. Every version can also be downloaded from GitHub Releases. DepoAudio installs an update itself only from a release that carries a verified update signature.
 
 ## Supported formats
-
-<p align="center">
-  <img src="docs/readme/formats.png" alt="The court formats it opens: SGMCA and Broadcast WAV are Available. FTR, DigitalCAT and Liberty DCR are Preview. The table below has every format." width="100%">
-</p>
 
 Status words: **Available** (in this release), **Preview** (works, but tested with synthetic samples only; check the output before relying on it), **Planned** (not in this release).
 
