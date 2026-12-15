@@ -361,16 +361,36 @@ export default function ConvertTab({
           // absolute cap catches a backend that keeps emitting but never ends.
           const startedAt = Date.now()
           const result = await new Promise((resolve, reject) => {
+            // Set once the watchdog has sent its cancel. A file that settles
+            // after that waits here until the cancel lands.
+            let watchdogCancelling = false
+            let settleAfterCancel = null
+            const settle = outcome => {
+              clearInterval(watchdog)
+              if (watchdogCancelling) settleAfterCancel = outcome
+              else outcome()
+            }
             const watchdog = setInterval(() => {
+              if (scanIdRef.current !== scanId || scanStopRequestedRef.current) {
+                // Cancelled by the person: a cancel from here could hit the
+                // next scan's file
+                clearInterval(watchdog)
+                reject(new Error('Scan cancelled'))
+                return
+              }
               const stalled = Date.now() - lastEvent > SCAN_STALL_MS
               const overCap = Date.now() - startedAt > SCAN_FILE_CAP_MS
               if (stalled || overCap) {
                 clearInterval(watchdog)
+                watchdogCancelling = true
                 // Reject only after the cancel round-trip: otherwise the next
                 // file's analyze could snapshot its epoch before this bump
                 // lands and be spuriously cancelled at its first check
                 invoke('cancel_scan_cmd').then(
-                  () => reject(new Error(stalled ? 'Scan stalled' : 'Scan timed out')),
+                  () => {
+                    if (settleAfterCancel) settleAfterCancel()
+                    else reject(new Error(stalled ? 'Scan stalled' : 'Scan timed out'))
+                  },
                   error => {
                     scanStopRequestedRef.current = true
                     scanStopBlockedRef.current = true
@@ -387,14 +407,8 @@ export default function ConvertTab({
               }
             }, 5000)
             invoke('analyze_audio_cmd', { path: file.path }).then(
-              r => {
-                clearInterval(watchdog)
-                resolve(r)
-              },
-              e => {
-                clearInterval(watchdog)
-                reject(e)
-              },
+              r => settle(() => resolve(r)),
+              e => settle(() => reject(e)),
             )
           })
           if (scanStopRequestedRef.current) return

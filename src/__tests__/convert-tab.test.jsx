@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
@@ -236,6 +236,97 @@ describe('ConvertTab scan cancellation', () => {
   it('says before a scan that it checks only the first 3 minutes', () => {
     render(<ConvertTab {...props()} />)
     expect(screen.getByText(/Scan checks the first 3 minutes of each file\./)).toBeVisible()
+  })
+})
+
+describe('ConvertTab scan watchdog', () => {
+  const secondFile = { path: 'C:\\case\\second.trm', name: 'second.trm', fmt: null }
+  const advance = ms => act(() => vi.advanceTimersByTimeAsync(ms))
+  const callsTo = command => invoke.mock.calls.filter(([name]) => name === command)
+  const deferred = () => {
+    const handle = {}
+    handle.promise = new Promise((resolve, reject) => Object.assign(handle, { resolve, reject }))
+    return handle
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    preferencesContext.current = preferences()
+    invoke.mockReset()
+    listen.mockReset()
+    listen.mockResolvedValue(vi.fn())
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.useRealTimers()
+  })
+
+  it('does not let a cancelled scan cancel the scan that follows it', async () => {
+    invoke.mockImplementation(command => (command === 'analyze_audio_cmd' ? new Promise(() => {}) : Promise.resolve()))
+    render(<ConvertTab {...props([firstFile, secondFile])} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /^Scan/ }))
+    await advance(100000)
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await advance(0)
+    expect(callsTo('cancel_scan_cmd')).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: /^Scan/ }))
+    await advance(60000)
+    expect(callsTo('cancel_scan_cmd')).toHaveLength(1)
+    expect(callsTo('analyze_audio_cmd')).toHaveLength(2)
+
+    await advance(95000)
+    expect(callsTo('cancel_scan_cmd')).toHaveLength(2)
+  })
+
+  it('starts the next file only after the stall cancel lands', async () => {
+    const analyses = [deferred(), deferred()]
+    const cancel = deferred()
+    let started = 0
+    invoke.mockImplementation(command => {
+      if (command === 'analyze_audio_cmd') return analyses[started++].promise
+      if (command === 'cancel_scan_cmd') return cancel.promise
+      return Promise.resolve()
+    })
+    render(<ConvertTab {...props([firstFile, secondFile])} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /^Scan/ }))
+    await advance(155000)
+    expect(callsTo('cancel_scan_cmd')).toHaveLength(1)
+
+    analyses[0].resolve({ recommendations: [] })
+    await advance(0)
+    expect(callsTo('analyze_audio_cmd')).toHaveLength(1)
+
+    cancel.resolve()
+    await advance(0)
+    expect(callsTo('analyze_audio_cmd')).toHaveLength(2)
+    analyses[1].resolve({ recommendations: [] })
+    await advance(0)
+    expect(screen.queryByText(/couldn't be analyzed/i)).not.toBeInTheDocument()
+  })
+
+  it('shows the error when the stall cancel fails after the file finished', async () => {
+    const analysis = deferred()
+    const cancel = deferred()
+    invoke.mockImplementation(command => {
+      if (command === 'analyze_audio_cmd') return analysis.promise
+      if (command === 'cancel_scan_cmd') return cancel.promise
+      return Promise.resolve()
+    })
+    render(<ConvertTab {...props()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /^Scan/ }))
+    await advance(155000)
+    analysis.resolve({ recommendations: [] })
+    await advance(0)
+    cancel.reject(new Error('cancel IPC unavailable'))
+    await advance(0)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('cancel IPC unavailable')
+    expect(screen.getByRole('button', { name: 'Retry cancel' })).toBeEnabled()
   })
 })
 
