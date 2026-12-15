@@ -180,7 +180,10 @@ export default function ComparePlayer({
       </p>
       {note && <p className="type-small text-[hsl(var(--text2))] text-center">{note}</p>}
       {failed[activeSource] && (
-        <p role="alert" className="rounded-md border-l-[3px] border-l-destructive px-2 py-1.5 type-small text-destructive">
+        <p
+          role="alert"
+          className="rounded-md border-l-[3px] border-l-destructive px-2 py-1.5 type-small text-destructive"
+        >
           {activeSource === 'original'
             ? unavailableMessage
             : processedUnavailableMessage || `${processedLabel} can't be played here.`}

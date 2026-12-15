@@ -155,7 +155,8 @@ export default function Waveform({
       // Marker label
       if (marker.label) {
         // Canvas cannot read CSS variables: the Figtree stack from design/tokens.json
-        ctx.font = '600 12px Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+        ctx.font =
+          '600 12px Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
         ctx.fillStyle = resolveCanvasColor(marker.color, styles, markerColor)
         ctx.fillText(marker.label, x + 2, 12)
       }

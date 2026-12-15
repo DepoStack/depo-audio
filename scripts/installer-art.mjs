@@ -1,5 +1,6 @@
 // Draws the four Windows installer pictures in src-tauri/installer.
 // Run: node scripts/installer-art.mjs   (needs Playwright with Chromium)
+/* global document, Image */
 import { readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
