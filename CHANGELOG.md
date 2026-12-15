@@ -2,10 +2,6 @@
 
 ## [Unreleased]
 
-### Fixed
-
-- **Older deposition video shows Preview in the queue.** A queued `.mpg`, `.mpeg`, `.vob`, `.ts`, `.mts`, `.m2ts`, `.wmv` or `.asf` recording now gets the amber Preview badge, as the Supported formats table always said; before, it showed the same badge as an MP4. The table and the queue now read one list of formats, so they cannot disagree again. The table also lists `.m4v` and `.3gp`, which DepoAudio already opened.
-
 ## [1.2.0] - Unpublished
 
 DepoAudio 1.2.0 is the first release since 1.0.2. It includes everything that was prepared for 1.0.3 and 1.1.0. Neither of those versions was published, so there is no 1.0.3 or 1.1.0 download.
@@ -16,7 +12,8 @@ A short summary for court reporters, scopists and agencies. The detailed entries
 
 **Installing**
 
-- This release is unsigned and has no in-app updates. Install each new version over the old one.
+- This release is unsigned. Install it over your current version.
+- Later versions can be installed from inside DepoAudio: it checks GitHub when it opens, and you choose when to install.
 - macOS: open DepoAudio once, click **Done**, then go to **System Settings → Privacy & Security** and click **Open Anyway** next to the DepoAudio message. Enter your password to confirm.
 - Windows: if **Windows protected your PC** appears, click **More info**, then **Run anyway**. On Windows 10 without WebView2, the installer downloads it from Microsoft, so stay online while it installs.
 
@@ -60,9 +57,9 @@ A short summary for court reporters, scopists and agencies. The detailed entries
 
 **Security and installing**
 
-- No exception is configured for any Rust security advisory, and the release goes through a one-person publication path with a 24-hour cancellation window and a signed release tag.
+- No exception is configured for any Rust security advisory, and the release goes through a one-person publication path with a signed release tag.
 - The installers are not code-signed. macOS and Windows warn the first time you open DepoAudio.
-- 1.0.2 cannot update itself: download 1.2.0 and install it over 1.0.2. Your library, settings, saved transcripts and bookmarks are kept. Later versions can always be downloaded from GitHub Releases; DepoAudio installs an update itself only when that release carries a verified update signature.
+- 1.0.2 cannot update itself: download 1.2.0 and install it over 1.0.2. Your library, settings, saved transcripts and bookmarks are kept. From 1.2.0 on, DepoAudio checks for a newer version when it opens and can install it for you, only when that release carries a verified update signature. You can always download a version from GitHub Releases instead.
 
 ### Added
 
@@ -112,10 +109,14 @@ A short summary for court reporters, scopists and agencies. The detailed entries
 - **Channel and microphone wording no longer implies speaker identity.** Split output, automatic level balancing, default track labels and their descriptions describe channels and microphones, not people.
 - **The interface is clearer for keyboard and screen-reader use.** The main window has a landmark and heading; search, scan, conversion, update, copy and error states announce short summaries; focus stays visible on workspace panels; reduced-motion preferences apply app-wide; and the compact minimum window reflows cleanly.
 - **Only the canonical DepoStack and DepoAudio release links open**, and a link that cannot be opened now says so instead of doing nothing.
-- **DepoAudio now runs on Tauri 2.12** with updater plugin 2.14.1. In-app updates stay off unless a release carries a verified updater configuration. The Windows app keeps using the Visual C++ runtime installed on the computer.
+- **DepoAudio now runs on Tauri 2.12** with updater plugin 2.14.1. This release carries a verified updater configuration, so in-app updates are on. The Windows app keeps using the Visual C++ runtime installed on the computer.
 
 ### Fixed
 
+- **Older deposition video shows Preview in the queue.** A queued `.mpg`, `.mpeg`, `.vob`, `.ts`, `.mts`, `.m2ts`, `.wmv` or `.asf` recording now gets the amber Preview badge, as the Supported formats table always said; before, it showed the same badge as an MP4. The table and the queue now read one list of formats, so they cannot disagree again. The table also lists `.m4v` and `.3gp`, which DepoAudio already opened.
+- **Clear all says when it could not read your transcripts.** If the app could not read its own storage, Clear all reported success while saved transcripts and bookmarks stayed on the computer. It now says they were not removed.
+- **Import a backup waits for conversions.** Importing during a conversion led to a reload that dropped the rest of the queue. Import is now unavailable while files are converting, the same as Clear all.
+- **A stalled or cancelled Scan no longer affects the next file.** A late cancel could stop the next file's scan and report that it couldn't be analyzed.
 - **SGMCA conversions refuse to drop, add, delay or move audio, and say what a crashed recording left out.** An SGMCA output made from an SGMCA source must now hold exactly the source's samples, and each recording session exactly its own; an SGMCA output of any other source must hold exactly the samples of the source (read from a PCM WAV's data chunk, or counted by decoding the source once before converting; a source at another rate than 48 kHz may come out one sample longer from rounding, never shorter); otherwise the output is removed and the message gives both counts. A last 20 ms Opus frame that is only partly audio is kept on FFmpeg 6.1 and 8.0. Mix to Stereo without Normalize Volume added a limiter that delayed every sample by 5 ms and cut the last 5 ms, in every output format, while the export record said the timeline was kept; the limiter now compensates its look-ahead (`latency=1`), and a conversion chain with any filter not measured to keep the audio in place is refused, in every format. M4A made from a Direct Audio SGMCA file started 312 samples (6.5 ms) late with a lead-in, because FFmpeg read the sessions' concat script as starting before zero; the input is now moved back by exactly that pre-skip, and a test checks the position of clicks in every output format and mode. A page timestamp that ends before its audio on any page but a session's last (end-of-stream) page is refused: FFmpeg would play those samples, so every later session would be late and the end lost while the sample counts still matched. Trim Leading Silence is refused on an SGMCA file with more than one recording session, because the sessions' boundaries and start times could no longer be placed in the output. A second Ogg stream inside a recording session is refused instead of being skipped without a word. When the last session of a still-recording or crashed file, or bytes at its end, are not read, the queue now says so before converting ("The last session (3) could not be read: its header says 0 bytes. 12.3 MB after it were not read.") and the export record keeps the same facts in `source.sgmca.unreadBytes` and `omittedSegments`.
 - **SGMCA reading no longer drops later sessions, or refuses files CATalyst is said to accept. (Preview)** A segment whose length was 0 or stopped short of its pages, followed by another session, used to end the walk there: the later sessions were silently left out of conversions and their export records. DepoAudio now refuses such a file and names the bytes. A newest session that held only its first header pages (the normal state just after recording starts) made the whole file fail; it is now left out with a note, and the earlier sessions are read. A segment header's version and kind, which the notes say CATalyst does not check, and a different Opus output gain on a later session, are now named in a note instead of refused. A page timestamp that jumps past its audio, or overflows, is refused instead of being taken as the session's length, and a file whose sessions hold no samples gets DepoAudio's own message instead of FFmpeg's. The two sample files from the owner's notes (synthetic tones made by the owner's tool, not by CATalyst) are now committed and tested.
 - **SGMCA outputs always carry a start time CATalyst can read, and keep every source sample.** A source segment whose start text did not parse was copied unchanged and passed the self-check; such an output now takes the time of conversion, and the export record says why. The header holds whole seconds, so a BWF start between two seconds is written as the whole second at or before the first sample, and every source sample is kept: the export record gives the fraction in a new `output.sgmca.startOffsetMs` field and in the note ("CATalyst stores whole seconds; this recording's first sample is 0.42 s after the time written."). No source audio is ever left out to make the time round; the writer refuses any plan that would. The library slicer cuts exactly where it is asked, writes the whole second at or before the cut, and reports the fraction the same way.
@@ -156,7 +157,7 @@ A short summary for court reporters, scopists and agencies. The detailed entries
 - **Local data is not encrypted by DepoAudio.** The library, settings, saved transcripts and backup files rely on the operating system's full-disk encryption, which Settings → Your data asks you to turn on (`SECURITY.md`, `docs/LOCAL-DATA.md`).
 - **No Rust advisory exception is configured.** Tauri 2.12 removes the five unmaintained `unic-*` crates, and updated `plist`, `quick-xml`, `rustls` 0.23.46, `rustls-webpki` 0.103.17, `tokio` 1.54.1 and `zip` 9.4.1 (through the updater plugin) resolve the advisories published since 1.0.2. CI checks advisories on every change and weekly.
 - **DepoAudio no longer uses chrono**, which RustSec lists as unmaintained (`RUSTSEC-2026-0543`). Timestamps now come from the `time` crate, and export records, backups, Library cases and session dates are written exactly as before. No advisory exception was needed.
-- **Releases go through a fail-closed, one-person publication path.** A build only ever makes a private draft. Publishing needs a fully closed release gate, a 24-hour cancellation window that administrators cannot skip, protected release tags, and a signed release tag from the release owner at the exact source commit. Installers are inventoried after extraction, and each release carries per-platform SHA-256 checksums, third-party notices, SBOMs and the corresponding source for the macOS FFmpeg build.
+- **Releases go through a fail-closed, one-person publication path.** A build only ever makes a private draft. Publishing needs a fully closed release gate, protected release tags, and a signed release tag from the release owner at the exact source commit. Installers are inventoried after extraction, and each release carries per-platform SHA-256 checksums, third-party notices, SBOMs and the corresponding source for the macOS FFmpeg build.
 - **CI scans the full history for committed secrets** on every pull request, push to `main` and weekly run.
 - **Security reporting goes to the DepoStack repository.** `SECURITY.md` points to the DepoStack repository, public issues no longer ask for vulnerability details, optional update traffic is distinguished from local recording processing, and two incident runbooks cover a bad release and lost or compromised signing keys.
 

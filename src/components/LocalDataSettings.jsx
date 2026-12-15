@@ -176,6 +176,7 @@ export default function LocalDataSettings({
       const webResult = clearWebData(webStorage())
       const warnings = [
         result?.warning,
+        webResult.unreadable ? 'Transcripts and bookmarks could not be read, so they were not removed.' : '',
         webResult.failed > 0 ? `${plural(webResult.failed, 'stored item')} could not be removed.` : '',
       ]
         .filter(Boolean)
@@ -300,6 +301,11 @@ export default function LocalDataSettings({
                 Adds the cases, transcripts and bookmarks from a DepoAudio backup. Nothing you have now is removed or
                 replaced. Transcripts follow the track&apos;s file location, so they appear when the files are in the
                 same place.
+                {conversionActive && (
+                  <span className="mt-1 block text-foreground">
+                    Import is not available while files are converting. Wait for them to finish or cancel them.
+                  </span>
+                )}
               </span>
             </div>
             <Button
@@ -307,7 +313,7 @@ export default function LocalDataSettings({
               variant="outline"
               className="shrink-0"
               onClick={importBackup}
-              disabled={!!busy}
+              disabled={!!busy || conversionActive}
               aria-label="Import a backup"
             >
               <Upload size={12} /> Import…

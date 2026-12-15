@@ -72,14 +72,15 @@ export function summarizeWebData(storage) {
 }
 
 // Remove every DepoAudio key. Keys DepoAudio did not write are left alone.
+// `unreadable` means nothing could be listed, so nothing was removed.
 export function clearWebData(storage) {
   const result = { removed: 0, failed: 0 }
-  if (!storage) return result
+  if (!storage) return { ...result, unreadable: true }
   let keys
   try {
     keys = keysOf(storage).filter(isDepoAudioKey)
   } catch {
-    return result
+    return { ...result, unreadable: true }
   }
   for (const key of keys) {
     try {

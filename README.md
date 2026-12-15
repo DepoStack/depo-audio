@@ -70,7 +70,7 @@
 
 <p align="center"><a href="https://github.com/DepoStack/depo-audio/releases/latest"><b>Get the latest release</b></a></p>
 
-> Code signing, notarization and signed updater artifacts are enabled only when their credentials are configured. v1.2.0 is planned to ship unsigned, so macOS and Windows will warn the first time you open it, and it has no in-app updates: install each new version over the old one. Check each published release's notes for its signing and update state before installing.
+> Code signing, notarization and signed updater artifacts are enabled only when their credentials are configured. v1.2.0 is planned to ship unsigned, so macOS and Windows will warn the first time you open it, and later versions can be installed from inside the app. Check each published release's notes for its signing and update state before installing.
 
 ### Opening an unsigned build
 
@@ -211,7 +211,7 @@ to its next stop yourself. The Convert presets are named for those stops.
 ### General
 
 - **Dark and light** themes (system-aware), with the bundled Archivo and Fragment Mono typefaces. No font is fetched from the network.
-- **Updates**: v1.0.2 cannot update itself, so install v1.2.0 by downloading it. Later versions can always be downloaded from GitHub Releases. DepoAudio installs an update itself only from a release that carries a verified update signature.
+- **Updates**: v1.0.2 cannot update itself, so install v1.2.0 by downloading it. From v1.2.0 on, DepoAudio checks for a newer version when it opens, and you choose when to install it. Every version can also be downloaded from GitHub Releases. DepoAudio installs an update itself only from a release that carries a verified update signature.
 
 ## ✦ Supported formats
 

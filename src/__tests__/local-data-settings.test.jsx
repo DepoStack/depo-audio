@@ -185,7 +185,15 @@ describe('Local data settings', () => {
     renderPanel({ conversionActive: true })
 
     expect(await screen.findByRole('button', { name: 'Clear all DepoAudio data…' })).toBeDisabled()
-    expect(screen.getByText(/not available while files are converting/i)).toBeVisible()
+    expect(screen.getByText(/clear all is not available while files are converting/i)).toBeVisible()
+  })
+
+  it('keeps Import unavailable while files are converting', async () => {
+    mockBackend()
+    renderPanel({ conversionActive: true })
+
+    expect(await screen.findByRole('button', { name: 'Import a backup' })).toBeDisabled()
+    expect(screen.getByText(/import is not available while files are converting/i)).toBeVisible()
   })
 
   it('shows the refusal when the app is still converting at the moment of clearing', async () => {
@@ -242,5 +250,23 @@ describe('Local data settings', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('prefs.json')
     expect(reloadApp).not.toHaveBeenCalled()
     expect(onReloadNeeded).toHaveBeenCalled()
+  })
+
+  it('says when stored transcripts could not be read for clearing, and does not reload', async () => {
+    mockBackend({ local_data_clear_cmd: () => ({ removed: 2 }) })
+    const { reloadApp } = renderPanel()
+    fireEvent.click(await screen.findByRole('button', { name: 'Clear all DepoAudio data…' }))
+    const blocked = vi.spyOn(Storage.prototype, 'key').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    try {
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Clear all data' }))
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent('Some DepoAudio data was not cleared.')
+      expect(alert).toHaveTextContent(/transcripts and bookmarks could not be read/i)
+      expect(reloadApp).not.toHaveBeenCalled()
+    } finally {
+      blocked.mockRestore()
+    }
   })
 })

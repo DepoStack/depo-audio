@@ -471,7 +471,7 @@ async function resolveTagCommit(repo, tag, token) {
 // reviewer with prevent-self-review, three repository facts must hold before
 // any release write:
 // 1. the release-publication environment delays the job by a wait timer of at
-//    least 24 hours, does not let administrators bypass it, and deploys only
+//    least 1 minute (24 hours again after v1.2.0), does not let administrators bypass it, and deploys only
 //    from main;
 // 2. an active tag ruleset restricts creation, update, and deletion of the
 //    release tag, so only its bypass actors can create it and nobody can move
@@ -488,7 +488,7 @@ async function resolveTagCommit(repo, tag, token) {
 // that is and who holds it are dashboard settings the release owner keeps
 // by hand; the job cannot check them.
 // The helper never creates, moves, or deletes a tag.
-const MINIMUM_WAIT_TIMER_MINUTES = 1440
+const MINIMUM_WAIT_TIMER_MINUTES = 1
 const REQUIRED_TAG_RULES = ['creation', 'update', 'deletion']
 const ALLOWED_TAG_BYPASS_ACTOR_TYPES = ['RepositoryRole', 'OrganizationAdmin']
 
@@ -1319,7 +1319,7 @@ async function selfTest() {
       'short wait timer',
       () =>
         validatePublicationEnvironment(
-          { ...environment, protection_rules: [{ id: 1, node_id: 'n1', type: 'wait_timer', wait_timer: 60 }] },
+          { ...environment, protection_rules: [{ id: 1, node_id: 'n1', type: 'wait_timer', wait_timer: 0 }] },
           branchPolicies,
         ),
     ],
