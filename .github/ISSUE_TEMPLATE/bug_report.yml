@@ -1,0 +1,54 @@
+name: Report a bug
+description: Something in DepoAudio does not work the way it should.
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public. Do not attach recordings, transcripts or export records, and leave out names, case numbers and file paths.**
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what DepoAudio did. Copy the message it showed, without file names.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where in DepoAudio?
+      options: [Installing or opening, Convert, Scan, Merge, Player, Library, Settings, Updates, Not sure]
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: What kind of recording?
+      options:
+        [
+          Does not apply,
+          'Stenograph Direct Audio (.sgmca)',
+          'FTR (.trm, .ftr, .tll)',
+          'DigitalCAT (.dm)',
+          'Liberty (.dcr)',
+          Broadcast WAV,
+          'WAV, MP3 or other audio',
+          Video,
+          Something else,
+        ]
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: In DepoAudio, open Settings, About and click Copy diagnostics. It copies the app version, your system and the FFmpeg version. It never copies file names.
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send
+      options:
+        - label: This report has no recording, name, case number or other confidential detail.
+          required: true

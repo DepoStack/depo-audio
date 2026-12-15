@@ -1,10 +1,13 @@
+# Routine version updates are off (limit 0). They could not pass CI, because
+# Dependabot cannot regenerate the license files; updates are done in one batch
+# a month. Security updates ignore this limit and still open pull requests.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     groups:
       react-core:
         patterns:
@@ -45,7 +48,7 @@ updates:
     directory: /src-tauri
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - dependencies
 
@@ -53,6 +56,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 0
     labels:
       - ci

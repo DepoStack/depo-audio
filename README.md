@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://depoaudio.com"><img src="https://img.shields.io/badge/website-depoaudio.com-E8A33A?style=flat-square&labelColor=20182A" alt="Website: depoaudio.com"></a>
-  <a href="https://github.com/DepoStack/depo-audio/releases/latest"><img src="https://img.shields.io/badge/release-1.0.2-E8A33A?style=flat-square&labelColor=20182A" alt="Published release: 1.0.2"></a>
+  <a href="https://github.com/DepoStack/depo-audio/releases/latest"><img src="https://img.shields.io/github/v/release/DepoStack/depo-audio?style=flat-square&color=E8A33A&labelColor=20182A&label=release" alt="Newest published release"></a>
   <img src="https://img.shields.io/badge/runs_on-macOS_and_Windows-3E2A4E?style=flat-square&labelColor=20182A" alt="Runs on macOS and Windows">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3E2A4E?style=flat-square&labelColor=20182A" alt="License: MIT"></a>
   <a href="https://github.com/DepoStack/depo-audio/actions/workflows/ci.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
@@ -28,12 +28,8 @@
 
 ---
 
-> **Release truth:** the download link serves published v1.0.2, the latest
-> public release. This branch prepares unpublished v1.2.0, which replaces the
-> never-published v1.1.0. v1.2.0 is not downloadable until published: its
-> private candidate, installers, approvals and public release must first be
-> independently verified
-> ([`docs/V1.2.0-RELEASE-CANDIDATE.md`](docs/V1.2.0-RELEASE-CANDIDATE.md)).
+> **Download:** the link above always opens the newest published release.
+> v1.2.0 is the first public release since v1.0.2.
 
 ## Highlights
 
