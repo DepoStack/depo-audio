@@ -28,8 +28,8 @@
 
 ---
 
-> **Download:** the link above always opens the newest published release.
-> v1.2.0 is the first public release since v1.0.2.
+> **Download:** the link above opens the newest published release. If the
+> Releases page is empty, v1.2.0 is still in its final checks.
 
 ## Highlights
 
