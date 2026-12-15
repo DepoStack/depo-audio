@@ -643,7 +643,7 @@ export default function SettingsPanel({
                     <NumberField
                       label="Processing timeout"
                       unit="seconds"
-                      hint="Max time allowed per file before canceling"
+                      hint="Stops a file that takes longer than this. A recording always gets at least its own length."
                       value={ffmpegTimeout}
                       setValue={setFfmpegTimeout}
                       min={60}
