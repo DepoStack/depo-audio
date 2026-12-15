@@ -122,7 +122,7 @@ export default function ComparePlayer({
       />
 
       {/* A/B toggle */}
-      <div role="group" aria-label="Listen to" className="flex gap-0.5 bg-secondary rounded-md p-0.5 self-center">
+      <div role="group" aria-label="Listen to" className="flex gap-0.5 bg-secondary rounded-full p-0.5 self-center">
         <Button
           variant="ghost"
           size="sm"
@@ -159,7 +159,7 @@ export default function ComparePlayer({
           {fmtTime(currentTime)}
         </span>
         <button
-          className="w-9 h-9 bg-secondary border border-foreground/60 text-foreground flex items-center justify-center shrink-0 transition-colors hover:border-foreground"
+          className="w-9 h-9 rounded-full bg-secondary border border-foreground/60 text-foreground flex items-center justify-center shrink-0 transition-colors hover:border-foreground"
           aria-label={playing ? 'Pause' : 'Play'}
           onClick={toggle}
         >
@@ -180,7 +180,7 @@ export default function ComparePlayer({
       </p>
       {note && <p className="type-small text-[hsl(var(--text2))] text-center">{note}</p>}
       {failed[activeSource] && (
-        <p role="alert" className="rounded border-l-[3px] border-l-destructive px-2 py-1.5 type-small text-destructive">
+        <p role="alert" className="rounded-md border-l-[3px] border-l-destructive px-2 py-1.5 type-small text-destructive">
           {activeSource === 'original'
             ? unavailableMessage
             : processedUnavailableMessage || `${processedLabel} can't be played here.`}

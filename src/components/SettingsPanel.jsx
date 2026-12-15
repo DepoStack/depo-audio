@@ -469,7 +469,7 @@ export default function SettingsPanel({
                 aria-pressed={section === id}
                 aria-current={section === id ? 'true' : undefined}
                 title={label}
-                className={`flex items-center gap-2.5 px-2.5 md:px-3 py-2 rounded-lg text-[12.5px] font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring ${
+                className={`flex items-center gap-2.5 px-2.5 md:px-3 py-2 rounded-full text-[12.5px] font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring ${
                   section === id
                     ? 'bg-secondary text-foreground ring-1 ring-inset ring-foreground'
                     : 'text-[hsl(var(--text2))] hover:bg-secondary/60'

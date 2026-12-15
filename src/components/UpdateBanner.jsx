@@ -58,7 +58,7 @@ export default function UpdateBanner({ updater }) {
             aria-valuemax={100}
             aria-valuenow={progress > 0 ? progressPercent : undefined}
             aria-valuetext={progress > 0 ? `${progressPercent}% downloaded` : 'Downloading update'}
-            className="ml-auto w-40 h-1.5 bg-border overflow-hidden"
+            className="ml-auto w-40 h-1.5 rounded-full bg-border overflow-hidden"
           >
             <div
               className={

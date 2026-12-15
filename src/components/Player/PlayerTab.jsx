@@ -794,7 +794,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
   }, [narrow, drawer])
 
   const iconButton =
-    'h-7 w-7 shrink-0 inline-flex items-center justify-center text-ink-2 transition-colors hover:bg-secondary hover:text-foreground'
+    'h-7 w-7 shrink-0 inline-flex items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-secondary hover:text-foreground'
   // The button that hides or shows a side pane (or closes its drawer).
   const paneToggle = side => {
     const name = PANE_NAMES[side].toLowerCase()
@@ -945,7 +945,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
           )}
           <div
             className={cn(
-              'grid items-center gap-4 border border-dashed px-4 py-4 transition-colors sm:grid-cols-[auto_minmax(0,1fr)_auto]',
+              'grid items-center gap-4 rounded-xl border border-dashed px-4 py-4 transition-colors sm:grid-cols-[auto_minmax(0,1fr)_auto]',
               dragOver ? 'border-foreground bg-secondary' : 'border-input bg-card',
             )}
             onDragOver={e => {
@@ -1071,7 +1071,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
             <div
               key={t.path}
               className={cn(
-                'group relative flex items-center gap-2 border-l-2 py-1 pl-1.5 pr-1 transition-colors',
+                'group relative flex items-center gap-2 rounded-md border-l-2 py-1 pl-1.5 pr-1 transition-colors',
                 activeTrack?.path === t.path
                   ? 'border-l-foreground bg-secondary'
                   : 'border-l-transparent hover:bg-secondary/50',
@@ -1130,7 +1130,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
                 </span>
               )}
               <button
-                className="absolute right-1 inline-flex h-6 w-6 items-center justify-center text-ink-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover:bg-secondary hover:text-destructive"
+                className="absolute right-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover:bg-secondary hover:text-destructive"
                 aria-label={`Remove ${t.name}`}
                 onClick={e => {
                   e.stopPropagation()
@@ -1201,7 +1201,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
                         }
                       />
                       <button
-                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-ink-2 transition-colors hover:bg-secondary hover:text-destructive"
+                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-secondary hover:text-destructive"
                         aria-label={`Remove bookmark at ${fmtTime(b.time)}`}
                         title="Remove bookmark"
                         onClick={() => setBookmarks(prev => prev.filter(x => x !== b))}
@@ -1437,7 +1437,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
             {/* Transport buttons */}
             <div className="flex items-center gap-1 shrink-0">
               <button
-                className="w-8 h-8 flex items-center justify-center text-ink-2 transition-colors hover:bg-secondary hover:text-foreground"
+                className="w-8 h-8 flex items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-secondary hover:text-foreground"
                 onClick={() => skip(-1)}
                 title="Previous track ( [ )"
                 aria-label="Previous track"
@@ -1445,7 +1445,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
                 <SkipBack size={15} fill="currentColor" />
               </button>
               <button
-                className="w-10 h-10 bg-primary text-primary-foreground flex items-center justify-center transition-colors hover:bg-gold-hi"
+                className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center transition-colors hover:bg-gold-hi"
                 onClick={toggle}
                 title={playing ? 'Pause (Space)' : 'Play (Space)'}
                 aria-label={playing ? 'Pause' : 'Play'}
@@ -1457,7 +1457,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
                 )}
               </button>
               <button
-                className="w-8 h-8 flex items-center justify-center text-ink-2 transition-colors hover:bg-secondary hover:text-foreground"
+                className="w-8 h-8 flex items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-secondary hover:text-foreground"
                 onClick={() => skip(1)}
                 title="Next track ( ] )"
                 aria-label="Next track"
@@ -1480,7 +1480,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
                   Playing above, so the pinned bar stays cheap (no second
                   decode) while still showing the loop band + position. */}
               <div
-                className="relative h-2 bg-border cursor-pointer overflow-hidden"
+                className="relative h-2 rounded-full bg-border cursor-pointer overflow-hidden"
                 role="slider"
                 aria-label="Seek"
                 aria-valuemin={0}
@@ -1541,7 +1541,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
                 <select
                   aria-label="Backstep on resume"
                   aria-describedby={backstepRuleId}
-                  className="h-7 border border-input bg-card px-1.5 type-small tabular-nums cursor-pointer"
+                  className="h-7 rounded-md border border-input bg-card px-1.5 type-small tabular-nums cursor-pointer"
                   value={backstep}
                   onChange={e => applyBackstep(loadBackstep(e.target.value))}
                 >
@@ -1557,7 +1557,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
                 <button
                   onClick={() => setLoopA(currentTime)}
                   className={cn(
-                    'h-7 px-2 type-small tabular-nums transition-colors',
+                    'h-7 rounded-full px-2 type-small tabular-nums transition-colors',
                     loopA != null
                       ? 'bg-secondary text-foreground ring-1 ring-inset ring-foreground'
                       : 'text-ink-2 hover:text-foreground',
@@ -1569,7 +1569,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
                 <button
                   onClick={() => setLoopB(currentTime)}
                   className={cn(
-                    'h-7 px-2 type-small tabular-nums transition-colors',
+                    'h-7 rounded-full px-2 type-small tabular-nums transition-colors',
                     loopB != null
                       ? 'bg-secondary text-foreground ring-1 ring-inset ring-foreground'
                       : 'text-ink-2 hover:text-foreground',
@@ -1592,7 +1592,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
                 )}
               </div>
               <button
-                className="w-8 h-8 flex items-center justify-center text-ink-2 transition-colors hover:bg-secondary hover:text-foreground"
+                className="w-8 h-8 flex items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-secondary hover:text-foreground"
                 title="Add bookmark at current position (B)"
                 aria-label="Add bookmark"
                 onClick={addBookmark}

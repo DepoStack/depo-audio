@@ -255,14 +255,14 @@ export default function App() {
 
         <TabsList
           aria-label="Main navigation"
-          className="app-navigation flex-col items-stretch gap-1 bg-transparent border-none rounded-none p-0 px-2 sm:px-3 h-auto"
+          className="app-navigation flex-col items-stretch gap-1 bg-transparent border-none p-0 px-2 sm:px-3 h-auto"
         >
           {NAV.map(({ id, label, Icon }, i) => (
             <TabsTrigger
               key={id}
               value={id}
               aria-label={label}
-              className="w-full justify-start gap-2.5 px-2.5 sm:px-3 py-2 rounded-lg"
+              className="w-full justify-start gap-2.5 px-2.5 sm:px-3 py-2"
             >
               <Icon size={16} aria-hidden="true" className="shrink-0" />
               <span className="hidden sm:inline">{label}</span>
@@ -273,7 +273,7 @@ export default function App() {
               )}
               <kbd
                 aria-hidden="true"
-                className="hidden sm:inline ml-auto type-label tabular-nums px-1.5 py-px rounded border border-border/70 bg-secondary/60 text-[hsl(var(--sub))]"
+                className="hidden sm:inline ml-auto type-label tabular-nums px-1.5 py-px rounded-sm border border-border/70 bg-secondary/60 text-[hsl(var(--sub))]"
               >
                 {i + 1}
               </kbd>
@@ -423,7 +423,7 @@ export default function App() {
               </div>
               <button
                 type="button"
-                className="rounded-sm p-1"
+                className="rounded-full p-1"
                 aria-label="Dismiss system warning"
                 onClick={() => setSystemError('')}
               >

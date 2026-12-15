@@ -546,7 +546,7 @@ export default function ConvertTab({
             aria-busy={queueLocked}
             // Dashed marks a live drop target only. Locked: a plain hairline,
             // ink 2, and the lock glyph in place of the waveform.
-            className={`recording-intake grid items-center gap-4 border p-4 transition-colors sm:grid-cols-[auto_minmax(0,1fr)_auto] ${
+            className={`recording-intake grid items-center gap-4 rounded-xl border p-4 transition-colors sm:grid-cols-[auto_minmax(0,1fr)_auto] ${
               queueLocked
                 ? 'border-border text-ink-2'
                 : dragOver
@@ -830,7 +830,7 @@ export default function ConvertTab({
                   <Label htmlFor="sample-rate">Sample rate</Label>
                   <select
                     id="sample-rate"
-                    className="h-8 w-full border border-input bg-card px-2 type-small cursor-pointer disabled:border-dashed disabled:text-ink-2"
+                    className="h-8 w-full rounded-md border border-input bg-card px-2 type-small cursor-pointer disabled:border-dashed disabled:text-ink-2"
                     value={effectiveOutputRate(formatOut, rate)}
                     disabled={formatOut in FIXED_OUTPUT_RATES}
                     title={
@@ -850,13 +850,13 @@ export default function ConvertTab({
                 {formatOut === 'mp3' && (
                   <div className="flex flex-col gap-1">
                     <Label>MP3 bitrate</Label>
-                    <div className="flex gap-0.5 bg-secondary p-0.5">
+                    <div className="flex gap-0.5 rounded-full bg-secondary p-0.5">
                       {MP3_BITRATES.map(b => (
                         <button
                           key={b.value}
                           title={b.desc}
                           aria-pressed={mp3Bitrate === b.value}
-                          className={`h-7 px-3 type-label cursor-pointer ${mp3Bitrate === b.value ? 'bg-card ring-1 ring-inset ring-foreground' : 'text-ink-2 hover:text-foreground'}`}
+                          className={`h-7 rounded-full px-3 type-label cursor-pointer ${mp3Bitrate === b.value ? 'bg-card ring-1 ring-inset ring-foreground' : 'text-ink-2 hover:text-foreground'}`}
                           onClick={() => setMp3Bitrate(b.value)}
                         >
                           {b.label}
@@ -1016,7 +1016,7 @@ export default function ConvertTab({
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={scanProgressPercent}
-                    className="w-full h-1 bg-border overflow-hidden"
+                    className="w-full h-1 rounded-full bg-border overflow-hidden"
                   >
                     <div
                       className="h-full bg-foreground transition-all motion-reduce:transition-none duration-300"
@@ -1096,7 +1096,7 @@ export default function ConvertTab({
                     <span className="inline-flex items-center gap-1" onClick={e => e.preventDefault()}>
                       <input
                         type="number"
-                        className="h-7 w-12 bg-transparent border border-input px-1 type-small tabular-nums text-center"
+                        className="h-7 w-12 rounded-md bg-transparent border border-input px-1 type-small tabular-nums text-center"
                         min="0.1"
                         max="5"
                         step="0.1"

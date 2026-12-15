@@ -1,9 +1,44 @@
-/* DepoStack brand fonts, bundled with the app (public/fonts, OFL licences beside
-   them) so nothing is fetched from the network. Same files and faces as
-   depo-stack src/styles/site.css: Archivo variable (weight 400-800, width
-   62-100%; italic 400-700, width 88-100%) for every UI and display word, and
-   Fragment Mono for real code only (paths, hashes, diagnostics, raw output). */
+/* Fonts bundled with the app (public/fonts, OFL licences beside them) so nothing
+   is fetched from the network. Figtree and Montserrat are Stone's faces, the same
+   latin files and faces as depo-stack src/styles/astryx/fonts.css. Archivo stays
+   only for the DepoStack wordmark in the credit, and Fragment Mono for figures
+   and real code. */
 
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 400;
+  font-display: fallback;
+  src: url('/fonts/figtree-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 600;
+  font-display: fallback;
+  src: url('/fonts/figtree-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 700;
+  font-display: fallback;
+  src: url('/fonts/figtree-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 600;
+  font-display: fallback;
+  src: url('/fonts/montserrat-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: fallback;
+  src: url('/fonts/montserrat-latin-700-normal.woff2') format('woff2');
+}
 @font-face {
   font-family: 'Archivo';
   font-style: normal;

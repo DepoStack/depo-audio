@@ -154,8 +154,8 @@ export default function Waveform({
 
       // Marker label
       if (marker.label) {
-        // Canvas cannot read CSS variables: the Archivo stack from design/tokens.json
-        ctx.font = '600 12px Archivo, "Archivo Fallback", system-ui, sans-serif'
+        // Canvas cannot read CSS variables: the Figtree stack from design/tokens.json
+        ctx.font = '600 12px Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
         ctx.fillStyle = resolveCanvasColor(marker.color, styles, markerColor)
         ctx.fillText(marker.label, x + 2, 12)
       }
@@ -180,7 +180,7 @@ export default function Waveform({
   return (
     <div
       ref={containerRef}
-      className={`w-full rounded overflow-hidden bg-secondary ${seekable ? 'cursor-pointer' : ''}`}
+      className={`w-full rounded-md overflow-hidden bg-secondary ${seekable ? 'cursor-pointer' : ''}`}
       style={{ height }}
       role={seekable ? 'slider' : 'img'}
       aria-label={seekable ? 'Audio waveform seek control' : 'Audio waveform'}
@@ -202,7 +202,7 @@ export default function Waveform({
         </div>
       ) : (
         <div className="flex items-center justify-center px-2" style={{ height }}>
-          <div className="w-full h-0.5 bg-foreground/20 overflow-hidden">
+          <div className="w-full h-0.5 rounded-full bg-foreground/20 overflow-hidden">
             <div
               className="h-full w-1/3 bg-foreground"
               style={{ animation: 'progress-pulse 1.2s ease-in-out infinite' }}

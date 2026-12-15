@@ -120,7 +120,7 @@ export default function ImportModal({ defaultLabels, existingCases, onDone, onCl
               type="button"
               disabled={saving}
               aria-label="Close import dialog"
-              className="rounded-sm p-1 text-[hsl(var(--sub))] hover:text-foreground transition-colors disabled:opacity-40"
+              className="rounded-full p-1 text-[hsl(var(--sub))] hover:text-foreground transition-colors disabled:opacity-40"
             >
               <X size={16} aria-hidden="true" />
             </button>
@@ -155,7 +155,7 @@ export default function ImportModal({ defaultLabels, existingCases, onDone, onCl
                   <button
                     type="button"
                     aria-label={`Remove ${basename(p)} from the import`}
-                    className="text-[hsl(var(--sub))] hover:text-destructive transition-colors shrink-0 ml-2 rounded-sm p-1"
+                    className="text-[hsl(var(--sub))] hover:text-destructive transition-colors shrink-0 ml-2 rounded-full p-1"
                     onClick={() => setSelectedFiles(f => f.filter((_, j) => j !== i))}
                   >
                     <X size={12} aria-hidden="true" />
@@ -171,12 +171,12 @@ export default function ImportModal({ defaultLabels, existingCases, onDone, onCl
           <legend className="type-label text-[hsl(var(--sub))]">Case name</legend>
           <div className="mt-1.5">
             {existingCases.length > 0 && (
-              <div role="group" aria-label="Case type" className="flex gap-0.5 bg-secondary rounded-md p-0.5 mb-2">
+              <div role="group" aria-label="Case type" className="flex gap-0.5 bg-secondary rounded-full p-0.5 mb-2">
                 <button
                   type="button"
                   aria-pressed={caseInputMode === 'existing'}
                   className={cn(
-                    'flex-1 px-3 py-1.5 rounded-md type-label transition-colors',
+                    'flex-1 px-3 py-1.5 rounded-full type-label transition-colors',
                     caseInputMode === 'existing'
                       ? 'bg-card text-foreground ring-1 ring-inset ring-foreground'
                       : 'text-[hsl(var(--sub))] hover:text-[hsl(var(--text2))]',
@@ -189,7 +189,7 @@ export default function ImportModal({ defaultLabels, existingCases, onDone, onCl
                   type="button"
                   aria-pressed={caseInputMode === 'new'}
                   className={cn(
-                    'flex-1 px-3 py-1.5 rounded-md type-label transition-colors',
+                    'flex-1 px-3 py-1.5 rounded-full type-label transition-colors',
                     caseInputMode === 'new'
                       ? 'bg-card text-foreground ring-1 ring-inset ring-foreground'
                       : 'text-[hsl(var(--sub))] hover:text-[hsl(var(--text2))]',
@@ -207,7 +207,7 @@ export default function ImportModal({ defaultLabels, existingCases, onDone, onCl
                 </Label>
                 <select
                   id="library-import-existing-case"
-                  className="flex h-8 w-full rounded-lg border border-border bg-card px-2.5 py-1.5 type-small text-foreground transition-colors focus:border-ring"
+                  className="flex h-8 w-full rounded-md border border-input bg-card px-2.5 py-1.5 type-small text-foreground transition-colors focus:border-ring"
                   value={caseName}
                   onChange={e => setCaseName(e.target.value)}
                 >
