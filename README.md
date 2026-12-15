@@ -10,7 +10,7 @@
   <a href="https://github.com/DepoStack/depo-audio/actions/workflows/ci.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/DepoStack/depo-audio/actions/workflows/codeql.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL Advanced"></a>
   <a href="https://github.com/DepoStack/depo-audio/actions/workflows/ffmpeg-windows.yml"><img src="https://github.com/DepoStack/depo-audio/actions/workflows/ffmpeg-windows.yml/badge.svg?branch=main" alt="Windows FFmpeg"></a>
-  <a href="https://github.com/DepoStack/depo-audio/releases/latest"><img src="https://img.shields.io/badge/release-1.0.2-6E4A9E?style=flat-square&logo=github&logoColor=white" alt="Published release: 1.0.2"></a>
+  <a href="https://github.com/DepoStack/depo-audio/releases/latest"><img src="https://img.shields.io/github/v/release/DepoStack/depo-audio?style=flat-square&color=6E4A9E&logo=github&logoColor=white&label=release" alt="Latest published release"></a>
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-6E4A9E?style=flat-square" alt="Platform: macOS and Windows">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2F9E44?style=flat-square" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/recordings-local-6E4A9E?style=flat-square" alt="Recordings stay local">
@@ -43,12 +43,11 @@
 
 ---
 
-> **Release truth:** the download link serves published v1.0.2, the latest
-> public release. This branch prepares unpublished v1.2.0, which replaces the
-> never-published v1.1.0. v1.2.0 is not downloadable until published: its
-> private candidate, installers, approvals and public release must first be
-> independently verified
-> ([`docs/V1.2.0-RELEASE-CANDIDATE.md`](docs/V1.2.0-RELEASE-CANDIDATE.md)).
+> **Download:** the link above always opens the newest published release, so
+> it never needs editing for a new version. v1.2.0 is the first public release
+> since v1.0.2 and replaces the never-published v1.0.3 and v1.1.0 candidates;
+> its release record is in
+> [`docs/V1.2.0-RELEASE-CANDIDATE.md`](docs/V1.2.0-RELEASE-CANDIDATE.md).
 
 ## ✦ Highlights
 
