@@ -8,8 +8,9 @@ name: Publish approved release
 # One person can complete it. Instead of a second required reviewer with
 # prevent-self-review, publication requires (docs/V<version>-RELEASE-CANDIDATE.md,
 # where <version> is package.json's version):
-# - the `release-publication` environment has a wait timer of at least 24 hours
-#   (1440 minutes) that administrators cannot bypass, and deploys only from
+# - the `release-publication` environment has a wait timer of at least 1 minute
+#   (24 hours again after v1.2.0; see DECISIONS.md)
+#   that administrators cannot bypass, and deploys only from
 #   `main`, so a dispatched run can be cancelled before anything is written;
 # - an active tag ruleset restricts creation, update, and deletion of `v*` tags;
 # - the release owner has pushed a signed annotated tag at the exact candidate
@@ -153,13 +154,13 @@ jobs:
             (.protection_rules | any(
               .type == "wait_timer" and
               (.wait_timer | type == "number") and
-              .wait_timer >= 1440
+              .wait_timer >= 1
             )) and
             .can_admins_bypass == false and
             .deployment_branch_policy.protected_branches == false and
             .deployment_branch_policy.custom_branch_policies == true
           ' <<<"$environment" >/dev/null || {
-            echo 'ERROR: release-publication must carry a wait timer of at least 1440 minutes, must not let administrators bypass it, and must use custom branch policies'
+            echo 'ERROR: release-publication must carry a wait timer of at least 1 minute, must not let administrators bypass it, and must use custom branch policies'
             exit 1
           }
           policies=$(curl \

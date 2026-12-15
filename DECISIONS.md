@@ -1,5 +1,16 @@
 # Decisions
 
+## 2026-12-15 v1.2.0 is rebuilt with in-app updates (owner)
+
+- The owner chose "Rebuild 1.2.0 with it" over releasing the finished build and starting updates with 1.2.1. This
+  replaces the 2026-11-25 decision to ship v1.2.0 without in-app updates.
+- The rebuild also fixes #290, #291, #301 and #302. The old draft, its install tests and the tag signed at `3d7c5c5`
+  are superseded.
+- v1.2.0 skips the 24-hour publication hold, because no DepoAudio release was public ("Skip it, publish tonight").
+  The `release-publication` wait timer and the checks that read it go from 1440 minutes to 1 for v1.2.0 only, then
+  back to 1440. The signed tag, asset digest, main-only and no-administrator-bypass checks stay.
+- 1.2.1 and later use the full 24-hour hold.
+
 ## 2026-11-24 Grill with docs (owner, docs only, nothing built)
 - DepoAudio stays free. Converting, improving, playing and organizing need no account.
 - DepoAudio stays a fully separate brand: no "by DepoStack" line on the app (changed 2026-12-12: the app keeps its "powered by DepoStack" credit, see below). depoaudio.com keeps one quiet made-by
