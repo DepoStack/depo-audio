@@ -28,8 +28,7 @@
 
 ---
 
-> **Download:** the link above opens the newest published release. If the
-> Releases page is empty, v1.2.0 is still in its final checks.
+> **Download:** the link above always opens the newest published release.
 
 ## Highlights
 
@@ -43,7 +42,7 @@
 - **Organizes every conversion into a case library.** Each output is auto-filed by case, and recordings can be pulled straight from installed court software.
 - **An export record beside every output.** `<output>.depoaudio.json` holds SHA-256 hashes of the source and output, the app version and the exact FFmpeg filters and encoder settings. The original recording is never changed.
 - **Recordings stay local.** Conversion, playback, analysis and cleanup run on your machine and audio is not uploaded. Optional update checks may use the network. No account or subscription is required.
-- **No AI in v1.2.0.** This version has no learned-model processing and does not install or download model files. Local AI is Planned for v2.
+- **No AI in v1.2.** This version has no learned-model processing and does not install or download model files. Local AI is Planned for v2.
 - **Releases pass a gated, manual path.** The build workflow only fills a private draft. Publication runs from a protected environment after the committed release gate binds the exact draft, assets and commits.
 
 ## Locked court formats
@@ -85,7 +84,7 @@ Case CATalyst records Direct Audio to an `.sgmca` file. DepoAudio converts it to
 
 <p align="center"><a href="https://github.com/DepoStack/depo-audio/releases/latest"><b>Get the latest release</b></a></p>
 
-> Code signing, notarization and signed updater artifacts are enabled only when their credentials are configured. v1.2.0 is planned to ship unsigned, so macOS and Windows will warn the first time you open it, and later versions can be installed from inside the app. Check each published release's notes for its signing and update state before installing.
+> Code signing, notarization and signed updater artifacts are enabled only when their credentials are configured. v1.2 ships unsigned, so macOS and Windows will warn the first time you open it, and later versions can be installed from inside the app. Check each published release's notes for its signing and update state before installing.
 
 ### Opening an unsigned build
 
@@ -230,7 +229,7 @@ to its next stop yourself. The Convert presets are named for those stops.
 ### General
 
 - **Dark and light** themes (system-aware), with the bundled Figtree, Montserrat and Fragment Mono typefaces. No font is fetched from the network.
-- **Updates**: v1.0.2 cannot update itself, so install v1.2.0 by downloading it. From v1.2.0 on, DepoAudio checks for a newer version when it opens, and you choose when to install it. Every version can also be downloaded from GitHub Releases. DepoAudio installs an update itself only from a release that carries a verified update signature.
+- **Updates**: v1.0.2 cannot update itself, so install the newest version by downloading it. From v1.2.0 on, DepoAudio checks for a newer version when it opens, and you choose when to install it. Every version can also be downloaded from GitHub Releases. DepoAudio installs an update itself only from a release that carries a verified update signature.
 
 ## Supported formats
 
@@ -299,7 +298,7 @@ SoundSync recorded.
 
 ## Learned-model boundary
 
-There is no AI or learned-model processing in v1.2.0; local AI is Planned for v2. The history of
+There is no AI or learned-model processing in v1.2; local AI is Planned for v2. The history of
 the withdrawn `models-v1` release, which v1.0.2 used, is in
 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md#historical-model-inventory-and-non-distribution-boundary).
 
@@ -455,7 +454,7 @@ state and asset-name uniqueness. The Tauri action runs in build-only mode with n
 or GitHub token, so it cannot replace release assets. Signing, notarization and updater signatures
 are enabled independently only when their complete credential sets are present.
 
-> **The build workflow never publishes.** Its last job requires the exact MSI, NSIS EXE, DMG, versioned universal app archive, inventories, source evidence, notices, SBOMs and toolchain record to remain on the same private draft. GitHub requires release-level token access even to read that draft, so that job's inline audit receives `contents: write`; the release contract rejects upload, edit, delete and publish commands in that job. It rejects `latest.json`; signed updater metadata belongs to a separate publication-approval step after exact-asset installation tests. Do not use GitHub's manual Publish button while any entry in the release gate (`docs/V<version>-RELEASE-GATE.json`, currently [`docs/V1.2.0-RELEASE-GATE.json`](docs/V1.2.0-RELEASE-GATE.json)) is open.
+> **The build workflow never publishes.** Its last job requires the exact MSI, NSIS EXE, DMG, versioned universal app archive, inventories, source evidence, notices, SBOMs and toolchain record to remain on the same private draft. GitHub requires release-level token access even to read that draft, so that job's inline audit receives `contents: write`; the release contract rejects upload, edit, delete and publish commands in that job. It rejects `latest.json`; signed updater metadata belongs to a separate publication-approval step after exact-asset installation tests. Do not use GitHub's manual Publish button while any entry in the release gate (`docs/V<version>-RELEASE-GATE.json`, currently [`docs/V1.2.1-RELEASE-GATE.json`](docs/V1.2.1-RELEASE-GATE.json)) is open.
 
 ### Release signing configuration (one-time)
 
@@ -492,14 +491,14 @@ reports as verified and whose tagger is the release owner email recorded in the 
 dashboard settings the release owner makes by hand. The workflow reads them back and fails before
 any release write. Who is on the tag ruleset's bypass list is the one setting the workflow cannot
 fully check. Follow the exact
-[candidate-to-publication runbook](docs/V1.2.0-RELEASE-CANDIDATE.md#exact-candidate-to-publication-sequence).
+[candidate-to-publication runbook](docs/V1.2.1-RELEASE-CANDIDATE.md#exact-candidate-to-publication-sequence).
 
 ## Docs
 
 - **Using DepoAudio:** [Changelog](CHANGELOG.md), [your local data](docs/LOCAL-DATA.md), [export record schema](docs/export-manifest.schema.json)
 - **Court formats:** [SGMCA](docs/SGMCA.md), [DCR](docs/DCR.md), [DigitalCAT / SoundSync `.dm`](docs/formats/dm.md)
 - **How it is built:** [capability and contract inventory](PARITY.md), [glossary](GLOSSARY.md), [decisions](DECISIONS.md), [packaged-app testing](docs/PACKAGED-APP-TESTING.md)
-- **Releasing:** [v1.2.0 release candidate](docs/V1.2.0-RELEASE-CANDIDATE.md), [release gate](docs/V1.2.0-RELEASE-GATE.json), [signing keys runbook](docs/RUNBOOK-SIGNING-KEYS.md), [bad release runbook](docs/RUNBOOK-BAD-RELEASE.md)
+- **Releasing:** [v1.2.1 release candidate](docs/V1.2.1-RELEASE-CANDIDATE.md), [release gate](docs/V1.2.1-RELEASE-GATE.json), [signing keys runbook](docs/RUNBOOK-SIGNING-KEYS.md), [bad release runbook](docs/RUNBOOK-BAD-RELEASE.md)
 - **Policy:** [security](SECURITY.md), [third-party licenses](THIRD_PARTY_LICENSES.md), [license](LICENSE)
 
 ## Project map

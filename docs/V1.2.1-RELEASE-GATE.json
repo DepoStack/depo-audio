@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "reviewedDate": "2026-12-15",
   "status": "NO-GO",
   "candidate": {
-    "tag": "v1.2.0",
+    "tag": "v1.2.1",
     "releaseId": null,
     "sourceCommit": null,
     "assetManifestSha256": null,
@@ -18,20 +18,20 @@
     {
       "id": "shipped-model-commercial-rights",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
-      "description": "v1.2.0 must ship zero learned models (local AI is planned for v2). CI can prove the zero-model build; the owner closes this after review. The separate decision about the public models-v1 release is the models-v1-distribution-decision blocker. No v1.2.0 evidence yet; the v1.0.3 and v1.1.0 run evidence is void.",
+      "description": "v1.2.1 must ship zero learned models (local AI is planned for v2). CI can prove the zero-model build; the owner closes this after review. The separate decision about the public models-v1 release is the models-v1-distribution-decision blocker. No v1.2.1 evidence yet; the v1.0.3 and v1.1.0 run evidence is void.",
       "evidenceNeeded": [
-        "From the v1.2.0 release run, retain the models:check result on the exact source commit and the four RELEASE-INVENTORY-*.json files showing every extracted installer (MSI, NSIS EXE, DMG, app archive) carries zero learned-model weights, no ONNX Runtime, and no model install or download path.",
-        "On an installed v1.2.0 app, confirm legacy app-data model files left by v1.0.2 are never loaded, are listed only in Settings -> Model files for deletion, and are removed by Clear all DepoAudio data.",
-        "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
+        "From the v1.2.1 release run, retain the models:check result on the exact source commit and the four RELEASE-INVENTORY-*.json files showing every extracted installer (MSI, NSIS EXE, DMG, app archive) carries zero learned-model weights, no ONNX Runtime, and no model install or download path.",
+        "On an installed v1.2.1 app, confirm legacy app-data model files left by v1.0.2 are never loaded, are listed only in Settings -> Model files for deletion, and are removed by Clear all DepoAudio data.",
+        "Add the v1.2.1 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.1 candidate is built)."
       ],
       "evidenceRefs": []
     },
     {
       "id": "models-v1-distribution-decision",
       "status": "closed",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
@@ -50,7 +50,7 @@
     {
       "id": "format-reader-interoperability-rights",
       "status": "closed",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
@@ -69,7 +69,7 @@
     {
       "id": "preview-format-real-recording-checks",
       "status": "closed",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
@@ -87,40 +87,40 @@
     {
       "id": "javascript-runtime-notices",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
-      "description": "JavaScript notice evidence for the exact v1.2.0 npm graph. The v1.1.0 run evidence is void. Needs fresh v1.2.0 run evidence and a named reviewer.",
+      "description": "JavaScript notice evidence for the exact v1.2.1 npm graph. The v1.1.0 run evidence is void. Needs fresh v1.2.1 run evidence and a named reviewer.",
       "evidenceNeeded": [
-        "From the v1.2.0 release run, retain the strict notices check (generate-javascript-notices.mjs --strict --check) on the exact source commit and the four RELEASE-INVENTORY-*.json files byte-binding COMPONENTS.json and THIRD-PARTY-NOTICES.html, with zero unresolved components.",
+        "From the v1.2.1 release run, retain the strict notices check (generate-javascript-notices.mjs --strict --check) on the exact source commit and the four RELEASE-INVENTORY-*.json files byte-binding COMPONENTS.json and THIRD-PARTY-NOTICES.html, with zero unresolved components.",
         "Confirm the emitted graph maps react-remove-scroll-bar imports to the DepoAudio compatibility module and distributes no bytes from react-remove-scroll-bar@2.3.8, and that the Tauri, tslib, Tailwind CSS and tailwindcss-animate notices are preserved.",
-        "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
+        "Add the v1.2.1 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.1 candidate is built)."
       ],
       "evidenceRefs": []
     },
     {
       "id": "macos-ffmpeg-rc2-evidence",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
-      "description": "macOS FFmpeg sidecar evidence for the v1.2.0 candidate. The v1.0.3 and v1.1.0 evidence does not carry over.",
+      "description": "macOS FFmpeg sidecar evidence for the v1.2.1 candidate. The v1.0.3 and v1.1.0 evidence does not carry over.",
       "evidenceNeeded": [
-        "From the v1.2.0 release run, retain the macOS job evidence that both universal sidecars build from the hash-pinned FFmpeg 7.1.5, LAME 3.100 and Opus 1.6.1 sources, reject GPL/nonfree configuration, link only to macOS system libraries, and pass native FTR decode, the decoders the Preview formats need, and every released encoder/filter check.",
+        "From the v1.2.1 release run, retain the macOS job evidence that both universal sidecars build from the hash-pinned FFmpeg 7.1.5, LAME 3.100 and Opus 1.6.1 sources, reject GPL/nonfree configuration, link only to macOS system libraries, and pass native FTR decode, the decoders the Preview formats need, and every released encoder/filter check.",
         "Extract both downloadable macOS containers (DMG and app archive) and verify byte-identical macOS inventories, matching source, configuration, toolchain, license and checksum evidence, and DepoAudio_1.2.0_third-party-source.tar.gz.",
-        "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
+        "Add the v1.2.1 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.1 candidate is built)."
       ],
       "evidenceRefs": []
     },
     {
       "id": "windows-ffmpeg-source-and-notices",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
-      "description": "Windows ffmpeg.exe and ffprobe.exe are now cross-compiled from the same pinned LGPL FFmpeg, LAME and Opus sources as macOS (#247). Needs fresh v1.2.0 candidate evidence and the owner's legal review of the notices and source archive.",
+      "description": "Windows ffmpeg.exe and ffprobe.exe are now cross-compiled from the same pinned LGPL FFmpeg, LAME and Opus sources as macOS (#247). Needs fresh v1.2.1 candidate evidence and the owner's legal review of the notices and source archive.",
       "evidenceNeeded": [
-        "Extract the v1.2.0 MSI and NSIS payloads and match the packaged ffmpeg.exe and ffprobe.exe to the hashes in that run's SHA256SUMS-ffmpeg-windows.txt.",
+        "Extract the v1.2.1 MSI and NSIS payloads and match the packaged ffmpeg.exe and ffprobe.exe to the hashes in that run's SHA256SUMS-ffmpeg-windows.txt.",
         "Confirm the third-party source archive carries build-ffmpeg-windows.sh, notices/windows/SOURCE.txt and notices/windows/BUILD-CONFIGURATION.txt for the same FFmpeg, LAME and Opus sources.",
         "Owner legal review of the Windows notices (FFmpeg LGPL, LAME, Opus, MinGW-w64 and the GCC runtime library exception) and of the corresponding-source delivery.",
-        "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs."
+        "Add the v1.2.1 release run URL and the exact log lines relied on to evidenceRefs."
       ],
       "evidenceRefs": [
         "Owner decision 2026-11-25 (Andrew Mayes, release owner): replace the BtbN Windows binaries with ffmpeg.exe and ffprobe.exe built in CI from the same hash-pinned FFmpeg 7.1.5, LAME 3.100 and Opus 1.6.1 sources as macOS, and ship those sources in the release's third-party source archive. Draft 457735527 (BtbN payload) is superseded once that build lands; a new private draft is needed."
@@ -129,13 +129,13 @@
     {
       "id": "webview2-final-installer-evidence",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
-      "description": "The installers download Microsoft's WebView2 bootstrapper at install time and carry no Microsoft binaries (#247, owner decision 2026-11-25). Needs fresh v1.2.0 evidence that neither installer carries one and that the download works on Windows 10.",
+      "description": "The installers download Microsoft's WebView2 bootstrapper at install time and carry no Microsoft binaries (#247, owner decision 2026-11-25). Needs fresh v1.2.1 evidence that neither installer carries one and that the download works on Windows 10.",
       "evidenceNeeded": [
-        "From the v1.2.0 run, retain WEBVIEW2-EVIDENCE-windows.json showing microsoftBinariesRedistributed false, no WebView2 file in either extracted payload or the MSI Binary table, and the MSI bootstrapper download action.",
+        "From the v1.2.1 run, retain WEBVIEW2-EVIDENCE-windows.json showing microsoftBinariesRedistributed false, no WebView2 file in either extracted payload or the MSI Binary table, and the MSI bootstrapper download action.",
         "Install on a clean Windows 10 machine without WebView2 and confirm the installer downloads it and DepoAudio opens.",
-        "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs."
+        "Add the v1.2.1 release run URL and the exact log lines relied on to evidenceRefs."
       ],
       "evidenceRefs": [
         "Owner decision 2026-11-25 (Andrew Mayes, release owner): do not embed the WebView2 offline installer. Switch the Windows installers to Tauri's downloadBootstrapper mode so no Microsoft runtime bytes are redistributed; a PC without WebView2 downloads it from Microsoft during install. This replaces the offline-installer evidence and the redistribution-terms review; the evidence script and release contract change with it, and draft 457735527 is superseded."
@@ -144,40 +144,40 @@
     {
       "id": "synthetic-ftr-packaged-decode",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
-      "description": "Packaged FTR decode evidence for the v1.2.0 candidate. Earlier run references must not be reused.",
+      "description": "Packaged FTR decode evidence for the v1.2.1 candidate. Earlier run references must not be reused.",
       "evidenceNeeded": [
-        "From the v1.2.0 release run, prove the exact macOS and Windows sidecars and installer payloads normally decode the deterministic synthetic 440 Hz FTR-tagged fixture generated by scripts/ftr-smoke-fixture.mjs, and that the container and .dm smoke fixtures pass.",
-        "Confirm from the four v1.2.0 inventories that the generated fixtures and every derived smoke-test output are absent from all installers, release assets and retained public artifacts.",
-        "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
+        "From the v1.2.1 release run, prove the exact macOS and Windows sidecars and installer payloads normally decode the deterministic synthetic 440 Hz FTR-tagged fixture generated by scripts/ftr-smoke-fixture.mjs, and that the container and .dm smoke fixtures pass.",
+        "Confirm from the four v1.2.1 inventories that the generated fixtures and every derived smoke-test output are absent from all installers, release assets and retained public artifacts.",
+        "Add the v1.2.1 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.1 candidate is built)."
       ],
       "evidenceRefs": []
     },
     {
       "id": "packaged-install-and-upgrade-validation",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
       "description": "Clean-machine installs and upgrades from v1.0.2 on real macOS and Windows hardware. None of the work since v1.0.2 has run in an installed app.",
       "evidenceNeeded": [
-        "Reconcile the exact v1.2.0 MSI, NSIS EXE, DMG and app archive payloads against the binary contract, third-party ledger (including the bundled fonts), checksums and expected resource inventory.",
+        "Reconcile the exact v1.2.1 MSI, NSIS EXE, DMG and app archive payloads against the binary contract, third-party ledger (including the bundled fonts), checksums and expected resource inventory.",
         "Clean machines: install and start both Windows installers on clean Windows 10 and 11 x64 systems without WebView2, and start both macOS deliverables on macOS 13.3+ on Apple Silicon and Intel. Record what an unsigned build shows (Gatekeeper and SmartScreen prompts) and the steps a user takes past them.",
         "Upgrade: upgrade an existing v1.0.2 installation through MSI, NSIS and macOS paths, and confirm the library, preferences, saved transcripts and bookmarks survive, old bundled model resources are gone, and legacy app-data model files are shown only for deletion.",
         "On the installed apps, exercise conversion with its export record and BWF start time on the release sidecars, the three-pane Player with transcript proofing, the listening mix and playback keys, Compare with original, Reveal in folder and Open in Player, Scan suggestions, Library re-export confirmation, Settings scrolling, Your data backup/import/clear, Copy diagnostics, the bundled Figtree, Montserrat, Fragment Mono and Archivo fonts rendering offline, and legacy-model deletion.",
-        "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
+        "Add the v1.2.1 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.1 candidate is built)."
       ],
       "evidenceRefs": []
     },
     {
       "id": "signing-notarization-and-updater-decision",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
-      "description": "Owner decision recorded for v1.2.0: macOS and Windows code signing are off, so the candidate is built unsigned (ad-hoc macOS signature, unsigned Windows installers, no notarization). Closure is owner-only: record the publication decision for each unavailable protection (Authenticode, Apple signing, notarization, Gatekeeper, SmartScreen) and what users are told. The in-app updater is the separate updater-keys-or-unavailable blocker.",
+      "description": "Owner decision recorded for v1.2.1: macOS and Windows code signing are off, so the candidate is built unsigned (ad-hoc macOS signature, unsigned Windows installers, no notarization). Closure is owner-only: record the publication decision for each unavailable protection (Authenticode, Apple signing, notarization, Gatekeeper, SmartScreen) and what users are told. The in-app updater is the separate updater-keys-or-unavailable blocker.",
       "evidenceNeeded": [
-        "From the v1.2.0 release.yml run log, retain the 'Detect signing configuration' notices for Apple and Windows signing, and confirm 'Build unsigned macOS packages' ran and the signed build steps were skipped.",
-        "Verify Authenticode, Apple signing, notarization, Gatekeeper, SmartScreen on the downloaded v1.2.0 assets, or record an explicit owner publication decision for each unavailable protection (expected: all unavailable for v1.2.0).",
+        "From the v1.2.1 release.yml run log, retain the 'Detect signing configuration' notices for Apple and Windows signing, and confirm 'Build unsigned macOS packages' ran and the signed build steps were skipped.",
+        "Verify Authenticode, Apple signing, notarization, Gatekeeper, SmartScreen on the downloaded v1.2.1 assets, or record an explicit owner publication decision for each unavailable protection (expected: all unavailable for v1.2.1).",
         "Confirm the README and release notes tell users the installers are unsigned and how to open them, without claiming any platform protection."
       ],
       "evidenceRefs": [
@@ -187,14 +187,14 @@
     {
       "id": "updater-keys-or-unavailable",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
-      "description": "The release workflow detects the updater secrets at build time; the owner may or may not set them before the v1.2.0 build. Either outcome is acceptable once recorded. v1.0.2 has no in-app updater, so v1.2.0 users cannot receive v1.2.0 itself through it either way.",
+      "description": "The release workflow detects the updater secrets at build time; the owner may or may not set them before the v1.2.1 build. Either outcome is acceptable once recorded. v1.0.2 has no in-app updater, so v1.2.1 users cannot receive v1.2.1 itself through it either way.",
       "evidenceNeeded": [
-        "From the v1.2.0 run log, retain the 'Detect signing configuration' updater output (updater=true or the 'Updater signing secrets absent' notice).",
+        "From the v1.2.1 run log, retain the 'Detect signing configuration' updater output (updater=true or the 'Updater signing secrets absent' notice).",
         "If updater=true: confirm 'Verify updater signing key pair' ran, the private draft carries exactly the three updater signatures (DepoAudio_1.2.0_universal.app.tar.gz.sig, DepoAudio_1.2.0_x64_en-US.msi.sig, DepoAudio_1.2.0_x64-setup.exe.sig) and no latest.json, and set candidate.updater to 'signed' with candidate.updaterPublicKey equal to the TAURI_UPDATER_PUBLIC_KEY value.",
         "If the secrets were absent: confirm the draft has no .sig asset and no latest.json, set candidate.updater to 'unavailable' with updaterPublicKey null, and keep the README saying in-app updates are unavailable for this release.",
-        "Add the v1.2.0 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.0 candidate is built)."
+        "Add the v1.2.1 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.1 candidate is built)."
       ],
       "evidenceRefs": [
         "Owner decision 2026-12-15 (Andrew Mayes, release owner): rebuild v1.2.0 with in-app updates. This replaces his 2026-11-25 decision to ship without them."
@@ -203,19 +203,19 @@
     {
       "id": "rust-advisory-exception-acceptance",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
-      "description": "v1.2.0 is built from main with no deny.toml advisory exception (ignore = []). Since v1.1.0 was prepared, cookie moved to 0.18.3 for a new advisory against 0.18.2 (#221). RUSTSEC-2026-0543 (chrono) stays cleared by removing chrono, with the owner's bounded fallback exception (remove by 2027-03-31) unused.",
+      "description": "v1.2.1 is built from main with no deny.toml advisory exception (ignore = []). Since v1.1.0 was prepared, cookie moved to 0.18.3 for a new advisory against 0.18.2 (#221). RUSTSEC-2026-0543 (chrono) stays cleared by removing chrono, with the owner's bounded fallback exception (remove by 2027-03-31) unused.",
       "evidenceNeeded": [
-        "Release owner sign-off that the v1.0.3 and v1.1.0 candidates are superseded and that v1.2.0 is built from main with no advisory exception.",
-        "At publication time, rerun cargo deny check advisories against the exact v1.2.0 candidate source commit and retain the result; any advisory without a recorded owner acceptance blocks publication."
+        "Release owner sign-off that the v1.0.3 and v1.1.0 candidates are superseded and that v1.2.1 is built from main with no advisory exception.",
+        "At publication time, rerun cargo deny check advisories against the exact v1.2.1 candidate source commit and retain the result; any advisory without a recorded owner acceptance blocks publication."
       ],
       "evidenceRefs": []
     },
     {
       "id": "codec-patent-review",
       "status": "closed",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
       "closedDate": "2026-12-13",
       "closedBy": "Andrew Mayes (release owner)",
@@ -231,9 +231,9 @@
     {
       "id": "bundled-fonts-ofl-ledger",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
-      "description": "v1.2.0 is the first published release to bundle third-party fonts: Figtree, Montserrat, Fragment Mono and Archivo (SIL Open Font License 1.1) in public/fonts, compiled into the app. They are recorded in THIRD_PARTY_LICENSES.md and listed, with their copyright lines and OFL texts, in the bundled third-party notices, but need an owner licence and distribution decision.",
+      "description": "v1.2.1 is the first published release to bundle third-party fonts: Figtree, Montserrat, Fragment Mono and Archivo (SIL Open Font License 1.1) in public/fonts, compiled into the app. They are recorded in THIRD_PARTY_LICENSES.md and listed, with their copyright lines and OFL texts, in the bundled third-party notices, but need an owner licence and distribution decision.",
       "evidenceNeeded": [
         "Record the release owner's licence and distribution decision for Figtree and Montserrat, added with the Stone look on 2026-12-15. The 2026-11-25 decision covers Archivo and Fragment Mono only."
       ],
@@ -248,13 +248,13 @@
     {
       "id": "release-publication-environment-and-tag-ruleset",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
       "description": "The publish job has never run, so the GitHub settings it depends on have not been confirmed by a run. Repository YAML cannot set them.",
       "evidenceNeeded": [
         "Environment release-publication: a wait timer of at least 1440 minutes, administrator bypass turned off (can_admins_bypass false), and deployment limited to the single branch main. Retain a screenshot or API read-back with the date.",
         "An active tag ruleset including refs/tags/v* with Restrict creations, Restrict updates and Restrict deletions on, and only the release owner on the bypass list. Retain the ruleset id and read-back.",
-        "Retain the inspect run (operation=inspect, confirmation 'INSPECT v1.2.0') log showing the read-only checks passed.",
+        "Retain the inspect run (operation=inspect, confirmation 'INSPECT v1.2.1') log showing the read-only checks passed.",
         "Confirm no v1.0.3 or v1.1.0 draft release remains. Recorded 2026-11-24: the releases listing through the owner's GitHub connection lists only v1.0.0, v1.0.1, v1.0.2 and models-v1 (all published). The same connection listed the v1.1.0, v1.0.3, v1.0.3-rc.1 and two v1.0.3 build drafts on 2026-11-22 before delete-draft.yml removed them, so it does see drafts. Owner to confirm on the Releases page."
       ],
       "evidenceRefs": []
@@ -262,23 +262,23 @@
     {
       "id": "signed-release-tag",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
-      "description": "The v1.2.0 tag must be a signed annotated tag at the exact candidate source commit, by the release owner, created only after the candidate is built and recorded.",
+      "description": "The v1.2.1 tag must be a signed annotated tag at the exact candidate source commit, by the release owner, created only after the candidate is built and recorded.",
       "evidenceNeeded": [
         "The release owner's SSH or GPG signing key is on their GitHub account, and candidate.releaseTaggerEmail is a verified email on that account.",
-        "Retain the output of 'git tag -v v1.2.0' and GitHub's verified status for the tag, and confirm the tag points at candidate.sourceCommit."
+        "Retain the output of 'git tag -v v1.2.1' and GitHub's verified status for the tag, and confirm the tag points at candidate.sourceCommit."
       ],
       "evidenceRefs": []
     },
     {
       "id": "publication-24h-hold",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
       "description": "Publication waits at least 24 hours after dispatch in the release-publication environment, with no administrator bypass, so the release can be cancelled before anything is written.",
       "evidenceNeeded": [
-        "Retain the publish run (confirmation 'PUBLISH v1.2.0') showing the wait timer ran its full length before the job started, and that the job's own environment-protection check passed.",
+        "Retain the publish run (confirmation 'PUBLISH v1.2.1') showing the wait timer ran its full length before the job started, and that the job's own environment-protection check passed.",
         "Record that nobody cancelled or bypassed the hold, and the UTC date the job ran (it must equal candidate.publicationDate)."
       ],
       "evidenceRefs": [
@@ -288,13 +288,13 @@
     {
       "id": "release-changelog-finalization",
       "status": "open",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "reviewedDate": "2026-12-15",
       "description": "Closes only in the approval commit, after every other blocker is closed.",
       "evidenceNeeded": [
-        "Replace the v1.2.0 Unpublished changelog marker with the approved publication date (equal to candidate.publicationDate) only after every other publication blocker is closed, without changing the frozen release-notes body.",
-        "Bind the release notes, source commit, installer inventories and downloadable asset checksums to the exact v1.2.0 publication candidate.",
-        "Check every frozen release-notes statement against the v1.2.0 run evidence before closing, including the Preview labels and the updater wording (updater-keys-or-unavailable). If any statement does not hold, change the notes and build a new candidate."
+        "Replace the v1.2.1 Unpublished changelog marker with the approved publication date (equal to candidate.publicationDate) only after every other publication blocker is closed, without changing the frozen release-notes body.",
+        "Bind the release notes, source commit, installer inventories and downloadable asset checksums to the exact v1.2.1 publication candidate.",
+        "Check every frozen release-notes statement against the v1.2.1 run evidence before closing, including the Preview labels and the updater wording (updater-keys-or-unavailable). If any statement does not hold, change the notes and build a new candidate."
       ],
       "evidenceRefs": []
     }

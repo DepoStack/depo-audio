@@ -2,7 +2,32 @@
 
 ## [Unreleased]
 
-## [1.2.0] - Unpublished
+## [1.2.1] - Unpublished
+
+### What this release includes
+
+- **A new look.** DepoAudio and its Windows installer match DepoStack: rounded controls and cards, clearer headings, and cool grey surfaces in light and dark mode.
+- **Less scrolling on Convert.** The page is about a third shorter at the normal window size.
+- **Long recordings finish.** Processing stopped after 5 minutes unless you had changed the limit in Settings. A recording now always gets at least its own length.
+
+**Installing**
+
+- If you have 1.2.0, DepoAudio offers this version when it opens, and you choose when to install. Versions before 1.2.0 cannot update themselves, so download this one.
+- This release is unsigned. Install it over your current version.
+- macOS: open DepoAudio once, click **Done**, then go to **System Settings → Privacy & Security** and click **Open Anyway** next to the DepoAudio message. Enter your password to confirm.
+- Windows: if **Windows protected your PC** appears, click **More info**, then **Run anyway**.
+
+### Changed
+
+- **Convert needs about a third less scrolling.** The steps sit beside the title, presets and formats show their names with one description line below, the sample rate is in the Format heading, and processing options are in two columns on wider windows.
+- **The app and the Windows installer have DepoStack's new look.** Rounded controls and cards, Figtree text, Montserrat headings, and cool grey surfaces in light and dark mode. The installer's pictures are redrawn to match, and its license page opens with a plain summary. The app icon uses the same gold and near-black.
+- **Figtree and Montserrat are bundled with the app.** They load from the app itself, and their SIL Open Font License texts are in the third-party notices. Archivo stays for the DepoStack name, and Fragment Mono for code.
+
+### Fixed
+
+- **Long recordings no longer hit the processing time limit.** The limit is 5 minutes unless you change it in Settings, and a long recording with Normalize on could pass it on a slower computer and be stopped. A recording now always gets at least its own length to finish.
+
+## [1.2.0] - 2026-12-15
 
 DepoAudio 1.2.0 is the first release since 1.0.2. It includes everything that was prepared for 1.0.3 and 1.1.0. Neither of those versions was published, so there is no 1.0.3 or 1.1.0 download.
 
@@ -102,10 +127,7 @@ A short summary for court reporters, scopists and agencies. The detailed entries
 - **Presets set only the format.** A preset now sets the channel mode, the format and, for MP3, the bitrate, and nothing else: it never turns processing on or off and never changes the sample rate (no destination here needs one; Opus is always 48 kHz), and each preset's reason line ends by saying so ("Keeps your sample rate setting." or "Opus is always 48 kHz."). Before this, most presets turned on Normalize, the high-pass filter and Balance Microphone Levels and set 48 kHz. The Phone recording cleanup preset, which only turned on the high-pass filter and normalization, is gone; turn those on below the presets instead. Every preset card says "No processing", or "Plus what you turned on:" and the options that are on, and the Quick setup line says the same after the preset's name. Settings with any processing on are described as "Custom", with the preset whose format they have. Keep Original, and so the Archive preset, ignores Balance Microphone Levels without turning it off: the toggle shows off and cannot be changed there, and your setting comes back when you choose Mix to Stereo or Split Channels. The processing options are all listed all the time (a scan no longer hides the ones it does not recommend; it only marks the ones it does), all off until you turn them on, and each says in one line what it does and what it changes, for example Normalize Volume: "Makes quiet recordings louder; changes levels."
 - **Your saved settings stay as they are.** Presets were never saved, only the settings, and updating changes none of them: processing you or an earlier preset turned on stays on (and is listed on every preset card) until you turn it off, and choosing a preset does not turn it off. A preset is shown as in use only after you choose it. If your settings happen to match one with no processing on (the out-of-box settings match For CATalyst audio sync and For other or older CAT software), Quick setup says no preset is chosen and names them. If they are still exactly an earlier (1.0.x) preset, Quick setup says "Custom", names the preset whose format they have, lists the processing that is on and says it came from that earlier preset.
 - **DepoAudio uses the DepoStack design.** Colors, type and spacing follow the canonical DepoStack palette and type roles in both themes, the sidebar and Settings → About show the DepoStack mark, and the app is named "DepoAudio, powered by DepoStack". Text on gold buttons, badges and the Play button is plum-black and stays above 7:1 contrast, including on hover. Gold is kept for fills and the main action; lines and icons are ink. The macOS app category is now Productivity. The bundle identifier, saved data and update address are unchanged.
-- **Long recordings no longer hit the processing time limit.** The limit is 5 minutes unless you change it in Settings, and a long recording with Normalize on could pass it on a slower computer and be stopped. A recording now always gets at least its own length to finish.
-- **Convert needs about a third less scrolling.** The steps sit beside the title, presets and formats show their names with one description line below, the sample rate is in the Format heading, and processing options are in two columns on wider windows.
-- **The app and the Windows installer have DepoStack's new look.** Rounded controls and cards, Figtree text, Montserrat headings, and cool grey surfaces in light and dark mode. The installer's pictures are redrawn to match, and its license page opens with a plain summary. The app icon uses the same gold and near-black.
-- **The Figtree, Montserrat, Fragment Mono and Archivo typefaces are bundled with the app.** They replace the system font stacks, their SIL Open Font License texts are included in the app's third-party notices, and they load from the app itself, so DepoAudio never fetches a font from the network. Fragment Mono is used only for real code such as paths, hashes and diagnostics.
+- **The Archivo and Fragment Mono typefaces are bundled with the app.** They replace the system font stacks, their SIL Open Font License texts are included in the app's third-party notices, and they load from the app itself, so DepoAudio never fetches a font from the network. Fragment Mono is used only for real code such as paths, hashes and diagnostics.
 - **Scan suggests fixes instead of switching them on.** After a scan, Balance Microphone Levels and Fix Clipped Audio are marked Recommended with what was found, and a line names the suggested fixes with an "Apply suggestions" button. Nothing changes until you press it or turn a toggle on yourself.
 - **macOS FFmpeg is built from source under the LGPL.** The Apple Silicon and Intel FFmpeg and ffprobe now come from one hash-pinned FFmpeg 7.1.5, LAME 3.100 and Opus 1.6.1 source set instead of community binaries that were marked nonfree and mixed major versions. The build rejects GPL and nonfree configurations, and the release carries the FFmpeg, LAME and Opus source archive this build is made from.
 - **Windows uses the LGPL FFmpeg build.** The hash-pinned BtbN LGPL build replaces the GPL variant. Native FTR decoding and every output encoder were checked first, and the build's license, configuration and source reference ship with the app.

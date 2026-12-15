@@ -471,7 +471,7 @@ async function resolveTagCommit(repo, tag, token) {
 // reviewer with prevent-self-review, three repository facts must hold before
 // any release write:
 // 1. the release-publication environment delays the job by a wait timer of at
-//    least 1 minute (24 hours again after v1.2.0), does not let administrators bypass it, and deploys only
+//    least 1 minute (24 hours again after v1.2.1), does not let administrators bypass it, and deploys only
 //    from main;
 // 2. an active tag ruleset restricts creation, update, and deletion of the
 //    release tag, so only its bypass actors can create it and nobody can move

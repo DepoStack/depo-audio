@@ -122,7 +122,7 @@ gate. v1.2.0 is built from `main`
 with this lockfile (later moved to `cookie` 0.18.3 for a new advisory against
 0.18.2) and no advisory exception. The owner's sign-off is pending in the
 `rust-advisory-exception-acceptance` blocker in
-`docs/V1.2.0-RELEASE-GATE.json`, which also requires a publication-time rerun
+`docs/V1.2.1-RELEASE-GATE.json`, which also requires a publication-time rerun
 of the advisory check on the exact source commit. The
 advisory job is blocking, and CI also runs weekly on a schedule so a new
 advisory turns `main` red within a week. Recheck the live database on every
@@ -319,7 +319,7 @@ The fonts are not sold on their own and keep their reserved names.
 **Evidence required.** v1.2.0 is the first published release to ship these
 fonts (the never-published v1.1.0 candidate also bundled them), and the
 release owner has not yet recorded a licence and distribution decision
-(`bundled-fonts-ofl-ledger` in `docs/V1.2.0-RELEASE-GATE.json`). Before
+(`bundled-fonts-ofl-ledger` in `docs/V1.2.1-RELEASE-GATE.json`). Before
 publication:
 
 - confirm the upstream source and copyright notice of the subset files copied
@@ -351,7 +351,7 @@ layout knowledge came from, not a third-party license.
 and rights review of shipping these readers (the source and terms of each set
 of notes, and whether any vendor terms limit reading or writing these
 formats), in the `format-reader-interoperability-rights` blocker in
-`docs/V1.2.0-RELEASE-GATE.json`.
+`docs/V1.2.1-RELEASE-GATE.json`.
 
 ## Release approval checklist
 
