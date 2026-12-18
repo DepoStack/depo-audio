@@ -687,7 +687,8 @@ export default function Transcript({
               play from any line, and you can flag lines to check. DepoAudio does not change the transcript; make
               corrections in your CAT software.
             </p>
-            <Button variant="primary" onClick={importFile}>
+            {/* Play is the Player's one gold action, so this one is secondary. */}
+            <Button onClick={importFile}>
               <Upload size={14} /> Open transcript
             </Button>
             <div className="w-full">

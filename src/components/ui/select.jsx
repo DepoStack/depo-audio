@@ -12,7 +12,7 @@ const SelectTrigger = React.forwardRef(({ className, children, ...props }, ref) 
     ref={ref}
     className={cn(
       'flex h-8 w-full items-center justify-between rounded-md border border-input bg-card px-2.5 py-1.5 type-small text-foreground',
-      'focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+      'disabled:cursor-not-allowed disabled:opacity-50',
       'placeholder:text-muted-foreground',
       className,
     )}
