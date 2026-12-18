@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-18 v1.2.1 is released by owner waiver (owner)
+
+- The owner chose to bypass the `NO-GO` gate and release v1.2.1 without the remaining checks.
+- Not tested: any Windows install, clean Mac installs, upgrades from v1.0.2, and the main features in the installed app.
+- v1.2.1 ships unsigned. The signed tag, asset digest, main-only and no-administrator-bypass checks stay.
+
 ## 2026-12-15 The Stone build ships as v1.2.1 (owner)
 - The owner published v1.2.0 (source `af2f21b`) from its GitHub release page at 07:10 UTC, while #308 was still being checked. v1.2.0 stays up.
 - #308 (Stone look, installer, shorter Convert screen, processing time limit) therefore ships as v1.2.1. It is the first version an installed copy can update to.
