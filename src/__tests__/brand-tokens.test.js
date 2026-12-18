@@ -13,15 +13,17 @@ const resolver = createResolver(tokens)
 // ref.color.*). The app's tier-1 tokens must carry exactly these values.
 const CANONICAL = {
   'vellum.0': '#FFFFFF',
-  'vellum.50': '#FBFBF9',
-  'vellum.100': '#F1F2EE',
-  'vellum.200': '#E4E5E0',
+  'stone.50': '#F0F0F9',
+  'stone.100': '#F0F0F7',
+  'stone.200': '#E2E2E8',
+  'stone.500': '#848489',
+  'stone.550': '#77777C',
+  'stone.800': '#32323A',
+  'stone.850': '#25252A',
+  'stone.900': '#1B1B21',
+  'stone.950': '#101018',
   'ink.800': '#453B51',
   'ink.950': '#20182A',
-  'night.800': '#2A2333',
-  'night.850': '#241E2C',
-  'night.900': '#1D1824',
-  'night.950': '#15111A',
   'pale.50': '#EEEAF2',
   'pale.250': '#C9C1D3',
   'gold.300': '#F0B456',
@@ -95,19 +97,53 @@ describe('canonical DepoStack primitives', () => {
     }
   })
 
-  it('composites the hairline onto the board as one opaque value', () => {
-    for (const theme of THEMES) {
+  it('composites the dark hairline onto the board as one opaque value', () => {
+    // Stone's light hairline is opaque already; only the dark one is translucent ink.
+    expect(tokens.semantic.light.border.$extensions).toBeUndefined()
+    for (const theme of ['dark']) {
       const { alpha, over: ground } = tokens.semantic[theme].border.$extensions[EXT]
       const expected = composite(resolver.raw(tokens.semantic[theme].border.$value), alpha, resolver.raw(ground))
       expect(color(theme, 'border').rgb, theme).toEqual(hexToRgb(expected))
     }
   })
 
-  it('sets UI text in Archivo and code in Fragment Mono', () => {
-    expect(cssValue('font-sans', tokens.base['font-sans'], resolver)).toMatch(/^Archivo, "Archivo Fallback"/)
+  it("sets text in Figtree, names in Montserrat, code in Fragment Mono and only the credit's wordmark in Archivo", () => {
+    expect(cssValue('font-sans', tokens.base['font-sans'], resolver)).toMatch(/^Figtree, -apple-system/)
+    expect(cssValue('font-name', tokens.base['font-name'], resolver)).toMatch(/^Montserrat, Figtree, -apple-system/)
     expect(cssValue('font-mono', tokens.base['font-mono'], resolver)).toMatch(
       /^"Fragment Mono", "Fragment Mono Fallback"/,
     )
+    expect(cssValue('font-lockup', tokens.base['font-lockup'], resolver)).toMatch(/^Archivo, "Archivo Fallback"/)
+    for (const role of ['h3', 'button', 'wordmark']) {
+      expect(cssValue('family', tokens.base.type[role].family, resolver), role).toMatch(/^Montserrat, /)
+    }
+  })
+
+  it("carries Stone's corner scale and soft shadows exactly", () => {
+    const radius = Object.fromEntries(
+      ['inner', 'element', 'container', 'page', 'full'].map(n => [n, cssValue(n, tokens.base.radius[n], resolver)]),
+    )
+    expect(radius).toEqual({
+      inner: '0.25rem',
+      element: '0.5rem',
+      container: '0.75rem',
+      page: '1.5rem',
+      full: '9999px',
+    })
+    const shadow = Object.fromEntries(
+      ['low', 'med', 'high'].map(n => [n, cssValue(n, tokens.base.shadow[n], resolver).toLowerCase()]),
+    )
+    expect(shadow).toEqual({
+      low: '0 2px 4px #25252a0d, 0 4px 8px #25252a1a',
+      med: '0 2px 4px #25252a0d, 0 4px 12px #25252a1a',
+      high: '0 4px 6px #25252a1a, 0 12px 24px #25252a26',
+    })
+  })
+
+  it('sets no type width: Figtree and Montserrat have no width axis', () => {
+    for (const [role, roleTokens] of Object.entries(tokens.base.type)) {
+      if (!role.startsWith('$')) expect(roleTokens.width, role).toBeUndefined()
+    }
   })
 })
 
@@ -152,19 +188,38 @@ describe('on-gold ink', () => {
 
 describe('WCAG AAA text pairs', () => {
   const SURFACES = ['background', 'card', 'popover', 'secondary', 'muted', 'accent', 'surface', 'panel2']
+  const QUIET = ['secondary', 'muted', 'accent', 'panel2']
   const TEXT = ['foreground', 'muted-foreground', 'sub', 'text2', 'destructive', 'success', 'warning', 'blue']
   // Status hues also sit on their own 10% tint (badges, chips); redline does not
   // (error notices use a redline rule, not a tint).
   const TINTED = ['success', 'warning', 'blue']
+  // Pairs under the bar on Stone's quiet fill, with the floor each one measures.
+  // The canonical redline and control line cannot move here, so redline text and a
+  // control's only boundary stay off the quiet fill. A pair that changes fails.
+  const BELOW_AAA = {
+    light: Object.fromEntries(QUIET.map(s => [`destructive on ${s}`, 6.99])),
+    dark: Object.fromEntries(QUIET.map(s => [`destructive on ${s}`, 6.38])),
+  }
+  const BELOW_3 = {
+    light: Object.fromEntries(QUIET.map(s => [`input on ${s}`, 2.88])),
+    dark: Object.fromEntries(QUIET.map(s => [`input on ${s}`, 2.85])),
+  }
+
+  function expectBar(theme, pair, ratio, bar, below) {
+    if (pair in below[theme]) {
+      expect(ratio, `${theme} ${pair}`).toBeGreaterThanOrEqual(below[theme][pair])
+      expect(ratio, `${theme} ${pair} now clears the bar: drop it from the list`).toBeLessThan(bar)
+    } else {
+      expect(ratio, `${theme} ${pair}`).toBeGreaterThanOrEqual(bar)
+    }
+  }
 
   for (const theme of THEMES) {
-    it(`${theme}: every text color clears 7:1 on every surface`, () => {
+    it(`${theme}: every text color clears 7:1 on every surface, except the listed pairs`, () => {
       for (const text of TEXT) {
         for (const surface of SURFACES) {
-          expect(
-            contrast(color(theme, text).rgb, color(theme, surface).rgb),
-            `${theme} ${text} on ${surface}`,
-          ).toBeGreaterThanOrEqual(7)
+          const ratio = contrast(color(theme, text).rgb, color(theme, surface).rgb)
+          expectBar(theme, `${text} on ${surface}`, ratio, 7, BELOW_AAA)
         }
       }
     })
@@ -188,10 +243,11 @@ describe('WCAG AAA text pairs', () => {
       ).toBeGreaterThanOrEqual(7)
     })
 
-    it(`${theme}: focus ring and control boundary clear 3:1 on every surface`, () => {
+    it(`${theme}: focus ring and control line clear 3:1 on every surface, except the listed pairs`, () => {
       for (const surface of SURFACES) {
         expect(contrast(color(theme, 'ring').rgb, color(theme, surface).rgb)).toBeGreaterThanOrEqual(3)
-        expect(contrast(color(theme, 'input').rgb, color(theme, surface).rgb)).toBeGreaterThanOrEqual(3)
+        const ratio = contrast(color(theme, 'input').rgb, color(theme, surface).rgb)
+        expectBar(theme, `input on ${surface}`, ratio, 3, BELOW_3)
       }
     })
   }

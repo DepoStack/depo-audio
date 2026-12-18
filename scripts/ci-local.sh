@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # The one local CI command (platform plan section 10.2): `npm run ci:local`.
 # Runs the same checks as .github/workflows/ci.yml, in order, and stops on the
-# first failure. DepoAudio is public, so the hosted workflow stays on
-# GitHub-hosted runners; this script is the same gate for a laptop or an
-# offline run.
+# first failure. The workflow runs on the owner's self-hosted runners; this
+# script is the same gate for a laptop or an offline run.
 #   1. npm ci, npm audit --audit-level=high
 #   2. zero learned-model check, JavaScript notices, release contract
 #   3. lint, formatting, design tokens in sync

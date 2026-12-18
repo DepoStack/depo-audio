@@ -43,7 +43,7 @@ export default function LibraryFile({ file }) {
       />
       <span
         className={cn(
-          'library-file-format inline-flex items-center type-label tabular-nums whitespace-nowrap rounded-sm px-1.5 py-0.5',
+          'library-file-format inline-flex items-center type-label tabular-nums whitespace-nowrap rounded-full px-2 py-0.5',
           fmtBadgeClass[file.format] || 'bg-secondary text-[hsl(var(--sub))]',
         )}
       >
@@ -57,7 +57,7 @@ export default function LibraryFile({ file }) {
       </span>
       <button
         type="button"
-        className="library-file-play w-7 h-7 bg-secondary border border-foreground/60 text-foreground flex items-center justify-center shrink-0 transition-colors hover:border-foreground"
+        className="library-file-play w-7 h-7 rounded-full bg-secondary border border-foreground/60 text-foreground flex items-center justify-center shrink-0 transition-colors hover:border-foreground"
         aria-label={playing ? `Pause ${basename(file.path)}` : `Play ${basename(file.path)}`}
         onClick={toggle}
       >
@@ -69,7 +69,7 @@ export default function LibraryFile({ file }) {
       </button>
       {duration > 0 && (
         <div
-          className="library-file-seek relative h-2 bg-border cursor-pointer overflow-hidden"
+          className="library-file-seek relative h-2 rounded-full bg-border cursor-pointer overflow-hidden"
           style={{ width: '80px' }}
           role="slider"
           aria-label={`Seek ${basename(file.path)}`}

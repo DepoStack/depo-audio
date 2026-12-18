@@ -98,9 +98,9 @@ export default function PaneSplitter({ side, label, controls, value, min, max, o
           aria-hidden="true"
           className="absolute left-1/2 top-1/2 flex h-9 w-2 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 border border-foreground bg-card opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
         >
-          <span className="h-0.5 w-0.5 bg-foreground" />
-          <span className="h-0.5 w-0.5 bg-foreground" />
-          <span className="h-0.5 w-0.5 bg-foreground" />
+          <span className="h-0.5 w-0.5 rounded-full bg-foreground" />
+          <span className="h-0.5 w-0.5 rounded-full bg-foreground" />
+          <span className="h-0.5 w-0.5 rounded-full bg-foreground" />
         </span>
       )}
     </div>

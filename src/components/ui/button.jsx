@@ -4,17 +4,17 @@ import { cva } from 'class-variance-authority'
 import { cn } from '../../lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md type-button transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out active:translate-y-px disabled:pointer-events-none disabled:translate-y-0 disabled:opacity-45',
+  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full type-button transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out active:translate-y-px disabled:pointer-events-none disabled:translate-y-0 disabled:opacity-45',
   {
     variants: {
       variant: {
-        default:
-          'border border-border bg-[hsl(var(--surface))] text-[hsl(var(--text2))] hover:border-[hsl(var(--text2)/0.7)] hover:bg-secondary/70 hover:text-foreground',
+        // Stone's secondary: sheet fill, ink label, the control line.
+        default: 'border border-input bg-card text-foreground hover:bg-secondary',
         primary:
           // Unavailable is drawn as a hidden line in ink 2 (depo-stack/DESIGN.md Buttons), not faded gold.
-          'border border-[hsl(var(--primary-foreground))] bg-primary text-primary-foreground hover:bg-gold-hi active:bg-[hsl(var(--gold-press))] disabled:border-dashed disabled:border-[hsl(var(--sub))] disabled:bg-transparent disabled:text-[hsl(var(--sub))] disabled:opacity-100',
+          'border border-primary bg-primary text-primary-foreground hover:border-gold-hi hover:bg-gold-hi active:border-[hsl(var(--gold-press))] active:bg-[hsl(var(--gold-press))] disabled:border-dashed disabled:border-[hsl(var(--sub))] disabled:bg-transparent disabled:text-[hsl(var(--sub))] disabled:opacity-100',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-        outline: 'border border-border bg-transparent hover:bg-accent hover:text-accent-foreground',
+        outline: 'border border-input bg-transparent hover:bg-accent hover:text-accent-foreground',
         ghost: 'text-[hsl(var(--sub))] hover:text-foreground hover:bg-secondary/70',
         scan: 'border border-[hsl(var(--blue))] text-[hsl(var(--blue))] bg-[hsl(var(--blue)/0.08)] hover:bg-[hsl(var(--blue)/0.18)] disabled:opacity-40',
       },

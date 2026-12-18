@@ -686,7 +686,7 @@ dependencies = [
 
 [[package]]
 name = "depo-audio"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "dirs-next",
  "hound",

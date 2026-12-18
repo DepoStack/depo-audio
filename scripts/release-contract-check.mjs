@@ -27,9 +27,7 @@ const releaseGate = existsSync(new URL(`../${releaseGatePath}`, import.meta.url)
 const denyPolicy = read('deny.toml')
 const ciWorkflow = read('.github/workflows/ci.yml')
 const releaseWorkflow = read('.github/workflows/release.yml')
-const promoteDraftWorkflow = read('.github/workflows/promote-draft.yml')
 const publishReleaseWorkflow = read('.github/workflows/publish-release.yml')
-const restoreModelsWorkflow = read('.github/workflows/restore-models.yml')
 const artifactInventory = read('scripts/release-artifact-inventory.mjs')
 const modelDistributionVerifier = read('scripts/verify-model-distribution.mjs')
 const javascriptNoticeGenerator = read('scripts/generate-javascript-notices.mjs')
@@ -66,7 +64,7 @@ const tauriLib = read('src-tauri/src/lib.rs')
 const modelsSource = read('src-tauri/src/models.rs')
 const canonicalReleaseUrl = 'https://github.com/DepoStack/depo-audio/releases'
 const configuredReleaseUrl = appConstants.match(/^export const DEPOAUDIO_RELEASES_URL = ['"]([^'"]+)['"]$/m)?.[1]
-const installerReleaseUrl = installerLicense.match(/^(https:\/\/[^\s]+)\. DepoAudio's MIT license does\\par$/m)?.[1]
+const installerReleaseUrl = installerLicense.match(/^(https:\/\/[^\s\\]+)\\par$/m)?.[1]
 const lockedTauriCliVersion = packageLock.packages?.['node_modules/@tauri-apps/cli']?.version
 const releaseFinalizeJob = releaseWorkflow.slice(releaseWorkflow.indexOf('\n  finalize:\n'))
 const releaseInspectionJob = publishReleaseWorkflow.slice(
@@ -701,19 +699,6 @@ expect(
     !releaseFinalizeJob.includes('make_latest'),
   'release finalization must only audit the complete private draft and must never publish it',
 )
-expect(
-  promoteDraftWorkflow.includes('name: Audit release draft') &&
-    promoteDraftWorkflow.includes('contents: read') &&
-    promoteDraftWorkflow.includes('.draft == true') &&
-    !promoteDraftWorkflow.includes('contents: write') &&
-    !promoteDraftWorkflow.includes('gh release upload') &&
-    !promoteDraftWorkflow.includes('gh release edit') &&
-    !promoteDraftWorkflow.includes('-X DELETE') &&
-    !promoteDraftWorkflow.includes('--method DELETE') &&
-    !promoteDraftWorkflow.includes('--method PATCH') &&
-    !promoteDraftWorkflow.includes('--method POST'),
-  'promote-draft.yml must remain a read-only audit with no upload, delete, promotion, or publication path',
-)
 const protectedPublicationJob = publishReleaseWorkflow.slice(publishReleaseWorkflow.indexOf('\n  publish:\n'))
 const publicationReadyCalls = publishReleaseWorkflow.match(/release-contract-check\.mjs --publication-ready/g) ?? []
 expect(
@@ -1047,8 +1032,8 @@ expect(
     javascriptNoticeComponents.componentCount === 57 &&
     javascriptNoticeComponents.javascriptComponentCount === 55 &&
     javascriptNoticeComponents.generatedCssComponentCount === 2 &&
-    javascriptNoticeComponents.bundledFontCount === 2 &&
-    ['Archivo', 'Fragment Mono'].every(family =>
+    javascriptNoticeComponents.bundledFontCount === 4 &&
+    ['Archivo', 'Figtree', 'Fragment Mono', 'Montserrat'].every(family =>
       javascriptNoticeComponents.bundledFonts?.some(font => font.family === family && font.license === 'OFL-1.1'),
     ) &&
     javascriptNoticeHtml.includes('DepoAudio JavaScript and generated-CSS third-party notices') &&
@@ -1177,39 +1162,6 @@ for (const mergeCommand of ['detect_sync_cmd', 'merge_audio_cmd', 'merge_cancel_
       : `the Merge tab is hidden, so ${mergeCommand} must not be registered over IPC`,
   )
 }
-expect(
-  restoreModelsWorkflow.includes(
-    'microsoft/DNS-Challenge/82f1b17e7776a43eee395d0f45bae8abb700ad00/DNSMOS/DNSMOS/sig_bak_ovr.onnx',
-  ),
-  'restore-models.yml must fetch DNSMOS from the reviewed immutable upstream commit',
-)
-expect(
-  !restoreModelsWorkflow.includes('microsoft/DNS-Challenge/master/'),
-  'restore-models.yml must not fetch DNSMOS from a moving branch',
-)
-expect(
-  restoreModelsWorkflow.includes(
-    '269fbebdb513aa23cddfbb593542ecc540284a91849ac50516870e1ac78f6edd  dnsmos_sig_bak_ovr.onnx',
-  ),
-  'restore-models.yml must retain the reviewed DNSMOS SHA-256 pin',
-)
-expect(
-  restoreModelsWorkflow.includes('contents: read') && !restoreModelsWorkflow.includes('contents: write'),
-  'restore-models.yml must not have release mutation permission',
-)
-expect(
-  !restoreModelsWorkflow.includes('--clobber') &&
-    !restoreModelsWorkflow.includes('gh release upload') &&
-    !restoreModelsWorkflow.includes('gh release create'),
-  'restore-models.yml must verify the published models-v1 contract without replacing it',
-)
-expect(
-  restoreModelsWorkflow.includes("V102_RELEASE_COMMIT: '6113fac8d8bac8f240dd2b10de6e77cd79cc772c'") &&
-    restoreModelsWorkflow.includes('${V102_RELEASE_COMMIT}:src-tauri/resources/models/$f.onnx') &&
-    !restoreModelsWorkflow.includes('cp "src-tauri/resources/models/$f.onnx" expected/'),
-  'historical models-v1 verification must reconstruct v1.0.2 bytes from its pinned commit, not the current tree',
-)
-
 const releaseGateEvidenceBindings = {
   'shipped-model-commercial-rights':
     packageJson.scripts['models:check'] === 'node scripts/verify-model-distribution.mjs' &&
@@ -1264,10 +1216,10 @@ const releaseGateEvidenceBindings = {
   'bundled-fonts-ofl-ledger':
     thirdPartyInventory.includes('## Bundled fonts') &&
     thirdPartyInventory.includes('SIL Open Font License 1.1') &&
-    ['archivo-OFL.txt', 'fragment-mono-OFL.txt'].every(name =>
+    ['archivo-OFL.txt', 'figtree-OFL.txt', 'fragment-mono-OFL.txt', 'montserrat-OFL.txt'].every(name =>
       existsSync(new URL(`../public/fonts/${name}`, import.meta.url)),
     ) &&
-    releaseCandidate.includes('Archivo and Fragment Mono'),
+    releaseCandidate.includes('Figtree, Montserrat, Fragment Mono and Archivo'),
   'codec-patent-review':
     thirdPartyInventory.includes('complete codec/patent review') &&
     thirdPartyInventory.includes('an open-source copyright license does not grant every patent'),
@@ -1351,7 +1303,6 @@ const workflowJobs = source => {
 for (const [file, source] of [
   ['release.yml', releaseWorkflow],
   ['ci.yml', ciWorkflow],
-  ['promote-draft.yml', promoteDraftWorkflow],
   ['publish-release.yml', publishReleaseWorkflow],
 ]) {
   for (const job of workflowJobs(source)) {

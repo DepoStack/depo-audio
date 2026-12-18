@@ -44,14 +44,14 @@ export default function MiniPlayer({ out, color, multi }) {
       />
       <div className="flex items-center gap-2 shrink-0">
         <button
-          className="h-6 w-6 border border-input flex items-center justify-center shrink-0 hover:bg-secondary"
+          className="h-6 w-6 rounded-full border border-input flex items-center justify-center shrink-0 hover:bg-secondary"
           aria-label={playing ? `Pause ${out.name}` : `Play ${out.name}`}
           onClick={toggle}
         >
           {playing ? <Pause size={10} fill="currentColor" /> : <Play size={10} fill="currentColor" />}
         </button>
         <div
-          className="w-24 h-1 bg-border cursor-pointer overflow-hidden shrink-0"
+          className="w-24 h-1 rounded-full bg-border cursor-pointer overflow-hidden shrink-0"
           role="slider"
           aria-label={`Seek ${out.name}`}
           aria-valuemin={0}

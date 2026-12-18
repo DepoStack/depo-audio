@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Help with DepoAudio
+    url: https://depoaudio.com/support/
+    about: First launch, files that will not open, size limits and moving computers.
+  - name: Report a security problem privately
+    url: https://github.com/DepoStack/depo-audio/security/advisories/new
+    about: Do not put security details in a public issue.

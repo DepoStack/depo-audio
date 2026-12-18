@@ -88,7 +88,7 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
           <StatusChip status={isRej && status === 'waiting' ? 'rejected' : status} />
           {!converting && (
             <button
-              className="h-6 w-6 inline-flex items-center justify-center text-ink-2 hover:text-destructive hover:bg-secondary"
+              className="h-6 w-6 inline-flex items-center justify-center rounded-full text-ink-2 hover:text-destructive hover:bg-secondary"
               aria-label="Remove file"
               onClick={onRemove}
             >
@@ -122,7 +122,7 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
                 aria-valuemax={100}
                 aria-valuenow={pct == null ? undefined : Math.round(pct)}
                 aria-valuetext={progressText}
-                className="w-full h-1 bg-border overflow-hidden"
+                className="w-full h-1 rounded-full bg-border overflow-hidden"
               >
                 {pct != null ? (
                   <div
@@ -147,7 +147,7 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
             const playable = job.outputs.map(out => out.path).filter(isPlayerPlayable)
             const compare = compareTarget(file.path, job.outputs, { trimmed: job.trimmed })
             const actionClass =
-              'flex items-center gap-1 px-1 py-0.5 type-small text-ink-2 hover:text-foreground hover:bg-secondary'
+              'flex items-center gap-1 rounded-full px-1.5 py-0.5 type-small text-ink-2 hover:text-foreground hover:bg-secondary'
             return (
               <div className="flex flex-wrap items-center gap-2">
                 <button

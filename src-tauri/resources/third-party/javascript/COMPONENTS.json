@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "scripts/generate-javascript-notices.mjs",
-  "lockfileSha256": "3c09727775d3b0cccc8efe692fd7ecaa36f44e470267c57b48f7471129d985a4",
+  "lockfileSha256": "f96d8e391164fd04a6225cd46fc2e433d94520ab02a4b4ff0145f95daca5e826",
   "componentCount": 57,
   "javascriptComponentCount": 55,
   "generatedCssComponentCount": 2,
@@ -1318,7 +1318,7 @@
       "unresolved": null
     }
   ],
-  "bundledFontCount": 2,
+  "bundledFontCount": 4,
   "bundledFonts": [
     {
       "family": "Archivo",
@@ -1349,6 +1349,30 @@
       }
     },
     {
+      "family": "Figtree",
+      "license": "OFL-1.1",
+      "files": [
+        {
+          "path": "public/fonts/figtree-latin-400-normal.woff2",
+          "sha256": "8f98dd642986f1fa39c45b89665a57372897c235b36028e0e4a136e43dc5f8ab"
+        },
+        {
+          "path": "public/fonts/figtree-latin-600-normal.woff2",
+          "sha256": "367d713287918784702563518f59239989da815c80d3c7337686b9816635a08b"
+        },
+        {
+          "path": "public/fonts/figtree-latin-700-normal.woff2",
+          "sha256": "7ec4f08d09f91d349917dd6592f6aaae66d8fe1bbd58fa24707961e79236616e"
+        }
+      ],
+      "legalMaterial": {
+        "displayName": "public/fonts/figtree-OFL.txt",
+        "sourceKind": "bundled-font-licence",
+        "sourceSha256": "ee23e6c84000126692e112ff067b456470493349f993ceaa8b4d3766dd6fad5d",
+        "contentSha256": "ee23e6c84000126692e112ff067b456470493349f993ceaa8b4d3766dd6fad5d"
+      }
+    },
+    {
       "family": "Fragment Mono",
       "license": "OFL-1.1",
       "files": [
@@ -1366,6 +1390,26 @@
         "sourceKind": "bundled-font-licence",
         "sourceSha256": "d5e728d99896c101da6fe5bdffcdc8cf2618523643b99bd4e9190075f0a0c22e",
         "contentSha256": "d5e728d99896c101da6fe5bdffcdc8cf2618523643b99bd4e9190075f0a0c22e"
+      }
+    },
+    {
+      "family": "Montserrat",
+      "license": "OFL-1.1",
+      "files": [
+        {
+          "path": "public/fonts/montserrat-latin-600-normal.woff2",
+          "sha256": "d857325c360f7128b347ca924c1974967aaa886ba47dad22e4042d6c38b26a83"
+        },
+        {
+          "path": "public/fonts/montserrat-latin-700-normal.woff2",
+          "sha256": "f9d9e65b15372cebcafc3acd1e664a564c5c4b23278de4d5760de9a13c530371"
+        }
+      ],
+      "legalMaterial": {
+        "displayName": "public/fonts/montserrat-OFL.txt",
+        "sourceKind": "bundled-font-licence",
+        "sourceSha256": "f429f739351287574c0c3175a9222bb3e49c7cad3f568a04f2c08d74c107724e",
+        "contentSha256": "f429f739351287574c0c3175a9222bb3e49c7cad3f568a04f2c08d74c107724e"
       }
     }
   ]

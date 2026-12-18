@@ -227,7 +227,7 @@ export default function LibraryTab({
           {search && (
             <button
               type="button"
-              className="absolute right-2 rounded-sm p-1 text-[hsl(var(--sub))] hover:text-foreground transition-colors"
+              className="absolute right-2 rounded-full p-1 text-[hsl(var(--sub))] hover:text-foreground transition-colors"
               aria-label="Clear search"
               onClick={() => setSearch('')}
             >
@@ -314,7 +314,7 @@ export default function LibraryTab({
             <button
               type="button"
               aria-label="Dismiss Library warning"
-              className="rounded-sm p-1 text-[hsl(var(--sub))] hover:text-foreground"
+              className="rounded-full p-1 text-[hsl(var(--sub))] hover:text-foreground"
               onClick={() => setOperationWarning('')}
             >
               <X size={13} aria-hidden="true" />
@@ -329,7 +329,7 @@ export default function LibraryTab({
               <CardTitle>Court reporting software</CardTitle>
               <button
                 type="button"
-                className="text-[hsl(var(--sub))] hover:text-foreground transition-colors rounded p-1"
+                className="text-[hsl(var(--sub))] hover:text-foreground transition-colors rounded-full p-1"
                 aria-label="Dismiss court-software results"
                 onClick={() => {
                   setCatSoftware(null)
@@ -489,7 +489,7 @@ export default function LibraryTab({
                     <div className="library-case-header flex items-center gap-2.5 px-4 py-3">
                       <button
                         type="button"
-                        className="library-case-toggle flex items-center gap-2.5 flex-1 min-w-0 text-left rounded"
+                        className="library-case-toggle flex items-center gap-2.5 flex-1 min-w-0 text-left rounded-md"
                         aria-expanded={expanded}
                         aria-controls={panelId}
                         aria-label={`${expanded ? 'Collapse' : 'Expand'} ${c.name}, ${c.sessions.length} session${c.sessions.length === 1 ? '' : 's'}`}

@@ -27,7 +27,7 @@ function readBackstep() {
 
 function KeyCap({ children }) {
   return (
-    <kbd className="inline-flex items-center rounded border border-border bg-secondary/60 px-1.5 py-px font-sans type-small font-medium tabular-nums text-foreground">
+    <kbd className="inline-flex items-center rounded-sm border border-border bg-secondary/60 px-1.5 py-px font-sans type-small font-medium tabular-nums text-foreground">
       {children}
     </kbd>
   )

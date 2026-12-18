@@ -463,14 +463,14 @@ export default function Transcript({
 
   const pill = on =>
     cn(
-      'inline-flex h-7 items-center gap-1 px-2 type-small transition-colors',
+      'inline-flex h-7 items-center gap-1 rounded-full px-2 type-small transition-colors',
       on ? 'bg-secondary text-foreground ring-1 ring-inset ring-foreground' : 'text-ink-2 hover:text-foreground',
     )
   const gutter = 'w-10 shrink-0 text-right type-min tabular-nums text-ink-2'
   // Unavailable is a hidden (dashed) line in ink 2, never faded; it also drops
   // to regular weight, so it differs from the semibold live buttons in dark too.
   const smallButton =
-    'inline-flex h-7 items-center gap-1 border border-input px-2 font-semibold tabular-nums hover:bg-secondary disabled:border-dashed disabled:font-normal disabled:text-ink-2 disabled:hover:bg-transparent'
+    'inline-flex h-7 items-center gap-1 rounded-full border border-input px-2.5 font-semibold tabular-nums hover:bg-secondary disabled:border-dashed disabled:font-normal disabled:text-ink-2 disabled:hover:bg-transparent'
   const title = 'type-label text-ink-2'
 
   const status = copied ? 'Lines and times copied to the clipboard.' : message
@@ -548,7 +548,7 @@ export default function Transcript({
             )
             const remove = (
               <button
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-ink-2 transition-colors hover:bg-secondary hover:text-destructive"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-secondary hover:text-destructive"
                 aria-label={`Remove flag from ${f.name}`}
                 title="Remove flag"
                 onClick={() => flagLine(f.index)}
@@ -777,7 +777,7 @@ export default function Transcript({
                   )}
                   <input
                     id={startId}
-                    className="h-7 w-28 border border-input bg-transparent px-1.5 tabular-nums placeholder:text-ink-2"
+                    className="h-7 w-28 rounded-md border border-input bg-transparent px-1.5 tabular-nums placeholder:text-ink-2"
                     placeholder={sync.recordingStart != null ? 'change' : 'HH:MM:SS'}
                     value={startDraft}
                     onChange={e => setStartDraft(e.target.value)}

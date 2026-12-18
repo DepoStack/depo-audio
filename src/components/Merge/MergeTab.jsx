@@ -262,7 +262,7 @@ export default function MergeTab() {
                 role="button"
                 tabIndex={0}
                 aria-label="Add recordings to merge: press Enter to browse"
-                className="border-2 border-dashed border-border rounded-lg m-3 py-10 px-8 text-center cursor-pointer transition-colors hover:border-foreground"
+                className="border-2 border-dashed border-input rounded-xl m-3 py-10 px-8 text-center cursor-pointer transition-colors hover:border-foreground"
                 onClick={browseFiles}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -412,14 +412,14 @@ export default function MergeTab() {
                   </div>
                   <div>
                     <Label className="mb-1.5 block">Format</Label>
-                    <div className="flex gap-0.5 bg-secondary rounded-md p-0.5">
+                    <div className="flex gap-0.5 bg-secondary rounded-full p-0.5">
                       {FORMATS_OUT.filter(f => MERGE_FORMATS.includes(f.id)).map(f => (
                         <button
                           key={f.id}
                           title={f.desc}
                           aria-pressed={format === f.id}
                           className={cn(
-                            'px-3 py-1.5 rounded-md type-label transition-colors',
+                            'px-3 py-1.5 rounded-full type-label transition-colors',
                             format === f.id
                               ? 'bg-card text-foreground ring-1 ring-inset ring-foreground'
                               : 'text-[hsl(var(--sub))] hover:text-[hsl(var(--text2))]',

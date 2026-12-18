@@ -122,7 +122,7 @@ gate. v1.2.0 is built from `main`
 with this lockfile (later moved to `cookie` 0.18.3 for a new advisory against
 0.18.2) and no advisory exception. The owner's sign-off is pending in the
 `rust-advisory-exception-acceptance` blocker in
-`docs/V1.2.0-RELEASE-GATE.json`, which also requires a publication-time rerun
+`docs/V1.2.1-RELEASE-GATE.json`, which also requires a publication-time rerun
 of the advisory check on the exact source commit. The
 advisory job is blocking, and CI also runs weekly on a schedule so a new
 advisory turns `main` red within a week. Recheck the live database on every
@@ -294,18 +294,22 @@ evidence; removing it from a new installer does not rewrite that history.
 
 ## Bundled fonts
 
-The frontend bundles two DepoStack brand typefaces as web fonts. Vite copies
-`public/fonts/` into the frontend build unchanged, and the Tauri build embeds
-it, licence texts included, in the application binary, so nothing is fetched
-from the network at runtime. The bundled third-party notices
+The frontend bundles four DepoStack brand typefaces as web fonts: Figtree and
+Montserrat (Stone's text and heading faces), Fragment Mono, and Archivo for the
+DepoStack wordmark in the credit. Vite copies `public/fonts/` into the frontend
+build unchanged, and the Tauri build embeds it, licence texts included, in the
+application binary, so nothing is fetched from the network at runtime. The
+bundled third-party notices
 (`src-tauri/resources/third-party/javascript/THIRD-PARTY-NOTICES.html` and
-`COMPONENTS.json`) also list both families with their copyright lines and full
-OFL texts.
+`COMPONENTS.json`) also list every family with its copyright line and full OFL
+text.
 
 | Font                                                              | Files                                                                                                                                       | Source                                                                                              | License                                                         |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | Archivo (variable, weight 400-800, width 62-100%; italic 400-700) | `public/fonts/archivo-latin-normal.woff2`, `archivo-latin-ext-normal.woff2`, `archivo-latin-italic.woff2`, `archivo-latin-ext-italic.woff2` | The Archivo Project Authors (Omnibus-Type), as subset for depostack.com (`depo-stack/public/fonts`) | SIL Open Font License 1.1, `public/fonts/archivo-OFL.txt`       |
+| Figtree 400, 600, 700 (latin) | `public/fonts/figtree-latin-400-normal.woff2`, `figtree-latin-600-normal.woff2`, `figtree-latin-700-normal.woff2` | The Figtree Project Authors, the latin subset Astryx's Stone theme ships, as copied for depostack.com (`depo-stack/public/fonts/astryx`) | SIL Open Font License 1.1, `public/fonts/figtree-OFL.txt` |
 | Fragment Mono 400                                                 | `public/fonts/fragment-mono-latin-400.woff2`, `fragment-mono-latin-ext-400.woff2`                                                           | The Fragment-Mono Project Authors, as subset for depostack.com (`depo-stack/public/fonts`)          | SIL Open Font License 1.1, `public/fonts/fragment-mono-OFL.txt` |
+| Montserrat 600, 700 (latin) | `public/fonts/montserrat-latin-600-normal.woff2`, `montserrat-latin-700-normal.woff2` | The Montserrat Project Authors, the latin subset Astryx's Stone theme ships, as copied for depostack.com (`depo-stack/public/fonts/astryx`) | SIL Open Font License 1.1, `public/fonts/montserrat-OFL.txt` |
 
 The OFL permits bundling and redistribution with software provided each copy
 keeps the copyright notice and licence; the licence files above are embedded
@@ -315,7 +319,7 @@ The fonts are not sold on their own and keep their reserved names.
 **Evidence required.** v1.2.0 is the first published release to ship these
 fonts (the never-published v1.1.0 candidate also bundled them), and the
 release owner has not yet recorded a licence and distribution decision
-(`bundled-fonts-ofl-ledger` in `docs/V1.2.0-RELEASE-GATE.json`). Before
+(`bundled-fonts-ofl-ledger` in `docs/V1.2.1-RELEASE-GATE.json`). Before
 publication:
 
 - confirm the upstream source and copyright notice of the subset files copied
@@ -347,7 +351,7 @@ layout knowledge came from, not a third-party license.
 and rights review of shipping these readers (the source and terms of each set
 of notes, and whether any vendor terms limit reading or writing these
 formats), in the `format-reader-interoperability-rights` blocker in
-`docs/V1.2.0-RELEASE-GATE.json`.
+`docs/V1.2.1-RELEASE-GATE.json`.
 
 ## Release approval checklist
 
