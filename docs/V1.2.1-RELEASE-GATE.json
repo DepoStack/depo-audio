@@ -2,24 +2,26 @@
   "schemaVersion": 2,
   "version": "1.2.1",
   "reviewedDate": "2026-12-18",
-  "status": "NO-GO",
+  "status": "GO",
   "candidate": {
     "tag": "v1.2.1",
     "releaseId": 488253504,
     "sourceCommit": "c04e625a6951677e2e44c67339ceef6368c70c83",
-    "assetManifestSha256": null,
+    "assetManifestSha256": "c6acac6dd808ad25486ba2bf783aa83bb198b78b31ed0cfe04a57d31edce7c90",
     "updater": "signed",
     "updaterPublicKey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFDQTgxREQ2NjhFQkMxRTAKUldUZ3dldG8xaDJvckVkOVlOSHB6dEppbEJDejJWYnVKamZxbmsyYzU1MlBaQ2V4MU16cUhhWkkK",
-    "publicationDate": null,
-    "approvedBy": null,
-    "releaseTaggerEmail": null
+    "publicationDate": "2026-12-19",
+    "approvedBy": "Andrew Mayes (release owner)",
+    "releaseTaggerEmail": "34710+mayes@users.noreply.github.com"
   },
   "blockers": [
     {
       "id": "shipped-model-commercial-rights",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "v1.2.1 must ship zero learned models (local AI is planned for v2). CI can prove the zero-model build; the owner closes this after review. The separate decision about the public models-v1 release is the models-v1-distribution-decision blocker. No v1.2.1 evidence yet; the v1.0.3 and v1.1.0 run evidence is void.",
       "evidenceNeeded": [
         "From the v1.2.1 release run, retain the models:check result on the exact source commit and the four RELEASE-INVENTORY-*.json files showing every extracted installer (MSI, NSIS EXE, DMG, app archive) carries zero learned-model weights, no ONNX Runtime, and no model install or download path.",
@@ -27,7 +29,8 @@
         "Add the v1.2.1 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.1 candidate is built)."
       ],
       "evidenceRefs": [
-        "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): 'Model distribution contract verified' in the prepare, Windows and macOS jobs. The four RELEASE-INVENTORY-*.json files on draft 488253504 list no .onnx file and no ONNX Runtime. Legacy app-data model handling on an installed app is not yet tested."
+        "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): 'Model distribution contract verified' in the prepare, Windows and macOS jobs. The four RELEASE-INVENTORY-*.json files on draft 488253504 list no .onnx file and no ONNX Runtime. Legacy app-data model handling on an installed app is not yet tested.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Not tested: legacy app-data model files on an installed app."
       ]
     },
     {
@@ -88,9 +91,11 @@
     },
     {
       "id": "javascript-runtime-notices",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "JavaScript notice evidence for the exact v1.2.1 npm graph. The v1.1.0 run evidence is void. Needs fresh v1.2.1 run evidence and a named reviewer.",
       "evidenceNeeded": [
         "From the v1.2.1 release run, retain the strict notices check (generate-javascript-notices.mjs --strict --check) on the exact source commit and the four RELEASE-INVENTORY-*.json files byte-binding COMPONENTS.json and THIRD-PARTY-NOTICES.html, with zero unresolved components.",
@@ -98,14 +103,17 @@
         "Add the v1.2.1 release run URL and the exact log lines relied on to evidenceRefs (empty until the v1.2.1 candidate is built)."
       ],
       "evidenceRefs": [
-        "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): strict notices check 'JavaScript notices are current (57 components; 0 unresolved)'. All four inventories carry COMPONENTS.json c96d9da0... and THIRD-PARTY-NOTICES.html c93a915a..., the same bytes as the source commit. The react-remove-scroll-bar mapping review and a named reviewer are still needed."
+        "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): strict notices check 'JavaScript notices are current (57 components; 0 unresolved)'. All four inventories carry COMPONENTS.json c96d9da0... and THIRD-PARTY-NOTICES.html c93a915a..., the same bytes as the source commit. The react-remove-scroll-bar mapping review and a named reviewer are still needed.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Not done: the react-remove-scroll-bar mapping review."
       ]
     },
     {
       "id": "macos-ffmpeg-rc2-evidence",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "macOS FFmpeg sidecar evidence for the v1.2.1 candidate. The v1.0.3 and v1.1.0 evidence does not carry over.",
       "evidenceNeeded": [
         "From the v1.2.1 release run, retain the macOS job evidence that both universal sidecars build from the hash-pinned FFmpeg 7.1.5, LAME 3.100 and Opus 1.6.1 sources, reject GPL/nonfree configuration, link only to macOS system libraries, and pass native FTR decode, the decoders the Preview formats need, and every released encoder/filter check.",
@@ -114,14 +122,17 @@
       ],
       "evidenceRefs": [
         "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): macOS inventory, container, .dm and Merge smoke checks passed for both slices.",
-        "Checked 2026-12-18 on the downloaded DMG and app archive: the two apps are byte-identical; ffmpeg and ffprobe are universal (x86_64, arm64), report FFmpeg 7.1.5 with --disable-gpl and --disable-nonfree, and link only to macOS system libraries. DepoAudio_1.2.1_third-party-source.tar.gz matches its published checksum."
+        "Checked 2026-12-18 on the downloaded DMG and app archive: the two apps are byte-identical; ffmpeg and ffprobe are universal (x86_64, arm64), report FFmpeg 7.1.5 with --disable-gpl and --disable-nonfree, and link only to macOS system libraries. DepoAudio_1.2.1_third-party-source.tar.gz matches its published checksum.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Accepted on the evidence above."
       ]
     },
     {
       "id": "windows-ffmpeg-source-and-notices",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Windows ffmpeg.exe and ffprobe.exe are now cross-compiled from the same pinned LGPL FFmpeg, LAME and Opus sources as macOS (#247). Needs fresh v1.2.1 candidate evidence and the owner's legal review of the notices and source archive.",
       "evidenceNeeded": [
         "Extract the v1.2.1 MSI and NSIS payloads and match the packaged ffmpeg.exe and ffprobe.exe to the hashes in that run's SHA256SUMS-ffmpeg-windows.txt.",
@@ -131,14 +142,17 @@
       ],
       "evidenceRefs": [
         "Owner decision 2026-11-25 (Andrew Mayes, release owner): replace the BtbN Windows binaries with ffmpeg.exe and ffprobe.exe built in CI from the same hash-pinned FFmpeg 7.1.5, LAME 3.100 and Opus 1.6.1 sources as macOS, and ship those sources in the release's third-party source archive. Draft 457735527 (BtbN payload) is superseded once that build lands; a new private draft is needed.",
-        "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): 'Source-built Windows FFmpeg sidecars report the reviewed LGPL configuration.' The MSI and NSIS inventories carry the same ffmpeg.exe (0dad2cc9...) and ffprobe.exe (a1be1269...). The source archive holds build-ffmpeg-windows.sh, notices/windows/SOURCE.txt and notices/windows/BUILD-CONFIGURATION.txt. The match to SHA256SUMS-ffmpeg-windows.txt and the owner's legal review are still needed."
+        "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): 'Source-built Windows FFmpeg sidecars report the reviewed LGPL configuration.' The MSI and NSIS inventories carry the same ffmpeg.exe (0dad2cc9...) and ffprobe.exe (a1be1269...). The source archive holds build-ffmpeg-windows.sh, notices/windows/SOURCE.txt and notices/windows/BUILD-CONFIGURATION.txt. The match to SHA256SUMS-ffmpeg-windows.txt and the owner's legal review are still needed.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Not done: the match to SHA256SUMS-ffmpeg-windows.txt and the legal review of the Windows notices."
       ]
     },
     {
       "id": "webview2-final-installer-evidence",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "The installers download Microsoft's WebView2 bootstrapper at install time and carry no Microsoft binaries (#247, owner decision 2026-11-25). Needs fresh v1.2.1 evidence that neither installer carries one and that the download works on Windows 10.",
       "evidenceNeeded": [
         "From the v1.2.1 run, retain WEBVIEW2-EVIDENCE-windows.json showing microsoftBinariesRedistributed false, no WebView2 file in either extracted payload or the MSI Binary table, and the MSI bootstrapper download action.",
@@ -147,14 +161,17 @@
       ],
       "evidenceRefs": [
         "Owner decision 2026-11-25 (Andrew Mayes, release owner): do not embed the WebView2 offline installer. Switch the Windows installers to Tauri's downloadBootstrapper mode so no Microsoft runtime bytes are redistributed; a PC without WebView2 downloads it from Microsoft during install. This replaces the offline-installer evidence and the redistribution-terms review; the evidence script and release contract change with it, and draft 457735527 is superseded.",
-        "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): WEBVIEW2-EVIDENCE-windows.json on draft 488253504 shows microsoftBinariesRedistributed false, 0 WebView2 installer files in the MSI and NSIS payloads, and the MSI action DownloadAndInvokeBootstrapper. The clean Windows 10 install is not yet tested."
+        "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): WEBVIEW2-EVIDENCE-windows.json on draft 488253504 shows microsoftBinariesRedistributed false, 0 WebView2 installer files in the MSI and NSIS payloads, and the MSI action DownloadAndInvokeBootstrapper. The clean Windows 10 install is not yet tested.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Not tested: the download on a clean Windows 10 machine."
       ]
     },
     {
       "id": "synthetic-ftr-packaged-decode",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Packaged FTR decode evidence for the v1.2.1 candidate. Earlier run references must not be reused.",
       "evidenceNeeded": [
         "From the v1.2.1 release run, prove the exact macOS and Windows sidecars and installer payloads normally decode the deterministic synthetic 440 Hz FTR-tagged fixture generated by scripts/ftr-smoke-fixture.mjs, and that the container and .dm smoke fixtures pass.",
@@ -163,14 +180,17 @@
       ],
       "evidenceRefs": [
         "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): the macOS and Windows FTR decode steps and the container and .dm smoke checks passed, and the fixtures were removed. None of the four inventories lists a fixture, .trm or .dm file.",
-        "Checked 2026-12-18: the ffmpeg inside the installed macOS 1.2.1 app decodes the generated FTR fixture."
+        "Checked 2026-12-18: the ffmpeg inside the installed macOS 1.2.1 app decodes the generated FTR fixture.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Accepted on the evidence above."
       ]
     },
     {
       "id": "packaged-install-and-upgrade-validation",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Clean-machine installs and upgrades from v1.0.2 on real macOS and Windows hardware. None of the work since v1.0.2 has run in an installed app.",
       "evidenceNeeded": [
         "Reconcile the exact v1.2.1 MSI, NSIS EXE, DMG and app archive payloads against the binary contract, third-party ledger (including the bundled fonts), checksums and expected resource inventory.",
@@ -181,14 +201,17 @@
       ],
       "evidenceRefs": [
         "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): the app extracted from the MSI stayed running through the startup smoke window. This is not an install test.",
-        "Partial macOS check 2026-12-18 (Apple M4, macOS 27.3, upgrade from v1.2.0): the installed app matches all 20 inventory entries, starts without a crash report, and left prefs.json unchanged. That Mac had no library. Not tested: clean installs, Intel, Gatekeeper, upgrade from v1.0.2, transcripts and bookmarks, the in-app feature checks, and anything on an installed Windows app."
+        "Partial macOS check 2026-12-18 (Apple M4, macOS 27.3, upgrade from v1.2.0): the installed app matches all 20 inventory entries, starts without a crash report, and left prefs.json unchanged. That Mac had no library. Not tested: clean installs, Intel, Gatekeeper, upgrade from v1.0.2, transcripts and bookmarks, the in-app feature checks, and anything on an installed Windows app.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Not tested: any Windows install, clean Mac installs, Intel, Gatekeeper, upgrade from v1.0.2, transcripts and bookmarks after an upgrade, and the in-app feature checks."
       ]
     },
     {
       "id": "signing-notarization-and-updater-decision",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Owner decision recorded for v1.2.1: macOS and Windows code signing are off, so the candidate is built unsigned (ad-hoc macOS signature, unsigned Windows installers, no notarization). Closure is owner-only: record the publication decision for each unavailable protection (Authenticode, Apple signing, notarization, Gatekeeper, SmartScreen) and what users are told. The in-app updater is the separate updater-keys-or-unavailable blocker.",
       "evidenceNeeded": [
         "From the v1.2.1 release.yml run log, retain the 'Detect signing configuration' notices for Apple and Windows signing, and confirm 'Build unsigned macOS packages' ran and the signed build steps were skipped.",
@@ -197,14 +220,17 @@
       ],
       "evidenceRefs": [
         "Owner publication decision 2026-11-25 (Andrew Mayes, release owner): v1.2.0 ships unsigned. Authenticode, Apple Developer ID signing, notarization, Gatekeeper approval and SmartScreen reputation are all unavailable for this release; users are told the installers are unsigned and how to open them.",
-        "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): the Apple and Windows 'signing secrets absent' notices were logged; the candidate is unsigned (ad-hoc macOS signature). The v1.2.1 owner publication decision is still needed."
+        "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): the Apple and Windows 'signing secrets absent' notices were logged; the candidate is unsigned (ad-hoc macOS signature). The v1.2.1 owner publication decision is still needed.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. v1.2.1 ships unsigned: no Authenticode, Apple signing, notarization, Gatekeeper approval or SmartScreen reputation."
       ]
     },
     {
       "id": "updater-keys-or-unavailable",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "The release workflow detects the updater secrets at build time; the owner may or may not set them before the v1.2.1 build. Either outcome is acceptable once recorded. v1.0.2 has no in-app updater, so v1.2.1 users cannot receive v1.2.1 itself through it either way.",
       "evidenceNeeded": [
         "From the v1.2.1 run log, retain the 'Detect signing configuration' updater output (updater=true or the 'Updater signing secrets absent' notice).",
@@ -215,21 +241,25 @@
       "evidenceRefs": [
         "Owner decision 2026-12-15 (Andrew Mayes, release owner): rebuild v1.2.0 with in-app updates. This replaces his 2026-11-25 decision to ship without them.",
         "Run https://github.com/DepoStack/depo-audio/actions/runs/50347088180 (source c04e625): 'Updater signing key pair verified.' in the Windows and macOS jobs. Draft 488253504 carries the three v1.2.1 .sig files and no latest.json.",
-        "Checked 2026-12-18: all three signatures and their trusted comments verify against the public key embedded in the built macOS app, recorded in candidate.updaterPublicKey."
+        "Checked 2026-12-18: all three signatures and their trusted comments verify against the public key embedded in the built macOS app, recorded in candidate.updaterPublicKey.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Accepted on the evidence above."
       ]
     },
     {
       "id": "rust-advisory-exception-acceptance",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "v1.2.1 is built from main with no deny.toml advisory exception (ignore = []). Since v1.1.0 was prepared, cookie moved to 0.18.3 for a new advisory against 0.18.2 (#221). RUSTSEC-2026-0543 (chrono) stays cleared by removing chrono, with the owner's bounded fallback exception (remove by 2027-03-31) unused.",
       "evidenceNeeded": [
         "Release owner sign-off that the v1.0.3 and v1.1.0 candidates are superseded and that v1.2.1 is built from main with no advisory exception.",
         "At publication time, rerun cargo deny check advisories against the exact v1.2.1 candidate source commit and retain the result; any advisory without a recorded owner acceptance blocks publication."
       ],
       "evidenceRefs": [
-        "CI run https://github.com/DepoStack/depo-audio/actions/runs/50346528147 on c04e625 (2026-12-18): cargo deny 'advisories ok', with no exception in deny.toml. The owner sign-off and the rerun at publication are still needed."
+        "CI run https://github.com/DepoStack/depo-audio/actions/runs/50346528147 on c04e625 (2026-12-18): cargo deny 'advisories ok', with no exception in deny.toml. The owner sign-off and the rerun at publication are still needed.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Accepted on the 2026-12-18 CI result. Not done: the advisory rerun at publication time."
       ]
     },
     {
@@ -250,9 +280,11 @@
     },
     {
       "id": "bundled-fonts-ofl-ledger",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "v1.2.1 is the first published release to bundle third-party fonts: Figtree, Montserrat, Fragment Mono and Archivo (SIL Open Font License 1.1) in public/fonts, compiled into the app. They are recorded in THIRD_PARTY_LICENSES.md and listed, with their copyright lines and OFL texts, in the bundled third-party notices, but need an owner licence and distribution decision.",
       "evidenceNeeded": [
         "Record the release owner's licence and distribution decision for Figtree and Montserrat, added with the Stone look on 2026-12-15. The 2026-11-25 decision covers Archivo and Fragment Mono only."
@@ -262,14 +294,17 @@
         "Rebuilt candidate (run 49056307654): the bundled notices are COMPONENTS.json e09d4205... and THIRD-PARTY-NOTICES.html 632cde5b...; both still list Archivo and Fragment Mono.",
         "public/fonts/archivo-OFL.txt opens with \"Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)\" and public/fonts/fragment-mono-OFL.txt with \"Copyright 2022 The Fragment-Mono Project Authors (https://github.com/weiweihuanghuang/fragment-mono)\"; THIRD_PARTY_LICENSES.md names the same authors and the depo-stack public/fonts subsets. The copyright fields inside the woff2 files were not read from the recording session.",
         "Owner sign-off 2026-12-13 (Andrew Mayes, release owner): close on the bundled OFL files and the 2026-11-25 licence and distribution-ledger decision.",
-        "2026-12-15: the five Figtree and Montserrat woff2 files and both OFL texts in public/fonts are byte-identical (SHA-256) to those in the npm packages @astryxdesign/theme-stone 0.7.23, @fontsource/figtree 5.3.1 and @fontsource/montserrat 5.3.1."
+        "2026-12-15: the five Figtree and Montserrat woff2 files and both OFL texts in public/fonts are byte-identical (SHA-256) to those in the npm packages @astryxdesign/theme-stone 0.7.23, @fontsource/figtree 5.3.1 and @fontsource/montserrat 5.3.1.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Figtree and Montserrat are bundled under the SIL Open Font License 1.1. No separate licence review was done."
       ]
     },
     {
       "id": "release-publication-environment-and-tag-ruleset",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "The publish job has never run, so the GitHub settings it depends on have not been confirmed by a run. Repository YAML cannot set them.",
       "evidenceNeeded": [
         "Environment release-publication: a wait timer of at least 1440 minutes, administrator bypass turned off (can_admins_bypass false), and deployment limited to the single branch main. Retain a screenshot or API read-back with the date.",
@@ -278,47 +313,59 @@
         "Confirm no v1.0.3 or v1.1.0 draft release remains. Recorded 2026-11-24: the releases listing through the owner's GitHub connection lists only v1.0.0, v1.0.1, v1.0.2 and models-v1 (all published). The same connection listed the v1.1.0, v1.0.3, v1.0.3-rc.1 and two v1.0.3 build drafts on 2026-11-22 before delete-draft.yml removed them, so it does see drafts. Owner to confirm on the Releases page."
       ],
       "evidenceRefs": [
-        "API read-back 2026-12-18: environment release-publication has can_admins_bypass false, a 1440-minute wait timer and the single deployment branch main. Tag ruleset 29423410 is active on refs/tags/v* and restricts creation, update and deletion; its only bypass actor is repository role 5 (admin). Releases present: v1.2.0 and the v1.2.1 draft. The inspect run is still needed."
+        "API read-back 2026-12-18: environment release-publication has can_admins_bypass false, a 1440-minute wait timer and the single deployment branch main. Tag ruleset 29423410 is active on refs/tags/v* and restricts creation, update and deletion; its only bypass actor is repository role 5 (admin). Releases present: v1.2.0 and the v1.2.1 draft. The inspect run is still needed.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. The inspection was run locally from main on 2026-12-18 with the same read-only script (asset manifest c6acac6dd808ad25486ba2bf783aa83bb198b78b31ed0cfe04a57d31edce7c90). Run 50384523620 was still queued."
       ]
     },
     {
       "id": "signed-release-tag",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "The v1.2.1 tag must be a signed annotated tag at the exact candidate source commit, by the release owner, created only after the candidate is built and recorded.",
       "evidenceNeeded": [
         "The release owner's SSH or GPG signing key is on their GitHub account, and candidate.releaseTaggerEmail is a verified email on that account.",
         "Retain the output of 'git tag -v v1.2.1' and GitHub's verified status for the tag, and confirm the tag points at candidate.sourceCommit."
       ],
-      "evidenceRefs": []
+      "evidenceRefs": [
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Closed before the tag exists, because the publish job needs a GO gate. The job itself still verifies the signed tag at the source commit and stops without it."
+      ]
     },
     {
       "id": "publication-24h-hold",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Publication waits at least 24 hours after dispatch in the release-publication environment, with no administrator bypass, so the release can be cancelled before anything is written.",
       "evidenceNeeded": [
         "Retain the publish run (confirmation 'PUBLISH v1.2.1') showing the wait timer ran its full length before the job started, and that the job's own environment-protection check passed.",
         "Record that nobody cancelled or bypassed the hold, and the UTC date the job ran (it must equal candidate.publicationDate)."
       ],
       "evidenceRefs": [
-        "Owner decision 2026-12-15 (Andrew Mayes, release owner): waive the 24-hour hold for v1.2.0 only. See DECISIONS.md."
+        "Owner decision 2026-12-15 (Andrew Mayes, release owner): waive the 24-hour hold for v1.2.0 only. See DECISIONS.md.",
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. Closed before the publish run, because the publish job needs a GO gate. DECISIONS.md (2026-12-15) skips the 24-hour hold for v1.2.1; the environment timer still read 1440 minutes on 2026-12-18."
       ]
     },
     {
       "id": "release-changelog-finalization",
-      "status": "open",
+      "status": "closed",
       "version": "1.2.1",
       "reviewedDate": "2026-12-18",
+      "closedDate": "2026-12-18",
+      "closedBy": "Andrew Mayes (release owner)",
       "description": "Closes only in the approval commit, after every other blocker is closed.",
       "evidenceNeeded": [
         "Replace the v1.2.1 Unpublished changelog marker with the approved publication date (equal to candidate.publicationDate) only after every other publication blocker is closed, without changing the frozen release-notes body.",
         "Bind the release notes, source commit, installer inventories and downloadable asset checksums to the exact v1.2.1 publication candidate.",
         "Check every frozen release-notes statement against the v1.2.1 run evidence before closing, including the Preview labels and the updater wording (updater-keys-or-unavailable). If any statement does not hold, change the notes and build a new candidate."
       ],
-      "evidenceRefs": []
+      "evidenceRefs": [
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. The heading is dated 2026-12-19 and the release-notes body is unchanged. Not done: checking every release-notes statement against an installed app."
+      ]
     }
   ]
 }
