@@ -10,7 +10,7 @@
     "assetManifestSha256": "c6acac6dd808ad25486ba2bf783aa83bb198b78b31ed0cfe04a57d31edce7c90",
     "updater": "signed",
     "updaterPublicKey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFDQTgxREQ2NjhFQkMxRTAKUldUZ3dldG8xaDJvckVkOVlOSHB6dEppbEJDejJWYnVKamZxbmsyYzU1MlBaQ2V4MU16cUhhWkkK",
-    "publicationDate": "2026-12-19",
+    "publicationDate": "2026-12-21",
     "approvedBy": "Andrew Mayes (release owner)",
     "releaseTaggerEmail": "34710+mayes@users.noreply.github.com"
   },
@@ -364,7 +364,8 @@
         "Check every frozen release-notes statement against the v1.2.1 run evidence before closing, including the Preview labels and the updater wording (updater-keys-or-unavailable). If any statement does not hold, change the notes and build a new candidate."
       ],
       "evidenceRefs": [
-        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. The heading is dated 2026-12-19 and the release-notes body is unchanged. Not done: checking every release-notes statement against an installed app."
+        "Owner waiver 2026-12-18 (Andrew Mayes, release owner): bypass the NO-GO and release v1.2.1 without the remaining evidence. The heading is dated 2026-12-19 and the release-notes body is unchanged. Not done: checking every release-notes statement against an installed app.",
+        "2026-12-20: the v1.2.1 tag was not signed by 2026-12-19, so publication moved to 2026-12-21, the UTC day the publish job runs if dispatched on 2026-12-20 with the 24-hour wait. Heading and candidate.publicationDate both changed to 2026-12-21; the release-notes body is unchanged."
       ]
     }
   ]
