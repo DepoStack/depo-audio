@@ -996,6 +996,50 @@ mod tests {
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 
+    /// Two MP3s joined end to end, mono then stereo: ffprobe reports one
+    /// channel, and speech only on the later right channel is still merged.
+    #[test]
+    fn a_microphone_that_appears_part_way_is_merged() {
+        if !system_ffmpeg_available() {
+            return;
+        }
+        let dir = test_dir("late_mic");
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut joined = Vec::new();
+        for (name, source) in [
+            ("mono", "aevalsrc=0:d=1:s=44100"),
+            ("stereo", "aevalsrc=0|0.5*sin(2*PI*440*t):d=1:s=44100"),
+        ] {
+            let part = dir.join(format!("{name}.mp3"));
+            let args = [
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                source,
+                "-write_xing",
+                "0",
+                "-id3v2_version",
+                "0",
+            ];
+            let args: Vec<String> = args.iter().map(|arg| arg.to_string()).collect();
+            run_tool("ffmpeg", &[args, vec![part.to_string_lossy().into_owned()]].concat());
+            joined.extend(std::fs::read(part).unwrap());
+        }
+        let source = dir.join("joined.mp3");
+        std::fs::write(&source, joined).unwrap();
+        let out = dir.join("out.wav");
+        run_tool(
+            "ffmpeg",
+            &decode_args(&AudioFeed::plain(source), 1, MERGE_SAMPLE_RATE, 10, &out),
+        );
+        let samples = read_wav_samples(&out, 10 * MERGE_SAMPLE_RATE as usize).unwrap();
+        let loudest = samples.iter().fold(0.0f32, |peak, sample| peak.max(sample.abs()));
+        assert!(loudest > 0.3, "the later microphone peaks at {loudest}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     #[test]
     fn a_short_decoded_wav_is_an_error_not_silence() {
         let dir = test_dir("engine_short");
