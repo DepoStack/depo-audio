@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [1.2.1] - 2026-12-22
+## [1.2.1] - 2026-12-23
 
 ### What this release includes
 
