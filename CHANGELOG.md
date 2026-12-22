@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Merge refuses recordings it can't combine safely.** If a Liberty / BIS `.dcr` had redacted or password-protected parts, a second recording could fill the silence and make those words audible again. If a recording was paused, partly recorded over, or damaged for an unknown length, everything after that point played at the wrong time. Merge now stops, names the recording and says why. This covers SGMCA, `.dm`, `.dcr` and FTR files. It can't tell when a converted copy, such as a WAV, came from one of these, so don't merge those copies. If you merged one of these recordings in 1.2.0, check the merged file before you share it.
+
 ## [1.2.1] - Unpublished
 
 ### What this release includes
