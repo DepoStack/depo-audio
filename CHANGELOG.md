@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Merge keeps every microphone.** Merge could leave a microphone out of a recording that has three or more, with no warning: often the third of three or the fourth of four to eight, and several of sixteen. Which one depended on the file. Every microphone now goes into the merged file at the same level. Merges of mono and stereo recordings sound as before. If you merged a recording with three or more microphones in 1.2.0, merge it again.
+- **The waveform shows every microphone.** It left out the same microphones.
+
 ## [1.2.1] - 2026-12-19
 
 ### What this release includes

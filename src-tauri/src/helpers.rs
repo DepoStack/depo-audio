@@ -603,6 +603,18 @@ pub(crate) struct AudioFeed {
     _channel_dir: Option<crate::workdir::TempDir>,
 }
 
+/// Filter that folds `channels` microphones to one, each at the same weight.
+///
+/// Never FFmpeg's `-ac 1`: that reads the channels as speaker positions, so
+/// it drops the one it takes for a subwoofer (mic 4 of 6, mic 3 of 3) and
+/// weighs the rest differently. `1/sqrt(n)` leaves a mono source untouched and
+/// gives stereo the 0.707 per side FFmpeg uses.
+pub(crate) fn mono_fold_filter(channels: u32) -> String {
+    let weight = 1.0 / f64::from(channels.max(1)).sqrt();
+    let mics: Vec<String> = (0..channels.max(1)).map(|c| format!("{weight:.8}*c{c}")).collect();
+    format!("pan=mono|c0={}", mics.join("+"))
+}
+
 impl AudioFeed {
     /// The file itself, with the decoder its extension calls for (libopus
     /// for SGMCA, see [`input_codec_args`]) and otherwise FFmpeg's own
