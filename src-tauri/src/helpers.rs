@@ -609,9 +609,13 @@ pub(crate) struct AudioFeed {
 /// it drops the one it takes for a subwoofer (mic 4 of 6, mic 3 of 3) and
 /// weighs the rest differently. `1/sqrt(n)` leaves a mono source untouched and
 /// gives stereo the 0.707 per side FFmpeg uses.
+///
+/// It always names 16 channels, because a file can gain channels part way
+/// (joined MP3s) and `pan` drops what it does not name. `pan` ignores the
+/// ones the audio does not have.
 pub(crate) fn mono_fold_filter(channels: u32) -> String {
     let weight = 1.0 / f64::from(channels.max(1)).sqrt();
-    let mics: Vec<String> = (0..channels.max(1)).map(|c| format!("{weight:.8}*c{c}")).collect();
+    let mics: Vec<String> = (0..channels.max(16)).map(|c| format!("{weight:.8}*c{c}")).collect();
     format!("pan=mono|c0={}", mics.join("+"))
 }
 
