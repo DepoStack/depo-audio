@@ -2048,19 +2048,42 @@ fn marked_action(note: &str) -> MarkedAction {
 
 /// Bookmarks of the `mark` chunk, and how many items could not be read
 /// (no readable `IDMARK`, or content that cannot be read to its end). None
-/// when it has text but no list of bookmarks can be read in full from it.
+/// when it has text but no list of bookmarks can be read in full from it, or
+/// when a bookmark lies outside that list: it could start a redaction.
 fn parse_bookmarks(bytes: &[u8]) -> Option<(Vec<Bookmark>, u64)> {
     let text = decode_xml(bytes);
     if text.trim().is_empty() {
         return Some((Vec::new(), 0));
     }
-    let root = element(&text, "Root").map_or(text.as_str(), |root| root.inner);
-    let lists = child_elements(root)?;
-    let (_, list) = lists.first()?;
+    let mut lists = child_elements(&text)?;
+    if lists.iter().any(|(name, _)| name.eq_ignore_ascii_case("Root")) {
+        let [(_, root)] = lists.as_slice() else {
+            return None;
+        };
+        lists = child_elements(root.inner)?;
+    }
+    if lists.is_empty() {
+        return None;
+    }
+    // How several lists would join is not known, so only one may have items.
+    let mut items = Vec::new();
+    for (_, list) in &lists {
+        let found = child_elements(list.inner)?;
+        if !found.is_empty() && !items.is_empty() {
+            return None;
+        }
+        items.extend(found);
+    }
+    if items.is_empty() && lists.iter().any(|(_, list)| !is_blank(list.inner)) {
+        return None;
+    }
     let mut bookmarks = Vec::new();
     let mut unreadable = 0u64;
-    for (_, item) in child_elements(list.inner)? {
-        let id = attribute(item.attributes, "IDMARK").as_deref().and_then(parse_bits32);
+    let mut listed = 0usize;
+    for (_, item) in items {
+        let id = attribute(item.attributes, "IDMARK");
+        listed += usize::from(id.is_some());
+        let id = id.as_deref().and_then(parse_bits32);
         let Some(id) = id.filter(|_| child_elements(item.inner).is_some()) else {
             unreadable += 1;
             continue;
@@ -2076,7 +2099,45 @@ fn parse_bookmarks(bytes: &[u8]) -> Option<(Vec<Bookmark>, u64)> {
         });
         bookmarks.push(Bookmark { kind, position, action });
     }
+    // An unreadable item is refused with its own message.
+    if unreadable == 0 && tags_with_attribute(&text, "IDMARK")? != listed {
+        return None;
+    }
     Some((bookmarks, unreadable))
+}
+
+/// No text apart from white space and comments, inside CDATA or not.
+fn is_blank(inner: &str) -> bool {
+    strip_comments(inner)
+        .replace("<![CDATA[", "")
+        .replace("]]>", "")
+        .trim()
+        .is_empty()
+}
+
+/// How many opening tags in `text`, at any depth, have attribute `name`.
+/// CDATA sections and comments are skipped. None when one is not closed.
+fn tags_with_attribute(text: &str, name: &str) -> Option<usize> {
+    let mut count = 0;
+    let mut index = 0;
+    while let Some(offset) = text[index..].find('<') {
+        let at = index + offset;
+        let rest = &text[at..];
+        if rest.starts_with("<![CDATA[") {
+            index = at + rest.find("]]>")? + 3;
+        } else if rest.starts_with("<!--") {
+            index = at + rest.find("-->")? + 3;
+        } else {
+            let start = at + 1;
+            let name_end = text[start..]
+                .find(|character: char| character.is_whitespace() || matches!(character, '/' | '>'))
+                .map_or(text.len(), |end| start + end);
+            let end = open_tag_end(text, name_end)?;
+            count += usize::from(attribute(&text[name_end..end], name).is_some());
+            index = end + 1;
+        }
+    }
+    Some(count)
 }
 
 fn bookmark_counts(bookmarks: &[Bookmark], unreadable: u64) -> BookmarkCounts {
@@ -3845,6 +3906,82 @@ pub(crate) mod tests {
         assert_eq!(samples.len(), 24_000);
         assert!(samples[8000..16_000].iter().all(|sample| *sample == 0));
         assert!(samples[..8000].iter().any(|sample| *sample != 0));
+    }
+
+    /// Bookmarks outside the one list DepoAudio reads could hold a
+    /// redaction, so they are never passed over.
+    #[test]
+    fn a_redaction_outside_the_bookmark_list_is_never_missed() {
+        let dir = TestDir::new();
+        let inspect_payload = |payload: &str| {
+            let mut builder = pcm_tones(0b1, 8000, 24_000, &[(300.0, 0.5)]);
+            builder.mark_payload = Some(payload.as_bytes().to_vec());
+            let path = builder.write(&dir.0, "lists.dcr");
+            (inspect(&path, &never).unwrap(), path)
+        };
+        let plain = bookmark_item(1, 1, Some(8), "note");
+        let begin = bookmark_item(BOOKMARK_BEGIN_REDACTION, 2, Some(8000), "Begin Redaction <play_black>");
+        let end = bookmark_item(BOOKMARK_END_REDACTION, 3, Some(16_000), "End Redaction");
+        let nested = plain.replace("</ITEM>", &format!("<GROUP>{begin}{end}</GROUP></ITEM>"));
+
+        for payload in [
+            // Two lists with bookmarks.
+            format!("<Root><BOOK>{plain}</BOOK><BOOK>{begin}{end}</BOOK></Root>"),
+            // A second Root, and a list outside Root.
+            format!("<Root><BOOK>{plain}</BOOK></Root><Root><BOOK>{begin}{end}</BOOK></Root>"),
+            format!("<Root><BOOK/></Root><BOOK>{begin}{end}</BOOK>"),
+            // Bookmarks beside the list, and inside another bookmark.
+            format!("<Root><BOOK/>{begin}{end}</Root>"),
+            format!("<Root><BOOK>{plain}</BOOK><ITEM IDMARK=\"-805306366\"/></Root>"),
+            format!("<Root><BOOK>{nested}</BOOK></Root>"),
+            // A list held as text.
+            format!("<Root><BOOK>{}</BOOK></Root>", begin.replace('<', "&lt;")),
+            "<Root><BOOK><![CDATA[<ITEM IDMARK=\"-805306366\"/>]]></BOOK></Root>".to_string(),
+        ] {
+            let (info, path) = inspect_payload(&payload);
+            assert_eq!(info.refusal().as_deref(), Some(MARK_UNREADABLE_MESSAGE), "{payload}");
+            assert_eq!(
+                prepare_feed(&path, &never).err().as_deref(),
+                Some(MARK_UNREADABLE_MESSAGE),
+                "{payload}"
+            );
+        }
+
+        // One list with bookmarks is read wherever it is among the others.
+        for payload in [
+            format!("<Root><BOOK/><BOOK>{begin}{end}</BOOK></Root>"),
+            format!("<Root><VERSION>2</VERSION><BOOK>{begin}{end}</BOOK></Root>"),
+            format!("<Root><BOOK>{begin}{end}</BOOK><VERSION a=\"1\"/></Root>\0\r\n"),
+            format!("<BOOK>{begin}{end}</BOOK>"),
+        ] {
+            let (info, path) = inspect_payload(&payload);
+            assert_eq!(info.redactions.len(), 1, "{payload}");
+            let feed = prepare_feed(&path, &never).unwrap();
+            let (_, data) = read_wav_data(&feed.path);
+            let samples = i16s(&data);
+            assert!(samples[8000..16_000].iter().all(|sample| *sample == 0), "{payload}");
+            assert!(samples[..8000].iter().any(|sample| *sample != 0), "{payload}");
+        }
+
+        // No bookmarks, and notes or comments that only mention one.
+        for (payload, total) in [
+            ("<Root><BOOK EDITVER=\"0\"></BOOK></Root>".to_string(), 0),
+            ("<Root><BOOK>\r\n <!-- none --> </BOOK></Root>".to_string(), 0),
+            ("<Root><BOOK/></Root>".to_string(), 0),
+            (
+                format!(
+                    "<Root><BOOK>{}</BOOK></Root>",
+                    bookmark_item(1, 1, Some(8), "<ITEM IDMARK=\"-805306366\"/>")
+                ),
+                1,
+            ),
+            (format!("<Root><BOOK><!-- {begin} -->{plain}</BOOK></Root>"), 1),
+        ] {
+            let (info, path) = inspect_payload(&payload);
+            assert_eq!(info.refusal(), None, "{payload}");
+            assert_eq!(info.bookmarks.total, total, "{payload}");
+            assert!(prepare_feed(&path, &never).is_ok(), "{payload}");
+        }
     }
 
     #[test]

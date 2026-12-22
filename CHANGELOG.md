@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **DepoAudio no longer passes over `.dcr` redactions stored in an unexpected place.** It read only the first bookmark list in a Liberty / BIS recording. If redactions were in a second list or anywhere else, they were not applied and nothing said so. DepoAudio now finds the list wherever it is, and refuses the recording if any bookmark is outside it. This came from checking the code; no recording like this has been seen.
+
 ## [1.2.1] - 2026-12-19
 
 ### What this release includes
