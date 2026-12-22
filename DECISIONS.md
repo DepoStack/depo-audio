@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-22 The Merge fix goes in v1.2.1 (owner)
+
+- Merge and the waveform could leave out a microphone when a recording has three or more. The owner chose "Put it in 1.2.1" over waiting for 1.2.2.
+- v1.2.1 is rebuilt from `main` with #313. The draft built from `c04e625` is not published, and the gate returns to `NO-GO` until the new build is reviewed.
+
 ## 2026-12-18 v1.2.1 is released by owner waiver (owner)
 
 - The owner chose to bypass the `NO-GO` gate and release v1.2.1 without the remaining checks.
