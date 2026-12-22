@@ -2,15 +2,11 @@
 
 ## [Unreleased]
 
-### Fixed
-
-- **Merge keeps every microphone.** Merge could leave a microphone out of a recording that has three or more, with no warning: often the third of three or the fourth of four to eight, and several of sixteen. Which one depended on the file. Every microphone now goes into the merged file at the same level. Merges of mono and stereo recordings sound as before. If you merged a recording with three or more microphones in 1.2.0, merge it again.
-- **The waveform shows every microphone.** It left out the same microphones.
-
-## [1.2.1] - 2026-12-19
+## [1.2.1] - Unpublished
 
 ### What this release includes
 
+- **Merge keeps every microphone.** Merge could leave one out of a recording that has three or more. If you merged one like that in 1.2.0, merge it again.
 - **A new look.** DepoAudio and its Windows installer match DepoStack: rounded controls and cards, clearer headings, and cool grey surfaces in light and dark mode.
 - **Less scrolling on Convert.** The page is about a third shorter at the normal window size.
 - **Long recordings finish.** Processing stopped after 5 minutes unless you had changed the limit in Settings. A recording now always gets at least its own length.
@@ -31,6 +27,8 @@
 
 ### Fixed
 
+- **Merge keeps every microphone.** Merge could leave a microphone out of a recording that has three or more, with no warning: often the third of three or the fourth of four to eight, and several of sixteen. Which one depended on the file. Every microphone now goes into the merged file at the same level. Merges of mono and stereo recordings sound as before. If you merged a recording with three or more microphones in 1.2.0, merge it again.
+- **The waveform shows every microphone.** It left out the same microphones.
 - **Long recordings no longer hit the processing time limit.** The limit is 5 minutes unless you change it in Settings, and a long recording with Normalize on could pass it on a slower computer and be stopped. A recording now always gets at least its own length to finish.
 - **A file that's still being analyzed no longer looks finished.** Its progress bar sat full while the file was working. It now sweeps back and forth, and with reduced motion turned on it shows a still third of the bar.
 - **The Player has one gold button.** Play stays gold, and Open transcript is now a plain button.
