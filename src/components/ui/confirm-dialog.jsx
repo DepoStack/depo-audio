@@ -41,23 +41,19 @@ export function ConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[420px]" onOpenAutoFocus={focusInitial}>
-        <div className="flex flex-col gap-2 p-5">
-          <DialogTitle className="type-h3 text-foreground">{title}</DialogTitle>
-          {description && (
-            <DialogDescription className="text-[12px] leading-relaxed text-[hsl(var(--text2))]">
-              {description}
-            </DialogDescription>
-          )}
-          <div className="mt-3 flex justify-end gap-2">
-            <Button ref={cancelRef} variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
+      <DialogContent className="max-w-[480px]" onOpenAutoFocus={focusInitial}>
+        <div className="flex flex-col gap-3 p-6">
+          <DialogTitle className="text-[1.5rem]">{title}</DialogTitle>
+          {description && <DialogDescription>{description}</DialogDescription>}
+          <div className="mt-4 flex flex-wrap justify-end gap-3">
+            <Button ref={cancelRef} variant="ghost" onClick={() => onOpenChange(false)}>
               {cancelLabel}
             </Button>
             {hasSecondary && (
               <Button
                 ref={secondaryRef}
                 variant="outline"
-                size="sm"
+
                 onClick={() => {
                   onSecondary()
                   onOpenChange(false)
@@ -69,7 +65,7 @@ export function ConfirmDialog({
             <Button
               ref={confirmRef}
               variant={destructive ? 'destructive' : 'default'}
-              size="sm"
+
               data-destructive={destructive ? 'true' : undefined}
               onClick={() => {
                 onConfirm()

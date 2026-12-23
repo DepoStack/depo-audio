@@ -49,7 +49,7 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
         isRej && 'border-l-destructive text-ink-2',
       )}
     >
-      <div className="flex items-center gap-3 px-3 py-2">
+      <div className="flex items-center gap-4 px-3 py-3">
         <div
           className={cn(
             'text-ink-2 shrink-0',
@@ -60,11 +60,11 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
             isRej && 'text-destructive',
           )}
         >
-          <FileAudio size={18} />
+          <FileAudio size={20} />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="type-small font-semibold truncate" title={file.path}>
+            <span className="font-semibold truncate" title={file.path}>
               {file.name}
             </span>
             {file.fmt && (
@@ -88,11 +88,11 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
           <StatusChip status={isRej && status === 'waiting' ? 'rejected' : status} />
           {!converting && (
             <button
-              className="h-6 w-6 inline-flex items-center justify-center rounded-full text-ink-2 hover:text-destructive hover:bg-secondary"
+              className="hit h-9 w-9 inline-flex items-center justify-center rounded-full text-ink-2 hover:text-destructive hover:bg-secondary"
               aria-label="Remove file"
               onClick={onRemove}
             >
-              <X size={13} />
+              <X size={16} />
             </button>
           )}
         </div>
@@ -111,7 +111,7 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
             pct != null ? ` ${Math.round(pct)}%` : job?.seconds > 0 ? ` ${Math.round(job.seconds)}s` : ''
           }`
           return (
-            <div className="pl-[42px] pr-3 pb-2">
+            <div className="pl-[48px] pr-3 pb-2">
               {(job?.phase || pct != null || job?.seconds > 0) && (
                 <span className="type-small text-ink-2 block mb-1">{progressText}</span>
               )}
@@ -139,7 +139,7 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
           )
         })()}
       {status === 'done' && job.outputs?.length > 0 && (
-        <div className="pl-[42px] pr-3 pb-2 flex flex-col gap-1">
+        <div className="pl-[48px] pr-3 pb-2 flex flex-col gap-1">
           {job.outputs.map((out, i) => (
             <MiniPlayer key={out.path} out={out} color={CH_COLORS[i % 4]} multi={job.outputs.length > 1} />
           ))}
@@ -147,9 +147,9 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
             const playable = job.outputs.map(out => out.path).filter(isPlayerPlayable)
             const compare = compareTarget(file.path, job.outputs, { trimmed: job.trimmed })
             const actionClass =
-              'flex items-center gap-1 rounded-full px-1.5 py-0.5 type-small text-ink-2 hover:text-foreground hover:bg-secondary'
+              'hit inline-flex h-9 min-w-11 items-center gap-1.5 rounded-full px-2.5 type-small font-medium text-ink-2 hover:text-foreground hover:bg-secondary'
             return (
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="-ml-2.5 flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   className={actionClass}
@@ -168,7 +168,7 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
                     }
                   }}
                 >
-                  <FolderOpen size={11} aria-hidden="true" />
+                  <FolderOpen size={14} aria-hidden="true" />
                   Reveal in folder
                 </button>
                 {onOpenInPlayer && playable.length > 0 && (
@@ -182,7 +182,7 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
                     }
                     onClick={() => onOpenInPlayer(playable)}
                   >
-                    <Play size={11} aria-hidden="true" />
+                    <Play size={14} aria-hidden="true" />
                     Open in Player
                   </button>
                 )}
@@ -207,9 +207,9 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
                     }}
                   >
                     {compare.enabled ? (
-                      <ArrowLeftRight size={11} aria-hidden="true" />
+                      <ArrowLeftRight size={14} aria-hidden="true" />
                     ) : (
-                      <CircleSlash size={11} aria-hidden="true" />
+                      <CircleSlash size={14} aria-hidden="true" />
                     )}
                     Compare with original
                   </button>
@@ -247,17 +247,17 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
         </div>
       )}
       {status === 'done' && job.warning && (
-        <p role="alert" className="notice ml-[42px] mr-3 mb-2">
+        <p role="alert" className="notice ml-[48px] mr-3 mb-2">
           {job.warning}
         </p>
       )}
       {status === 'cancelled' && (
-        <p className="pl-[42px] pr-3 pb-2 type-small text-ink-2">
+        <p className="pl-[48px] pr-3 pb-2 type-small text-ink-2">
           {job.error || 'Conversion cancelled. No partial output was kept.'}
         </p>
       )}
       {status === 'error' && (
-        <div className="pl-[42px] pr-3 pb-2">
+        <div className="pl-[48px] pr-3 pb-2">
           <button
             className="type-small text-ink-2 hover:text-foreground transition-colors flex items-center gap-1"
             onClick={() => setExpanded(e => !e)}

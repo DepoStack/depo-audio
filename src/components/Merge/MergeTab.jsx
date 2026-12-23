@@ -247,7 +247,7 @@ export default function MergeTab() {
   return (
     <>
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
-        <div className="w-full max-w-[1100px] mx-auto px-5 md:px-8 py-5 flex flex-col gap-3.5">
+        <div className="w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
           {/* ── Source Files ──────────────────────────────── */}
           <Card>
             <CardHeader>
@@ -262,7 +262,7 @@ export default function MergeTab() {
                 role="button"
                 tabIndex={0}
                 aria-label="Add recordings to merge: press Enter to browse"
-                className="border-2 border-dashed border-input rounded-xl m-3 py-10 px-8 text-center cursor-pointer transition-colors hover:border-foreground"
+                className="border border-dashed border-input bg-surface rounded-xl m-4 py-10 px-6 text-center cursor-pointer transition-colors hover:border-foreground"
                 onClick={browseFiles}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -271,49 +271,47 @@ export default function MergeTab() {
                   }
                 }}
               >
-                <p className="text-[13px] font-semibold text-foreground mb-1">
-                  Add two or more recordings of the same event
-                </p>
-                <p className="type-small text-[hsl(var(--sub))] mb-5">
+                <p className="type-heading mb-1">Add two or more recordings of the same event</p>
+                <p className="text-ink-2 mb-8">
                   Two to four recordings, each up to 30 minutes: reporter mic, backup recorder, phone.
                 </p>
-                <div className="flex items-start justify-center gap-6 text-left">
+                <div className="mx-auto grid max-w-[44rem] gap-6 text-left lg:grid-cols-3">
                   {[
                     ['1', 'Add recordings', 'Two to four captures of the same proceeding'],
                     ['2', 'Auto-sync', 'DepoAudio aligns them by sound, no timestamps needed'],
                     ['3', 'One file', 'The loudest source at each moment, or all of them mixed'],
                   ].map(([n, title, desc]) => (
-                    <div key={n} className="flex items-start gap-2 max-w-[180px]">
-                      <span className="w-5 h-5 rounded-full border border-foreground text-foreground type-label flex items-center justify-center shrink-0 mt-0.5">
+                    <div key={n} className="flex items-start gap-3">
+                      <span className="w-7 h-7 rounded-full border border-foreground text-foreground type-label flex items-center justify-center shrink-0">
                         {n}
                       </span>
                       <div className="flex flex-col">
-                        <span className="type-label text-foreground">{title}</span>
-                        <span className="type-small text-[hsl(var(--sub))] leading-snug">{desc}</span>
+                        <span className="font-semibold text-foreground">{title}</span>
+                        <span className="mt-0.5 type-small text-ink-2">{desc}</span>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
             ) : (
-              <div className="p-2">
+              <div className="px-4">
                 {sources.map((s, i) => (
                   <div
                     key={s.path}
-                    className="group flex items-center gap-2.5 px-3 py-2 rounded-md transition-colors hover:bg-secondary/50"
+                    className="flex min-h-14 items-center gap-3 border-t border-border first:border-t-0"
                   >
                     <span className="w-2 h-2 rounded-full shrink-0" style={{ background: CH_COLORS[i % 4] }} />
-                    <span className="tabular-nums text-[12px] text-[hsl(var(--sub))] min-w-[65px]">
+                    <span className="type-small text-ink-2 min-w-[72px]">
                       {i === 0 ? 'Reference' : `Source ${i + 1}`}
                     </span>
-                    <span className="flex-1 type-small text-foreground truncate min-w-0" title={s.path}>
+                    <span className="flex-1 font-medium text-foreground truncate min-w-0" title={s.path}>
                       {s.name}
                     </span>
                     {s.durationSecs > 0 && (
                       <span
                         className={cn(
-                          'tabular-nums text-[12px]',
-                          s.durationSecs > MAX_MERGE_MINUTES * 60 ? 'text-destructive' : 'text-[hsl(var(--sub))]',
+                          'type-time',
+                          s.durationSecs > MAX_MERGE_MINUTES * 60 ? 'text-destructive' : 'text-ink-2',
                         )}
                       >
                         {fmtTime(s.durationSecs)}
@@ -327,17 +325,17 @@ export default function MergeTab() {
                       </Badge>
                     )}
                     <button
-                      className="text-[hsl(var(--sub))] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:text-destructive shrink-0"
+                      className="hit inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-2 hover:bg-secondary hover:text-destructive shrink-0"
                       aria-label={`Remove ${s.name}`}
                       disabled={busy}
                       onClick={() => removeSource(i)}
                     >
-                      <X size={9} />
+                      <X size={16} />
                     </button>
                   </div>
                 ))}
                 {atLimit && (
-                  <p className="px-3 pt-1 type-small text-[hsl(var(--sub))]">
+                  <p className="border-t border-border py-3 type-small text-ink-2">
                     Four recordings is the most one merge takes.
                   </p>
                 )}
@@ -346,17 +344,13 @@ export default function MergeTab() {
           </Card>
 
           {tooLong.map(s => (
-            <p
-              key={s.path}
-              role="alert"
-              className="px-3 py-2 border-l-[3px] border-l-destructive border border-destructive/20 rounded-md type-small text-destructive"
-            >
+            <p key={s.path} role="alert" className="notice notice-error">
               {overLengthMessage(s.name)}
             </p>
           ))}
 
           {notice && (
-            <p role="status" className="px-3 py-2 border border-border rounded-md type-small text-foreground">
+            <p role="status" className="notice notice-info">
               {notice}
             </p>
           )}
@@ -369,60 +363,60 @@ export default function MergeTab() {
               </CardHeader>
 
               <CardContent className="p-4">
-                <div className="flex flex-col gap-3">
-                  <label className="flex items-start gap-3 px-3 py-2.5 rounded-md cursor-pointer transition-colors hover:bg-secondary/50">
+                <div className="flex flex-col">
+                  <label className="flex items-start min-h-11 gap-3 py-2.5 cursor-pointer">
                     <input
                       type="radio"
                       name="strategy"
                       value="loudest"
                       checked={strategy === 'loudest'}
                       onChange={() => setStrategy('loudest')}
-                      className="mt-0.5 accent-primary"
+                      className="mt-0.5 h-5 w-5 shrink-0 accent-foreground"
                     />
                     <div className="flex flex-col">
-                      <span className="type-label text-foreground">Loudest source</span>
-                      <span className="type-small text-[hsl(var(--sub))]">
+                      <span className="font-semibold text-foreground">Loudest source</span>
+                      <span className="type-small text-ink-2">
                         Uses whichever recording is loudest for each half second, with a short crossfade when it
                         switches
                       </span>
                     </div>
                   </label>
-                  <label className="flex items-start gap-3 px-3 py-2.5 rounded-md cursor-pointer transition-colors hover:bg-secondary/50">
+                  <label className="flex items-start min-h-11 gap-3 py-2.5 cursor-pointer">
                     <input
                       type="radio"
                       name="strategy"
                       value="mix_all"
                       checked={strategy === 'mix_all'}
                       onChange={() => setStrategy('mix_all')}
-                      className="mt-0.5 accent-primary"
+                      className="mt-0.5 h-5 w-5 shrink-0 accent-foreground"
                     />
                     <div className="flex flex-col">
-                      <span className="type-label text-foreground">Mix all</span>
-                      <span className="type-small text-[hsl(var(--sub))]">
+                      <span className="font-semibold text-foreground">Mix all</span>
+                      <span className="type-small text-ink-2">
                         Averages every recording that is playing at each moment
                       </span>
                     </div>
                   </label>
                 </div>
 
-                <div className="flex flex-wrap items-end gap-3 pt-3 border-t border-border/40 mt-3">
+                <div className="flex flex-wrap items-end gap-4 pt-4 border-t border-border mt-3">
                   <div className="flex-1 min-w-[160px]">
                     <Label className="mb-1.5 block">Output name</Label>
                     <Input value={outName} placeholder="merged" onChange={e => setOutName(e.target.value)} />
                   </div>
                   <div>
                     <Label className="mb-1.5 block">Format</Label>
-                    <div className="flex gap-0.5 bg-secondary rounded-full p-0.5">
+                    <div className="flex gap-1 bg-secondary rounded-full p-1">
                       {FORMATS_OUT.filter(f => MERGE_FORMATS.includes(f.id)).map(f => (
                         <button
                           key={f.id}
                           title={f.desc}
                           aria-pressed={format === f.id}
                           className={cn(
-                            'px-3 py-1.5 rounded-full type-label transition-colors',
+                            'hit h-9 min-w-11 px-3 rounded-full type-small font-medium transition-colors',
                             format === f.id
                               ? 'bg-card text-foreground ring-1 ring-inset ring-foreground'
-                              : 'text-[hsl(var(--sub))] hover:text-[hsl(var(--text2))]',
+                              : 'text-ink-2 hover:text-foreground',
                           )}
                           onClick={() => setFormat(f.id)}
                         >
@@ -433,8 +427,8 @@ export default function MergeTab() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 pt-3 mt-3 border-t border-border/40">
-                  <span className="flex-1 type-small text-[hsl(var(--sub))] truncate min-w-0" title={outDir || ''}>
+                <div className="flex items-center gap-3 pt-3 mt-4 border-t border-border">
+                  <span className="flex-1 type-small text-ink-2 truncate min-w-0" title={outDir || ''}>
                     Saves to {outDir ? basename(outDir) : 'the folder of the reference recording'}
                   </span>
                   {outDir && (
@@ -452,17 +446,17 @@ export default function MergeTab() {
 
           {/* ── Sync & Result ────────────────────────────── */}
           {result && (
-            <Card className="border-success/30">
+            <Card>
               <CardHeader>
                 <CardTitle>Merged output</CardTitle>
               </CardHeader>
               <CardContent className="px-4 py-3">
-                <span className="text-sm font-semibold text-foreground block">{result.outputName}</span>
-                <span className="type-small text-[hsl(var(--sub))] block mt-0.5">
+                <span className="font-semibold text-foreground block">{result.outputName}</span>
+                <span className="type-small text-ink-2 block mt-0.5">
                   {fmtTime(result.duration)} · {fmtSize(result.outputSize)} · {result.sourcesUsed} sources
                 </span>
                 {result.syncOffsets?.length > 1 && (
-                  <span className="type-small text-[hsl(var(--sub))] block mt-0.5">
+                  <span className="type-small text-ink-2 block mt-0.5">
                     Sync offsets:{' '}
                     {result.syncOffsets
                       .slice(1)
@@ -470,68 +464,55 @@ export default function MergeTab() {
                       .join(', ')}
                   </span>
                 )}
-                {result.warning && (
-                  <p className="mt-2 rounded-md border border-warning/30 bg-warning/10 px-2.5 py-2 type-small text-foreground">
-                    {result.warning}
-                  </p>
-                )}
+                {result.warning && <p className="notice mt-3">{result.warning}</p>}
               </CardContent>
             </Card>
           )}
 
-          {error && (
-            <p className="px-3 py-2 border-l-[3px] border-l-destructive border border-destructive/20 rounded-md type-small text-destructive">
-              {error}
-            </p>
-          )}
+          {error && <p className="notice notice-error">{error}</p>}
         </div>
       </div>
 
-      <footer className="shrink-0 flex items-center justify-between px-6 py-3 border-t border-border bg-[hsl(var(--surface))]">
+      <footer className="shrink-0 flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-3 border-t border-border bg-surface">
         <div className="flex items-center gap-2">
           {syncing && (
-            <span className="flex items-center gap-1.5 px-2.5 py-1 bg-[hsl(var(--blue)/0.1)] text-[hsl(var(--blue))] text-[12px] tabular-nums">
-              <span className="w-1.5 h-1.5 rounded-full bg-[hsl(var(--blue))] animate-dot-pulse" />
+            <span className="flex items-center gap-2 type-small font-medium text-foreground">
+              <span className="w-2 h-2 rounded-full bg-foreground animate-dot-pulse" />
               Detecting sync…
             </span>
           )}
           {merging && progress && (
-            <span
-              role="status"
-              className="flex items-center gap-2 px-2.5 py-1 bg-[hsl(var(--blue)/0.1)] text-[hsl(var(--blue))] text-[12px] tabular-nums"
-            >
+            <span role="status" className="flex items-center gap-3 type-small font-medium tabular-nums text-foreground">
               <span>
                 {STAGE_LABELS[progress.stage] ?? 'Merging'} {progress.percent}%
               </span>
               <span
-                className="w-28 h-1 rounded-full bg-[hsl(var(--blue)/0.2)] overflow-hidden"
+                className="w-28 h-1.5 rounded-full bg-border overflow-hidden"
                 role="progressbar"
                 aria-label="Merge progress"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={progress.percent}
               >
-                <span className="block h-full bg-[hsl(var(--blue))]" style={{ width: `${progress.percent}%` }} />
+                <span className="block h-full bg-foreground" style={{ width: `${progress.percent}%` }} />
               </span>
             </span>
           )}
           {result && !merging && (
-            <span className="flex items-center gap-1.5 px-2.5 py-1 bg-success/10 text-success text-[12px] tabular-nums">
-              Merge complete
-            </span>
+            <span className="flex items-center gap-1.5 type-small font-medium text-success">Merge complete</span>
           )}
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-3">
           {busy && (
-            <Button size="sm" variant="ghost" onClick={cancel} disabled={cancelling}>
+            <Button variant="ghost" onClick={cancel} disabled={cancelling}>
               {cancelling ? 'Cancelling…' : 'Cancel'}
             </Button>
           )}
           {sources.length >= 2 && !merging && (
-            <Button size="sm" onClick={handleSync} disabled={syncing}>
+            <Button onClick={handleSync} disabled={syncing}>
               {syncing ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   Syncing…
                 </>
               ) : (
@@ -542,7 +523,7 @@ export default function MergeTab() {
           <Button variant="primary" onClick={handleMerge} disabled={busy || sources.length < 2 || tooLong.length > 0}>
             {merging ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 Merging…
               </>
             ) : (

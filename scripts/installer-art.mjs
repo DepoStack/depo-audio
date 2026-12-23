@@ -5,10 +5,11 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { WORDMARKS } from '../src/components/common/wordmarks.js'
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const font = (await readFile(path.join(root, 'public/fonts/montserrat-latin-700-normal.woff2'))).toString('base64')
+const font = (await readFile(path.join(root, 'public/fonts/source-serif-4-latin.woff2'))).toString('base64')
 
 const DARK = '#101018'
 const GOLD = '#E8A33A'
@@ -24,6 +25,9 @@ const mark = (size, flank) => `
     <rect x="27.5" y="22" width="3.5" height="8" rx="1.2" fill="${flank}"/>
   </svg>`
 
+// The product name, from the app's own drawn letters. 17px type.
+const name = `<svg viewBox="${WORDMARKS.DepoAudio.viewBox}" height="${(17 * Number(WORDMARKS.DepoAudio.viewBox.split(' ')[3])) / 100}" fill="currentColor"><path d="${WORDMARKS.DepoAudio.path}"/></svg>`
+
 // Bar heights for four microphone channels. Each row is one channel.
 const channels = [0, 1, 2, 3]
   .map(row => {
@@ -37,7 +41,7 @@ const channels = [0, 1, 2, 3]
 
 const panel = height => `
   <div style="width:164px;height:${height}px;background:${DARK};color:${PAPER};padding:18px 11px 0;position:relative">
-    <div style="display:flex;align-items:center;gap:7px">${mark(26, '#848489')}<span class="name" style="font-size:17px">DepoAudio</span></div>
+    <div style="display:flex;align-items:center;gap:7px">${mark(26, '#848489')}${name}</div>
     <p class="head" style="margin-top:26px">Court recordings, opened on your own computer.</p>
     <svg width="142" height="96" style="position:absolute;left:11px;bottom:14px">${channels}</svg>
   </div>`
@@ -49,13 +53,13 @@ const pictures = [
     file: 'header.bmp',
     width: 150,
     height: 57,
-    html: `<div style="height:57px;display:flex;align-items:center;justify-content:flex-end;gap:7px;padding-right:10px;color:${DARK}">${mark(26, '#77777C')}<span class="name" style="font-size:17px">DepoAudio</span></div>`,
+    html: `<div style="height:57px;display:flex;align-items:center;justify-content:flex-end;gap:7px;padding-right:10px;color:${DARK}">${mark(26, '#77777C')}${name}</div>`,
   },
   {
     file: 'wix-banner.bmp',
     width: 493,
     height: 58,
-    html: `<div style="height:58px;display:flex;align-items:center;justify-content:flex-end;gap:7px;padding-right:14px;color:${DARK}">${mark(26, '#77777C')}<span class="name" style="font-size:17px">DepoAudio</span></div>`,
+    html: `<div style="height:58px;display:flex;align-items:center;justify-content:flex-end;gap:7px;padding-right:14px;color:${DARK}">${mark(26, '#77777C')}${name}</div>`,
   },
 ]
 
@@ -88,10 +92,9 @@ const browser = await chromium.launch()
 for (const { file, width, height, html } of pictures) {
   const page = await browser.newPage({ viewport: { width, height } })
   await page.setContent(`<style>
-    @font-face{font-family:Montserrat;src:url(data:font/woff2;base64,${font});font-weight:700}
-    *{margin:0;box-sizing:border-box} body{background:#fff;font-family:Montserrat}
-    .name{font-weight:700;letter-spacing:-.02em;line-height:1}
-    .head{font-weight:700;letter-spacing:-.02em;font-size:20px;line-height:1.2}
+    @font-face{font-family:Serif4;src:url(data:font/woff2;base64,${font});font-weight:200 900}
+    *{margin:0;box-sizing:border-box} body{background:#fff;font-family:Serif4}
+    .head{font-weight:400;letter-spacing:-.01em;font-size:21px;line-height:1.2}
   </style>${html}`)
   await page.evaluate(() => document.fonts.ready)
   const png = (await page.screenshot()).toString('base64')

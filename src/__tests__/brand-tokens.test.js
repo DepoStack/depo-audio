@@ -1,23 +1,23 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { EXT, composite, createResolver, cssValue, hexToRgb, parseChannels } from '../../scripts/lib/tokens.mjs'
+import { EXT, createResolver, cssValue, hexToRgb, parseChannels } from '../../scripts/lib/tokens.mjs'
 
-// DepoStack brand rules for the app's tokens. These checks read the token
+// DepoAudio's brand rules for the app's tokens. These checks read the token
 // source (design/tokens.json) through the same resolver that writes
 // src/styles/tokens.css; `npm run tokens` and CI keep the CSS in sync.
 const tokens = JSON.parse(readFileSync('design/tokens.json', 'utf8'))
 const resolver = createResolver(tokens)
 
-// The canonical DepoStack primitives (depo-stack tokens/dist/depostack.tokens.json,
-// ref.color.*). The app's tier-1 tokens must carry exactly these values.
-const CANONICAL = {
+// DepoAudio's palette. A color added to design/tokens.json is added here too,
+// so no color arrives by accident.
+const PALETTE = {
   'vellum.0': '#FFFFFF',
-  'stone.50': '#F0F0F9',
   'stone.100': '#F0F0F7',
   'stone.200': '#E2E2E8',
+  'stone.450': '#8B8B92',
   'stone.500': '#848489',
-  'stone.550': '#77777C',
+  'stone.750': '#36363E',
   'stone.800': '#32323A',
   'stone.850': '#25252A',
   'stone.900': '#1B1B21',
@@ -70,23 +70,23 @@ const PLUM_BLACK = '#20182A'
 const BRAND_GOLD = '#E8A33A'
 const BRAND_GOLD_HOVER = '#F0B456'
 
-describe('canonical DepoStack primitives', () => {
-  it('carries the canonical hex for every tier-1 color', () => {
-    for (const [path, hex] of Object.entries(CANONICAL)) {
+describe('DepoAudio palette', () => {
+  it('carries the listed hex for every tier-1 color', () => {
+    for (const [path, hex] of Object.entries(PALETTE)) {
       expect(resolver.raw(`{ref.color.${path}}`), path).toBe(hex)
     }
   })
 
-  it('has no tier-1 color outside the canonical list', () => {
+  it('has no tier-1 color outside the list', () => {
     const listed = []
     for (const [family, steps] of Object.entries(tokens.ref.color)) {
       if (family.startsWith('$')) continue
       for (const step of Object.keys(steps)) listed.push(`${family}.${step}`)
     }
-    expect(listed.sort()).toEqual(Object.keys(CANONICAL).sort())
+    expect(listed.sort()).toEqual(Object.keys(PALETTE).sort())
   })
 
-  it('renders every canonical alias exactly (no rounding drift through HSL)', () => {
+  it('renders every palette alias exactly (no rounding drift through HSL)', () => {
     for (const theme of THEMES) {
       for (const [name, token] of Object.entries(tokens.semantic[theme])) {
         if (token.$type !== 'color' || name.startsWith('color-') || token.$extensions?.[EXT]) continue
@@ -97,29 +97,29 @@ describe('canonical DepoStack primitives', () => {
     }
   })
 
-  it('composites the dark hairline onto the board as one opaque value', () => {
-    // Stone's light hairline is opaque already; only the dark one is translucent ink.
-    expect(tokens.semantic.light.border.$extensions).toBeUndefined()
-    for (const theme of ['dark']) {
-      const { alpha, over: ground } = tokens.semantic[theme].border.$extensions[EXT]
-      const expected = composite(resolver.raw(tokens.semantic[theme].border.$value), alpha, resolver.raw(ground))
-      expect(color(theme, 'border').rgb, theme).toEqual(hexToRgb(expected))
-    }
-  })
-
-  it("sets text in Figtree, names in Montserrat, code in Fragment Mono and only the credit's wordmark in Archivo", () => {
-    expect(cssValue('font-sans', tokens.base['font-sans'], resolver)).toMatch(/^Figtree, -apple-system/)
-    expect(cssValue('font-name', tokens.base['font-name'], resolver)).toMatch(/^Montserrat, Figtree, -apple-system/)
+  it('sets titles and reading text in the serif, controls in the system font and times in the mono', () => {
+    const family = role => cssValue('family', tokens.base.type[role].family, resolver)
+    expect(cssValue('font-sans', tokens.base['font-sans'], resolver)).toMatch(
+      /^-apple-system, BlinkMacSystemFont, "Segoe UI", Inter,/,
+    )
+    for (const role of ['title', 'heading', 'reading']) expect(family(role), role).toMatch(/^"Source Serif 4", Georgia/)
+    // These inherit the interface font: they name no family of their own.
+    for (const role of ['body', 'small', 'label', 'button']) expect(tokens.base.type[role].family, role).toBeUndefined()
     expect(cssValue('font-mono', tokens.base['font-mono'], resolver)).toMatch(
       /^"Fragment Mono", "Fragment Mono Fallback"/,
     )
-    expect(cssValue('font-lockup', tokens.base['font-lockup'], resolver)).toMatch(/^Archivo, "Archivo Fallback"/)
-    for (const role of ['h3', 'button', 'wordmark']) {
-      expect(cssValue('family', tokens.base.type[role].family, resolver), role).toMatch(/^Montserrat, /)
+  })
+
+  it('sets no type below 13px', () => {
+    for (const [role, roleTokens] of Object.entries(tokens.base.type)) {
+      if (role.startsWith('$')) continue
+      const size = cssValue('size', roleTokens.size, resolver)
+      const px = size.endsWith('rem') ? parseFloat(size) * 16 : parseFloat(size)
+      expect(px, role).toBeGreaterThanOrEqual(13)
     }
   })
 
-  it("carries Stone's corner scale and soft shadows exactly", () => {
+  it('keeps one corner scale and three soft shadows', () => {
     const radius = Object.fromEntries(
       ['inner', 'element', 'container', 'page', 'full'].map(n => [n, cssValue(n, tokens.base.radius[n], resolver)]),
     )
@@ -138,12 +138,6 @@ describe('canonical DepoStack primitives', () => {
       med: '0 2px 4px #25252a0d, 0 4px 12px #25252a1a',
       high: '0 4px 6px #25252a1a, 0 12px 24px #25252a26',
     })
-  })
-
-  it('sets no type width: Figtree and Montserrat have no width axis', () => {
-    for (const [role, roleTokens] of Object.entries(tokens.base.type)) {
-      if (!role.startsWith('$')) expect(roleTokens.width, role).toBeUndefined()
-    }
   })
 })
 
@@ -193,16 +187,15 @@ describe('WCAG AAA text pairs', () => {
   // Status hues also sit on their own 10% tint (badges, chips); redline does not
   // (error notices use a redline rule, not a tint).
   const TINTED = ['success', 'warning', 'blue']
-  // Pairs under the bar on Stone's quiet fill, with the floor each one measures.
-  // The canonical redline and control line cannot move here, so redline text and a
-  // control's only boundary stay off the quiet fill. A pair that changes fails.
+  // Pairs under the bar on the quiet fill, with the floor each one measures, so error
+  // text and a control's only boundary stay off it. A pair that changes fails.
   const BELOW_AAA = {
     light: Object.fromEntries(QUIET.map(s => [`destructive on ${s}`, 6.99])),
     dark: Object.fromEntries(QUIET.map(s => [`destructive on ${s}`, 6.38])),
   }
   const BELOW_3 = {
     light: Object.fromEntries(QUIET.map(s => [`input on ${s}`, 2.88])),
-    dark: Object.fromEntries(QUIET.map(s => [`input on ${s}`, 2.85])),
+    dark: {},
   }
 
   function expectBar(theme, pair, ratio, bar, below) {
@@ -253,6 +246,24 @@ describe('WCAG AAA text pairs', () => {
   }
 })
 
+describe('increased contrast', () => {
+  for (const theme of THEMES) {
+    it(`${theme}: secondary text clears 10:1 and every outline 3:1 on every surface`, () => {
+      const layer = { ...tokens.semantic[theme], ...tokens.contrast[theme] }
+      const at = name => {
+        const [channels] = cssValue(name, layer[name], resolver).split(' / ')
+        return parseChannels(channels)
+      }
+      for (const surface of ['background', 'card', 'popover', 'surface']) {
+        expect(contrast(at('text2'), at(surface)), `text2 on ${surface}`).toBeGreaterThanOrEqual(10)
+        for (const line of ['input', 'border']) {
+          expect(contrast(at(line), at(surface)), `${line} on ${surface}`).toBeGreaterThanOrEqual(3)
+        }
+      }
+    })
+  }
+})
+
 describe('DTCG value shapes', () => {
   function leaves(group, path = []) {
     return Object.entries(group).flatMap(([name, node]) => {
@@ -285,7 +296,7 @@ describe('DTCG value shapes', () => {
     }
   })
 
-  it('carries the canonical focus ring: 3px at a 3px offset', () => {
+  it('has the focus ring: 3px at a 3px offset', () => {
     expect(cssValue('w', tokens.base.focus.width, resolver)).toBe('3px')
     expect(cssValue('o', tokens.base.focus.offset, resolver)).toBe('3px')
   })

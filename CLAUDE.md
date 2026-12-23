@@ -30,7 +30,7 @@ The five default labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready
 Single-context. Decisions go in `DECISIONS.md`, not `docs/adr/`. See `docs/agents/domain.md`.
 ### Design
 
-Read `DESIGN.md` before any UI work. It points to the DepoStack design file and `design/tokens.json` and adds what is specific to DepoAudio.
+Read `DESIGN.md` before any UI work. It is DepoAudio's own design system. The colors and type sizes it describes are in `design/tokens.json`.
 
 ### wondelai skills
 

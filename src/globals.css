@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 /* Theme variables are generated from design/tokens.json — edit tokens, not CSS */
 @import './styles/tokens.css';
-/* Bundled Figtree, Montserrat, Fragment Mono and the wordmark's Archivo (public/fonts) */
+/* Bundled Source Serif 4, Inter and Fragment Mono (public/fonts) */
 @import './styles/fonts.css';
 /* Agent skill and setup docs are not app content; keep their words out of
    Tailwind's automatic class scan so they add no CSS. */
@@ -17,6 +17,8 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
   --color-background: hsl(var(--background));
+  /* The quiet surface: sidebar, side panes and bottom bars. */
+  --color-surface: hsl(var(--surface));
   --color-foreground: hsl(var(--foreground));
 
   --color-primary: hsl(var(--primary));
@@ -48,7 +50,7 @@
      resolve to it in both themes; this is the short name for utilities. */
   --color-ink-2: hsl(var(--text2));
 
-  /* Stone's corner scale, so Tailwind's radius steps can only land on it:
+  /* The corner scale (base.radius), so Tailwind's radius steps can only land on it:
      sm is inner, md and lg element, xl container, 2xl page. Pills use
      rounded-full. */
   --radius-xs: var(--ds-radius-inner);
@@ -58,16 +60,14 @@
   --radius-xl: var(--ds-radius-container);
   --radius-2xl: var(--ds-radius-page);
 
-  /* Only Stone's three soft shadows exist as utilities (shadow-low, -med, -high). */
+  /* Only these three soft shadows exist as utilities (shadow-low, -med, -high). */
   --shadow-*: initial;
   --shadow-low: var(--ds-shadow-low);
   --shadow-med: var(--ds-shadow-med);
   --shadow-high: var(--ds-shadow-high);
 
-  /* Figtree for text, Montserrat for titles, buttons and product names,
-     Fragment Mono for figures and code (design/tokens.json base.font-*). */
   --font-sans: var(--ds-font-sans);
-  --font-name: var(--ds-font-name);
+  --font-serif: var(--ds-font-serif);
   --font-mono: var(--ds-font-mono);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
@@ -116,21 +116,32 @@
   }
 }
 
-/* depo-stack/DESIGN.md type roles at workspace density (design/tokens.json
-   base.type): 14px body, 13px small, a 12px floor that only labels sit on.
-   type-small sets no weight, so a font-medium beside it still applies. */
-@utility type-h3 {
-  font-family: var(--ds-type-h3-family);
-  font-size: var(--ds-type-h3-size);
-  font-weight: var(--ds-type-h3-weight);
-  line-height: var(--ds-type-h3-leading);
+/* Type roles (design/tokens.json base.type). Titles and reading text are in
+   the serif; type-small sets no weight, so a font-medium beside it applies. */
+@utility type-title {
+  font-family: var(--ds-font-serif);
+  font-size: var(--ds-type-title-size);
+  font-weight: var(--ds-type-title-weight);
+  line-height: var(--ds-type-title-leading);
+  letter-spacing: -0.02em;
+}
+@utility type-heading {
+  font-family: var(--ds-font-serif);
+  font-size: var(--ds-type-heading-size);
+  font-weight: var(--ds-type-heading-weight);
+  line-height: var(--ds-type-heading-leading);
+  letter-spacing: -0.01em;
+}
+@utility type-reading {
+  font-family: var(--ds-font-serif);
+  font-size: var(--ds-type-reading-size);
+  line-height: var(--ds-type-reading-leading);
 }
 @utility type-small {
   font-size: var(--ds-type-small-size);
   line-height: var(--ds-type-small-leading);
 }
 @utility type-button {
-  font-family: var(--ds-type-button-family);
   font-size: var(--ds-type-button-size);
   font-weight: var(--ds-type-button-weight);
   line-height: var(--ds-type-button-leading);
@@ -140,23 +151,31 @@
   font-weight: var(--ds-type-label-weight);
   line-height: var(--ds-type-label-leading);
 }
-/* Tabular record numbers only (line numbers, times, track index, CH n,
-   sizes): the label size (the 12px floor) at regular weight. Not a new step
-   in the scale, and prose is never set in it. */
-@utility type-min {
-  font-size: var(--ds-type-label-size);
+/* Figures someone might compare: times, line numbers, sizes, CH n. Fixed
+   width, so they line up and never shift as they count. */
+@utility type-time {
+  font-family: var(--font-mono);
+  font-size: var(--ds-type-code-size);
   line-height: var(--ds-type-small-leading);
-}
-@utility type-wordmark {
-  font-family: var(--ds-type-wordmark-family);
-  font-size: var(--ds-type-wordmark-size);
-  font-weight: var(--ds-type-wordmark-weight);
-  line-height: var(--ds-type-wordmark-leading);
 }
 @utility type-code {
   font-family: var(--font-mono);
   font-size: var(--ds-type-code-size);
   line-height: var(--ds-type-code-leading);
+}
+/* A control drawn smaller than 44px still takes the pointer over 44px. Leave
+   room around it: overlapping areas go to the later control. */
+@utility hit {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
 }
 
 /*
@@ -191,6 +210,14 @@
     line-height: var(--ds-type-body-leading);
   }
 
+  /* Native selects, scrollbars and number fields follow the theme. */
+  :root {
+    color-scheme: dark;
+  }
+  .light {
+    color-scheme: light;
+  }
+
   html,
   body,
   #root {
@@ -200,18 +227,18 @@
 }
 
 /* ── Player and Convert ────────────────────────────────────────────────────
-   Stone on DepoStack tokens. Space groups before boxes do; one 1px hairline
+   Space groups before boxes do; one 1px hairline
    separates regions; controls are bounded by the 1px control line (--input);
    status is a 3px rule plus a glyph plus words. */
 @layer components {
   /* A pane or section head: title in the start lane, actions in the end lane,
-     on one 40px line. */
+     on one 48px line. */
   .pane-head {
     display: flex;
-    min-height: 2.5rem;
+    min-height: 3rem;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.75rem;
     padding-inline: 1rem;
   }
   /* A muted status message: a 3px rule in the status color, never a tint.
@@ -222,6 +249,9 @@
     font-size: var(--ds-type-small-size);
     line-height: var(--ds-type-small-leading);
     color: hsl(var(--foreground));
+  }
+  .notice-info {
+    border-left-color: hsl(var(--foreground));
   }
   .notice-error {
     border-left-color: hsl(var(--destructive));
@@ -234,7 +264,9 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
     gap: 0.25rem;
+    min-height: 2.75rem;
     border: 1px solid hsl(var(--input));
     border-radius: var(--ds-radius-element);
     background: hsl(var(--card));
@@ -255,13 +287,13 @@
   .zone {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.75rem;
     border-top: 1px solid hsl(var(--border));
-    padding-top: 0.625rem;
+    padding-top: 1rem;
   }
   .zone-head {
     display: flex;
-    min-height: 2rem;
+    min-height: 2.75rem;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
@@ -297,10 +329,11 @@
 }
 
 .settings-section-title {
-  font-size: var(--ds-type-label-size);
-  font-weight: var(--ds-type-label-weight);
-  line-height: var(--ds-type-label-leading);
-  color: hsl(var(--text2));
+  font-family: var(--ds-font-serif);
+  font-size: var(--ds-type-heading-size);
+  font-weight: var(--ds-type-heading-weight);
+  line-height: var(--ds-type-heading-leading);
+  color: hsl(var(--foreground));
 }
 
 .settings-reset-btn {
@@ -310,8 +343,9 @@
   font-size: var(--ds-type-small-size);
   line-height: var(--ds-type-small-leading);
   color: hsl(var(--sub));
-  height: 22px;
-  padding: 0 0.375rem;
+  min-height: 2.75rem;
+  margin-block: -0.5rem;
+  padding: 0 0.5rem;
 }
 
 .settings-reset-btn:hover {
@@ -351,13 +385,13 @@
 }
 
 .settings-input {
-  height: 30px;
+  height: 2.75rem;
   font-size: var(--ds-type-small-size);
   font-variant-numeric: tabular-nums;
 }
 
 .settings-select {
-  height: 30px;
+  height: 2.75rem;
   font-size: var(--ds-type-small-size);
 }
 
@@ -387,7 +421,7 @@
   flex-wrap: wrap;
   padding: 0.5rem 0.75rem;
   border-radius: var(--ds-radius-element);
-  background: hsl(var(--accent) / 0.15);
+  background: hsl(var(--secondary));
   font-size: var(--ds-type-small-size);
   line-height: var(--ds-type-small-leading);
   color: hsl(var(--accent-foreground));
@@ -395,7 +429,7 @@
 .model-cap-badge {
   padding: 0.125rem 0.5rem;
   border-radius: var(--ds-radius-full);
-  background: hsl(var(--primary) / 0.2);
+  background: hsl(var(--secondary));
   font-size: var(--ds-type-label-size);
   font-weight: var(--ds-type-label-weight);
   line-height: var(--ds-type-label-leading);
@@ -443,7 +477,7 @@
   border-radius: var(--ds-radius-element);
 }
 .model-row:hover {
-  background: hsl(var(--accent) / 0.05);
+  background: hsl(var(--secondary) / 0.5);
 }
 
 .model-info {
@@ -454,8 +488,8 @@
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: var(--ds-type-small-size);
+  font-weight: 600;
 }
 .model-desc {
   font-size: var(--ds-type-small-size);
@@ -482,7 +516,7 @@
 .model-badge-rec {
   padding: 0.0625rem 0.5rem;
   border-radius: var(--ds-radius-full);
-  background: hsl(var(--primary) / 0.2);
+  background: hsl(var(--secondary));
   color: hsl(var(--foreground));
   font-size: var(--ds-type-label-size);
   font-weight: var(--ds-type-label-weight);
@@ -520,7 +554,7 @@
   }
 }
 
-/* One focus ring (depo-stack sys.focus): ink, 3px at a 3px offset, from
+/* One focus ring: ink, 3px at a 3px offset, from
    design/tokens.json base.focus and the semantic ring color. Unlayered, so it
    wins over any utility; components draw no rings of their own. */
 :focus-visible {
@@ -539,6 +573,17 @@
 /* Rows inside scrolling lists take the ring inset as well. */
 .inset-focus:focus-visible {
   outline-offset: calc(-1 * var(--ds-focus-width));
+}
+
+/* Windows high contrast replaces every fill, so a chosen item needs an edge. */
+@media (forced-colors: active) {
+  [aria-pressed='true'],
+  [aria-selected='true'],
+  [role='option'][aria-current='true'],
+  [role='switch'][data-state='checked'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
 /* A single app-wide fallback covers Tailwind utilities, Radix transitions,
@@ -563,20 +608,6 @@
   .animate-progress-pulse,
   .animate-dot-pulse {
     animation: none !important;
-  }
-}
-
-/* The transport row holds the buttons, the track and scrubber, and the
-   speed, Backstep, loop and bookmark controls. Below this width the track
-   gets its own line, so its name is not squeezed to a letter or two. */
-@media (max-width: 760px) {
-  .player-transport {
-    flex-wrap: wrap;
-  }
-
-  .player-transport-track {
-    order: 3;
-    flex-basis: 100%;
   }
 }
 

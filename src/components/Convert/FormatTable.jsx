@@ -12,13 +12,13 @@ export default function FormatTable() {
     <div className="workflow-section zone">
       <button
         type="button"
-        className="group flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+        className="group flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 text-left"
         aria-expanded={open}
         onClick={() => setOpen(current => !current)}
       >
         <div>
-          <span className="block type-label text-ink-2">Supported formats</span>
-          <p className="type-small text-ink-2 group-hover:text-foreground">
+          <span className="block type-heading">Supported formats</span>
+          <p className="mt-0.5 type-small text-ink-2 group-hover:text-foreground">
             Available formats, Preview court audio, and export-first formats
           </p>
         </div>
@@ -67,16 +67,16 @@ function FormatRow({ row }) {
   const { Icon } = status
 
   return (
-    <div className="format-support-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border pr-3 py-2 hover:bg-secondary/50">
+    <div className="format-support-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border pr-3 py-2.5 hover:bg-secondary/50">
       <div className="min-w-0">
         <span className="block truncate type-small font-medium">{row.ext}</span>
         <span className="block truncate type-small text-ink-2">{row.vendor}</span>
         {row.note && <span className="block type-small text-ink-2">{row.note}</span>}
       </div>
       <div className="flex items-center gap-3">
-        <span className="type-min tabular-nums text-ink-2">{row.ch}</span>
+        <span className="type-time text-ink-2">{row.ch}</span>
         <span className={`inline-flex min-w-[92px] items-center justify-end gap-1 type-label ${status.className}`}>
-          <Icon aria-hidden="true" className="h-3 w-3" strokeWidth={1.8} />
+          <Icon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.8} />
           {status.label}
         </span>
       </div>

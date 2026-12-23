@@ -7,14 +7,14 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-secondary text-[hsl(var(--sub))]',
+        default: 'bg-secondary text-ink-2',
         active: 'bg-secondary text-foreground ring-1 ring-inset ring-foreground',
         done: 'bg-[hsl(var(--success)/0.1)] text-success',
         error: 'border border-destructive text-destructive',
-        info: 'bg-[hsl(var(--blue)/0.1)] border border-[hsl(var(--blue)/0.18)] text-[hsl(var(--blue))]',
+        info: 'bg-secondary text-foreground',
         warning: 'bg-[hsl(var(--warning)/0.1)] text-warning',
-        tag: 'bg-[hsl(var(--blue)/0.1)] text-[hsl(var(--blue))]',
-        outline: 'border border-border text-[hsl(var(--text2))]',
+        tag: 'bg-secondary text-ink-2',
+        outline: 'border border-border text-ink-2',
       },
     },
     defaultVariants: {

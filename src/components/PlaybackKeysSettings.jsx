@@ -27,7 +27,7 @@ function readBackstep() {
 
 function KeyCap({ children }) {
   return (
-    <kbd className="inline-flex items-center rounded-sm border border-border bg-secondary/60 px-1.5 py-px font-sans type-small font-medium tabular-nums text-foreground">
+    <kbd className="inline-flex items-center rounded-sm border border-input bg-card px-2 py-0.5 font-sans type-small font-medium tabular-nums text-foreground">
       {children}
     </kbd>
   )
@@ -83,17 +83,15 @@ function KeyRow({ action, accelerator, enabled, keys, onRecord, onClear, recordi
   return (
     <li className="grid gap-1.5 border-t border-border py-2.5 first:border-t-0 sm:grid-cols-[150px_minmax(0,1fr)_auto] sm:items-center">
       <div className="flex flex-col">
-        <span className="text-[12px] font-medium text-foreground">{action.label}</span>
-        <span className="type-small text-[hsl(var(--sub))]">{action.hint}</span>
+        <span className="type-small font-medium text-foreground">{action.label}</span>
+        <span className="type-small text-ink-2">{action.hint}</span>
       </div>
       <div className="flex min-w-0 flex-col gap-0.5" id={statusId}>
         <div className="flex flex-wrap items-center gap-2">
           {accelerator ? (
             <KeyCap>{formatPlaybackKey(accelerator)}</KeyCap>
           ) : (
-            suggested && (
-              <span className="type-small text-[hsl(var(--sub))]">Suggested: {formatPlaybackKey(suggested)}</span>
-            )
+            suggested && <span className="type-small text-ink-2">Suggested: {formatPlaybackKey(suggested)}</span>
           )}
           <span
             className={
@@ -101,19 +99,19 @@ function KeyRow({ action, accelerator, enabled, keys, onRecord, onClear, recordi
                 ? 'type-small text-destructive'
                 : status.tone === 'ok'
                   ? 'type-small text-foreground'
-                  : 'type-small text-[hsl(var(--sub))]'
+                  : 'type-small text-ink-2'
             }
           >
             {status.text}
           </span>
         </div>
         {status.detail && (
-          <details className="type-small text-[hsl(var(--sub))]">
-            <summary className="cursor-pointer">System message</summary>
+          <details className="type-small text-ink-2">
+            <summary className="hit w-fit min-w-11 cursor-pointer py-1">System message</summary>
             <span className="break-words">{status.detail}</span>
           </details>
         )}
-        {note && <span className="type-small text-[hsl(var(--text2))]">{note}</span>}
+        {note && <span className="type-small text-ink-2">{note}</span>}
         {error && (
           <span role="alert" className="type-small text-destructive">
             {error}
@@ -209,10 +207,10 @@ export default function PlaybackKeysSettings({ prefs, keys }) {
         <CardContent className="p-4 flex flex-col gap-3">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col">
-              <label htmlFor={switchId} className="text-[12px] font-medium text-foreground">
+              <label htmlFor={switchId} className="type-small font-medium text-foreground">
                 Control the Player from other apps
               </label>
-              <span id={switchHintId} className="type-small text-[hsl(var(--sub))] mt-0.5">
+              <span id={switchHintId} className="type-small text-ink-2 mt-0.5">
                 Off by default. When on, the keys you assign below play, pause and move through the recording in the
                 Player while your CAT software, word processor or any other app is in front.
               </span>
@@ -225,7 +223,7 @@ export default function PlaybackKeysSettings({ prefs, keys }) {
             />
           </div>
 
-          <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 type-small text-foreground">
+          <div className="notice flex items-start gap-2">
             <AlertTriangle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
             <span>
               While this is on, DepoAudio takes these keys from every app. Pressing one in your CAT software or word
@@ -241,7 +239,7 @@ export default function PlaybackKeysSettings({ prefs, keys }) {
               {keys.syncError}
             </p>
           )}
-          {enabled && keys.status && <p className="type-small text-[hsl(var(--text2))]">{keys.status}</p>}
+          {enabled && keys.status && <p className="type-small text-ink-2">{keys.status}</p>}
         </CardContent>
       </Card>
 
@@ -260,7 +258,7 @@ export default function PlaybackKeysSettings({ prefs, keys }) {
           )}
         </CardHeader>
         <CardContent className="p-4 flex flex-col gap-2">
-          <p className="type-small text-[hsl(var(--sub))]">
+          <p className="type-small text-ink-2">
             Choose a function key (F1–F24), or a letter or number together with Ctrl or Cmd. Keys that type, edit or
             move the cursor are refused: letters, numbers, Space and Escape on their own, Ctrl+Alt (AltGr on Windows),
             Ctrl or Cmd with arrows, Backspace, Delete, Home, End, Tab, Space or Enter, and copy, paste, undo, redo and
@@ -286,7 +284,7 @@ export default function PlaybackKeysSettings({ prefs, keys }) {
               />
             ))}
           </ul>
-          <p className="type-small text-[hsl(var(--sub))]">
+          <p className="type-small text-ink-2">
             Back moves {backAmount(backstep)} s (
             {backstep > 0 ? `the Player’s Backstep, ${backstepLabel(backstep)}` : 'Backstep is Off'}). If a key does
             nothing, another app may already have it, and not every system reports that. Choose another key.
@@ -308,7 +306,7 @@ export default function PlaybackKeysSettings({ prefs, keys }) {
               { value: 'hold', label: 'Hold to play' },
             ]}
           />
-          <p className="type-small text-[hsl(var(--sub))]">
+          <p className="type-small text-ink-2">
             {holdToPlay
               ? `Hold to play: the Player plays while the Play/Pause key or pedal is held down and pauses when you let go. When you press again, it starts ${
                   backstep > 0
@@ -324,7 +322,7 @@ export default function PlaybackKeysSettings({ prefs, keys }) {
         <CardHeader>
           <CardTitle>Foot pedals</CardTitle>
         </CardHeader>
-        <CardContent className="p-4 flex flex-col gap-2 type-small text-[hsl(var(--text2))]">
+        <CardContent className="p-4 flex flex-col gap-2 type-small text-ink-2">
           <p>
             A pedal in keyboard mode acts like a keyboard and sends the keys you set in its own setup tool, such as the
             OM System (Olympus) Foot Switch Configuration Tool. If the tool offers the key assigned here, set the pedal

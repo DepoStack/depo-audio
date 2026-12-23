@@ -19,18 +19,18 @@ export default function DiagnosticsCopy({ text, size = 'sm', className = '' }) {
   }
 
   return (
-    <div className={`flex flex-col gap-2 ${className}`}>
+    <div className={`flex flex-col gap-4 ${className}`}>
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" size={size} variant="outline" onClick={copy}>
-          <Copy size={12} aria-hidden="true" /> Copy diagnostics
+          <Copy size={15} aria-hidden="true" /> Copy diagnostics
         </Button>
-        <span role="status" aria-live="polite" aria-atomic="true" className="type-small text-[hsl(var(--text2))]">
+        <span role="status" aria-live="polite" aria-atomic="true" className="type-small text-ink-2">
           {status === 'copied' && 'Diagnostics copied. Nothing was sent.'}
           {status === 'failed' && "Couldn't copy to the clipboard. Select the text under What is copied and copy it."}
         </span>
       </div>
       <details open={status === 'failed' || undefined}>
-        <summary className="w-fit cursor-pointer type-label text-[hsl(var(--text2))]">What is copied</summary>
+        <summary className="hit w-fit min-w-11 cursor-pointer py-1 type-label text-ink-2">What is copied</summary>
         <pre className="mt-1.5 select-text whitespace-pre-wrap break-words rounded-md border border-border bg-secondary/40 px-3 py-2 type-code text-foreground">
           {text}
         </pre>

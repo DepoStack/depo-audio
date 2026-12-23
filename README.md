@@ -228,7 +228,7 @@ to its next stop yourself. The Convert presets are named for those stops.
 
 ### General
 
-- **Dark and light** themes (system-aware), with the bundled Figtree, Montserrat and Fragment Mono typefaces. No font is fetched from the network.
+- **Dark and light** themes (system-aware), with your system's own interface font and the bundled Source Serif 4, Inter and Fragment Mono typefaces. No font is fetched from the network.
 - **Updates**: v1.0.2 cannot update itself, so install the newest version by downloading it. From v1.2.0 on, DepoAudio checks for a newer version when it opens, and you choose when to install it. Every version can also be downloaded from GitHub Releases. DepoAudio installs an update itself only from a release that carries a verified update signature.
 
 ## Supported formats
@@ -308,7 +308,7 @@ the withdrawn `models-v1` release, which v1.0.2 used, is in
 - **[React 19](https://react.dev)** frontend built with **[Vite](https://vite.dev)**.
 - **[FFmpeg and FFprobe](https://ffmpeg.org)** bundled as sidecars, with the native `ftr` decoder.
 - **[Vitest](https://vitest.dev)**, ESLint and Prettier for the frontend, `cargo test`, clippy and [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) for Rust.
-- Bundled **Figtree**, **Montserrat**, **Fragment Mono** and **Archivo** (the DepoStack wordmark) fonts in `public/`, and design tokens in `design/tokens.json`.
+- Bundled **Source Serif 4**, **Inter** and **Fragment Mono** fonts in `public/`, and design tokens in `design/tokens.json`.
 
 See [`PARITY.md`](PARITY.md) for the full capability and contract inventory that the
 characterization tests pin.
@@ -537,7 +537,7 @@ src-tauri/               # Rust backend (Tauri 2)
 docs/                    # format notes, local-data guide, runbooks, release candidate and gate records
 scripts/                 # dev setup, FFmpeg builds, release checks, notices, packaged-app smoke tests
 design/                  # design tokens (tokens.json), built into CSS by `npm run tokens`
-public/                  # bundled Figtree, Montserrat, Fragment Mono and Archivo fonts with their licences
+public/                  # bundled Source Serif 4, Inter and Fragment Mono fonts with their licences
 config/                  # shared Vite path aliases
 .github/workflows/       # CI and release builds
 ```

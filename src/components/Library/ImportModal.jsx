@@ -120,45 +120,42 @@ export default function ImportModal({ defaultLabels, existingCases, onDone, onCl
               type="button"
               disabled={saving}
               aria-label="Close import dialog"
-              className="rounded-full p-1 text-[hsl(var(--sub))] hover:text-foreground transition-colors disabled:opacity-40"
+              className="hit inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-secondary hover:text-foreground transition-colors disabled:opacity-40"
             >
-              <X size={16} aria-hidden="true" />
+              <X size={18} aria-hidden="true" />
             </button>
           </DialogClose>
         </DialogHeader>
 
-        <DialogDescription className="px-5 pt-2.5 type-small text-[hsl(var(--sub))] leading-relaxed">
+        <DialogDescription className="px-6 pt-4">
           Add already-converted or existing audio files directly to your library — no conversion needed.
         </DialogDescription>
 
         {/* File picker */}
-        <fieldset className="min-w-0 px-5 pt-3.5">
-          <legend className="type-label text-[hsl(var(--sub))]">Files</legend>
-          <div className="flex items-center gap-2.5 mt-1.5">
+        <fieldset className="min-w-0 px-6 mt-5">
+          <legend className="type-label text-ink-2">Files</legend>
+          <div className="flex items-center gap-3 mt-2">
             <Button type="button" size="sm" onClick={browsePick}>
               Browse files…
             </Button>
             {selectedFiles.length > 0 && (
-              <span role="status" aria-live="polite" className="type-small text-[hsl(var(--sub))]">
+              <span role="status" aria-live="polite" className="type-small text-ink-2">
                 {selectedFiles.length} file{selectedFiles.length !== 1 ? 's' : ''} selected
               </span>
             )}
           </div>
           {selectedFiles.length > 0 && (
-            <div className="mt-2 flex flex-col gap-0.5 max-h-[100px] overflow-y-auto">
+            <div className="mt-2 flex flex-col max-h-[136px] overflow-y-auto">
               {selectedFiles.map((p, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between px-2.5 py-1 bg-secondary rounded-md type-small text-[hsl(var(--text2))]"
-                >
+                <div key={i} className="flex items-center justify-between border-t border-border type-small text-ink-2">
                   <span className="truncate min-w-0">{basename(p)}</span>
                   <button
                     type="button"
                     aria-label={`Remove ${basename(p)} from the import`}
-                    className="text-[hsl(var(--sub))] hover:text-destructive transition-colors shrink-0 ml-2 rounded-full p-1"
+                    className="inline-flex h-11 w-11 items-center justify-center text-ink-2 hover:text-destructive transition-colors shrink-0 ml-2 rounded-full"
                     onClick={() => setSelectedFiles(f => f.filter((_, j) => j !== i))}
                   >
-                    <X size={12} aria-hidden="true" />
+                    <X size={16} aria-hidden="true" />
                   </button>
                 </div>
               ))}
@@ -167,19 +164,19 @@ export default function ImportModal({ defaultLabels, existingCases, onDone, onCl
         </fieldset>
 
         {/* Case */}
-        <fieldset className="min-w-0 px-5 pt-3.5">
-          <legend className="type-label text-[hsl(var(--sub))]">Case name</legend>
+        <fieldset className="min-w-0 px-6 mt-5">
+          <legend className="type-label text-ink-2">Case name</legend>
           <div className="mt-1.5">
             {existingCases.length > 0 && (
-              <div role="group" aria-label="Case type" className="flex gap-0.5 bg-secondary rounded-full p-0.5 mb-2">
+              <div role="group" aria-label="Case type" className="flex gap-1 bg-secondary rounded-full p-1 mb-3">
                 <button
                   type="button"
                   aria-pressed={caseInputMode === 'existing'}
                   className={cn(
-                    'flex-1 px-3 py-1.5 rounded-full type-label transition-colors',
+                    'hit h-9 flex-1 px-3 rounded-full type-small font-medium transition-colors',
                     caseInputMode === 'existing'
                       ? 'bg-card text-foreground ring-1 ring-inset ring-foreground'
-                      : 'text-[hsl(var(--sub))] hover:text-[hsl(var(--text2))]',
+                      : 'text-ink-2 hover:text-foreground',
                   )}
                   onClick={() => setCaseInputMode('existing')}
                 >
@@ -189,10 +186,10 @@ export default function ImportModal({ defaultLabels, existingCases, onDone, onCl
                   type="button"
                   aria-pressed={caseInputMode === 'new'}
                   className={cn(
-                    'flex-1 px-3 py-1.5 rounded-full type-label transition-colors',
+                    'hit h-9 flex-1 px-3 rounded-full type-small font-medium transition-colors',
                     caseInputMode === 'new'
                       ? 'bg-card text-foreground ring-1 ring-inset ring-foreground'
-                      : 'text-[hsl(var(--sub))] hover:text-[hsl(var(--text2))]',
+                      : 'text-ink-2 hover:text-foreground',
                   )}
                   onClick={() => setCaseInputMode('new')}
                 >
@@ -207,7 +204,7 @@ export default function ImportModal({ defaultLabels, existingCases, onDone, onCl
                 </Label>
                 <select
                   id="library-import-existing-case"
-                  className="flex h-8 w-full rounded-md border border-input bg-card px-2.5 py-1.5 type-small text-foreground transition-colors focus:border-ring"
+                  className="flex h-11 w-full rounded-md border border-input bg-card px-3 text-foreground transition-colors"
                   value={caseName}
                   onChange={e => setCaseName(e.target.value)}
                 >
@@ -236,10 +233,10 @@ export default function ImportModal({ defaultLabels, existingCases, onDone, onCl
         </fieldset>
 
         {/* Speaker label */}
-        <fieldset className="min-w-0 px-5 pt-3.5">
-          <legend className="type-label text-[hsl(var(--sub))]">Speaker or participant</legend>
+        <fieldset className="min-w-0 px-6 mt-5">
+          <legend className="type-label text-ink-2">Speaker or participant</legend>
           <div className="mt-1.5">
-            <div role="group" aria-label="Speaker or participant label" className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label="Speaker or participant label" className="flex flex-wrap gap-2 pt-1">
               {defaultLabels.map(l => (
                 <Button
                   key={l}
@@ -282,23 +279,18 @@ export default function ImportModal({ defaultLabels, existingCases, onDone, onCl
               </>
             )}
           </div>
-          <p className="mt-1.5 type-small text-[hsl(var(--sub))] leading-relaxed">
+          <p className="mt-3 type-small text-ink-2">
             All selected files will be filed under this label. Import multiple times for multiple speakers.
           </p>
         </fieldset>
 
         {error && (
-          <div
-            ref={errorRef}
-            role="alert"
-            tabIndex={-1}
-            className="mx-5 mt-2.5 px-3 py-2 border-l-[3px] border-l-destructive border border-destructive/20 rounded-md type-small text-destructive"
-          >
+          <div ref={errorRef} role="alert" tabIndex={-1} className="notice notice-error mx-6 mt-4">
             <p>{error}</p>
             {errorDetail && (
               <details className="mt-1.5 text-foreground">
-                <summary className="w-fit cursor-pointer font-semibold">Technical details</summary>
-                <p className="mt-1 whitespace-pre-wrap break-words type-small text-[hsl(var(--sub))]">{errorDetail}</p>
+                <summary className="hit w-fit min-w-11 cursor-pointer py-1 font-semibold">Technical details</summary>
+                <p className="mt-1 whitespace-pre-wrap break-words type-small text-ink-2">{errorDetail}</p>
               </details>
             )}
           </div>

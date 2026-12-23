@@ -382,14 +382,14 @@ describe('Transcript proofing', () => {
     expect(screen.getByRole('button', { name: 'Timing and sync' })).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('sets the line text as body copy with a readable measure, and the times as record numbers', async () => {
+  it('sets the line text as reading text with a readable measure, and the times as record numbers', async () => {
     renderPanel()
     await importText(SRT)
     const row = (await screen.findAllByRole('option'))[0]
-    // Body copy (14px) is inherited: the row sets no smaller type role.
+    // The text itself is in the serif reading role; the row sets no smaller one.
     expect(row.className).not.toMatch(/type-(small|label|min)|text-\[/)
-    expect(within(row).getByText('Good morning.')).toHaveClass('max-w-[80ch]')
-    expect(within(row).getByText('0:00:01')).toHaveClass('type-min')
+    expect(within(row).getByText('Good morning.')).toHaveClass('type-reading', 'max-w-[72ch]')
+    expect(within(row).getByText('0:00:01')).toHaveClass('type-time')
   })
 
   it('in a pane, shows each flag note in full in a growing field, with a visible remove button', async () => {
@@ -404,7 +404,7 @@ describe('Transcript proofing', () => {
     note.dispatchEvent(enter)
     expect(enter.defaultPrevented).toBe(true)
     const remove = within(pane).getByRole('button', { name: 'Remove flag from row 2' })
-    expect(remove).toHaveClass('h-6', 'w-6')
+    expect(remove).toHaveClass('h-11', 'w-11')
     expect(remove).not.toHaveClass('opacity-0')
     pane.remove()
   })
