@@ -567,7 +567,7 @@ export default function Transcript({
               // Ref, excerpt and note share one left edge; the excerpt and
               // note are transcript text, so they keep the reading size.
               <li key={f.id} className="group flex flex-col gap-1">
-                <div className="flex items-center gap-2 min-w-0 type-time">
+                <div className="flex items-center gap-2 min-w-0">
                   <span aria-hidden="true" className="shrink-0 type-time text-ink-2">
                     {lineRef(segments[f.index], f.index)}
                   </span>
@@ -581,7 +581,7 @@ export default function Transcript({
                 <div className="flex">{note}</div>
               </li>
             ) : (
-              <li key={f.id} className="group flex items-center gap-2 type-time">
+              <li key={f.id} className="group flex items-center gap-2">
                 {ref}
                 {jump}
                 <span className="w-2/5 min-w-0 shrink truncate type-reading text-foreground" title={f.excerpt}>

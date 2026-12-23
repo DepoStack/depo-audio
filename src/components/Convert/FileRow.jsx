@@ -259,16 +259,16 @@ export default function FileRow({ file, streams, sessionNotice = '', job, onRemo
       {status === 'error' && (
         <div className="pl-[48px] pr-3 pb-2">
           <button
-            className="type-small text-ink-2 hover:text-foreground transition-colors flex items-center gap-1"
+            className="hit -ml-2.5 inline-flex h-9 min-w-11 items-center gap-1.5 rounded-full px-2.5 type-small font-medium text-ink-2 hover:bg-secondary hover:text-foreground transition-colors"
             onClick={() => setExpanded(e => !e)}
           >
             {expanded ? (
               <>
-                <ChevronUp size={10} /> hide
+                <ChevronUp size={14} /> hide
               </>
             ) : (
               <>
-                <ChevronDown size={10} /> details
+                <ChevronDown size={14} /> details
               </>
             )}
           </button>

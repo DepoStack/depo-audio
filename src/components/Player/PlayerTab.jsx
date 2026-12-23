@@ -1436,7 +1436,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
           <div className="player-transport w-full max-w-[1100px] mx-auto flex flex-wrap items-center justify-between gap-x-4">
             {/* Track identity, scrubber and time, on a line of their own */}
             <div className="player-transport-track flex basis-full min-w-0 items-center gap-4">
-              <div className="flex max-w-[45%] items-center gap-2 min-w-0">
+              <div className="player-transport-name flex max-w-[45%] items-center gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ background: activeColor }} />
                 <span className="type-small font-medium truncate">{activeTrack.name}</span>
                 <span className="type-small text-ink-2 shrink-0 hidden sm:inline">· {activeTrack.label}</span>
@@ -1445,7 +1445,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
                   Playing above, so the pinned bar stays cheap (no second
                   decode) while still showing the loop band + position. */}
               <div
-                className="flex h-11 min-w-0 flex-1 cursor-pointer items-center"
+                className="player-transport-seek flex h-11 min-w-0 flex-1 cursor-pointer items-center"
                 role="slider"
                 aria-label="Seek"
                 aria-valuemin={0}
@@ -1494,7 +1494,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
             </div>
 
             {/* Transport buttons */}
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="player-transport-buttons flex items-center gap-3 shrink-0">
               <button
                 className="hit w-9 h-9 flex items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-secondary hover:text-foreground"
                 onClick={() => skip(-1)}
@@ -1526,7 +1526,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
             </div>
 
             {/* Speed + loop + bookmark */}
-            <div className="shrink-0 flex items-center gap-3">
+            <div className="player-transport-options shrink-0 flex items-center gap-3">
               <Segmented
                 size="sm"
                 aria-label="Playback speed"

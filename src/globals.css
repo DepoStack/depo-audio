@@ -577,10 +577,12 @@
 
 /* Windows high contrast replaces every fill, so a chosen item needs an edge. */
 @media (forced-colors: active) {
-  [aria-pressed='true'],
-  [aria-selected='true'],
-  [role='option'][aria-current='true'],
-  [role='switch'][data-state='checked'] {
+  :is(
+    [aria-pressed='true'],
+    [aria-selected='true'],
+    [role='option'][aria-current='true'],
+    [role='switch'][data-state='checked']
+  ):not(:focus-visible) {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
@@ -608,6 +610,71 @@
   .animate-progress-pulse,
   .animate-dot-pulse {
     animation: none !important;
+  }
+}
+
+/* In a narrow window the seek bar takes a line of its own, under the name and
+   the time: beside them it would be too short to aim at. */
+@media (max-width: 760px) {
+  .player-transport-track {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .player-transport-name {
+    max-width: none;
+    flex: 1;
+  }
+
+  .player-transport-seek {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .player-transport-options {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+  }
+}
+
+/* Narrower still, Backstep moves up beside the play buttons, so the controls
+   take two lines and not three. */
+@media (max-width: 400px) {
+  .player-transport {
+    column-gap: 0.25rem;
+  }
+
+  .player-transport-buttons {
+    gap: 0.25rem;
+  }
+
+  .player-transport-options {
+    display: contents;
+  }
+}
+
+/* The smallest window at 200% is 300px tall: the sidebar closes up so the
+   theme button stays inside it, and scrolls if anything is still cut off. */
+@media (max-height: 340px) {
+  .app-sidebar {
+    overflow-y: auto;
+  }
+
+  .app-brand {
+    padding-block: 0.25rem;
+  }
+
+  .app-navigation {
+    gap: 0;
+  }
+
+  .app-navigation [role='tab'] {
+    height: 2.5rem;
+  }
+
+  .app-sidebar-actions {
+    gap: 0;
+    padding-block: 0.25rem;
   }
 }
 

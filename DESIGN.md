@@ -77,6 +77,8 @@ Role names are under `semantic.light` and `semantic.dark` in the tokens.
 ## Layout
 
 - **Sidebar:** 64px with icons on a narrow window, 208px with labels. It holds the four tabs, the credit, Settings and the theme.
+- **Player bar:** the seek bar shares a line with the name and time. In a window 760px wide or less it takes its own line, so it stays long enough to aim at.
+- **200% scaling:** the smallest window is then 360 by 300. The sidebar closes up and the Player's controls wrap, so no button is cut off.
 - **Spacing:** steps of 8px, with 4px inside a control. Page edges are 16, 24 or 32px by window width. Sections sit 24px apart.
 - **Rows are ruled, not boxed.** A card holds content with a shape of its own: a settings section, the case list, a dialog.
 - **The smallest window is 720 by 600.** Every screen has to work there. The Player's side panes become drawers.
