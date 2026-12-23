@@ -435,6 +435,10 @@ and re-enable it after a quiet spell. `npm run ci:local` gives the same result a
 | [Publish approved release](.github/workflows/publish-release.yml) | Manual                                                                | Inspects, then publishes a gated draft from the protected `release-publication` environment                                                               | `[self-hosted, Linux, X64]`                                                                                                                                                                                                    |
 | [Delete draft release](.github/workflows/delete-draft.yml)        | Manual                                                                | Deletes an abandoned draft release, never a published one                                                                                                 | `[self-hosted, Linux, X64]`                                                                                                                                                                                                    |
 
+Linux and Windows jobs run on Running Man, which starts a new VM for each job and deletes it
+afterwards. A new VM has only the tools in its image, so a job installs anything else it uses. If these
+jobs stay queued, check that DepoStack's runner group allows public repositories.
+
 ## Releasing
 
 After the intended release commit is merged to `main`, dispatch the release workflow with a tag matching `version` in `src-tauri/tauri.conf.json`:

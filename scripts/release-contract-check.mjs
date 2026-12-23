@@ -1314,6 +1314,30 @@ for (const [file, source] of [
   }
 }
 
+// A Running Man VM has no GitHub CLI and no PowerShell 7, so a job installs
+// them before the first step that uses them.
+for (const [file, source] of [
+  ['release.yml', releaseWorkflow],
+  ['ci.yml', ciWorkflow],
+  ['publish-release.yml', publishReleaseWorkflow],
+  ['delete-draft.yml', read('.github/workflows/delete-draft.yml')],
+  ['ffmpeg-windows.yml', windowsFfmpegWorkflow],
+]) {
+  for (const job of workflowJobs(source)) {
+    for (const [tool, use, install] of [
+      ['gh', /\bgh (api|release|run|auth)\b/, 'name: Install the GitHub CLI if missing'],
+      ['pwsh', /shell: pwsh/, './scripts/install-windows-runner-tools.ps1'],
+    ]) {
+      const firstUse = job.text.search(use)
+      const installed = job.text.indexOf(install)
+      expect(
+        firstUse === -1 || (installed !== -1 && installed < firstUse),
+        `${file} job "${job.name}" uses ${tool} before installing it (Running Man VMs do not have it)`,
+      )
+    }
+  }
+}
+
 if (failures.length > 0) {
   console.error('Release contract check failed:')
   for (const failure of failures) console.error(`- ${failure}`)

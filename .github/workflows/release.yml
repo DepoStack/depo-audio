@@ -65,6 +65,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Running Man starts a new VM for each job, and its image has no gh.
+      - name: Install the GitHub CLI if missing
+        run: |
+          set -euo pipefail
+          if [ -n "$(command -v gh)" ]; then exit 0; fi
+          curl --proto '=https' --tlsv1.2 -fL --retry 5 --retry-all-errors --retry-delay 2 \
+            https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.deb \
+            -o "$RUNNER_TEMP/gh.deb"
+          echo "76a64c047e63e296c7dc193ec56918dd852b6da8f1dbeeab5e60eb1faed01b7f  $RUNNER_TEMP/gh.deb" | sha256sum -c -
+          dpkg-deb -x "$RUNNER_TEMP/gh.deb" "$RUNNER_TEMP/gh"
+          echo "$RUNNER_TEMP/gh/usr/bin" >> "$GITHUB_PATH"
+
       - name: Verify release source is main
         run: |
           set -euo pipefail
@@ -290,6 +302,11 @@ jobs:
             echo 'ERROR: Rosetta 2 is not installed in this macOS runner image; the Intel FFmpeg slice cannot be tested.' >&2
             exit 1
           fi
+
+      - name: Install missing Windows runner tools
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: ./scripts/install-windows-runner-tools.ps1
 
       - name: Install Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -1468,6 +1485,18 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Running Man starts a new VM for each job, and its image has no gh.
+      - name: Install the GitHub CLI if missing
+        run: |
+          set -euo pipefail
+          if [ -n "$(command -v gh)" ]; then exit 0; fi
+          curl --proto '=https' --tlsv1.2 -fL --retry 5 --retry-all-errors --retry-delay 2 \
+            https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.deb \
+            -o "$RUNNER_TEMP/gh.deb"
+          echo "76a64c047e63e296c7dc193ec56918dd852b6da8f1dbeeab5e60eb1faed01b7f  $RUNNER_TEMP/gh.deb" | sha256sum -c -
+          dpkg-deb -x "$RUNNER_TEMP/gh.deb" "$RUNNER_TEMP/gh"
+          echo "$RUNNER_TEMP/gh/usr/bin" >> "$GITHUB_PATH"
+
       - name: Verify the complete release remains a private draft
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
