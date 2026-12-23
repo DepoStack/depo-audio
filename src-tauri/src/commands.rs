@@ -410,6 +410,95 @@ pub fn merge_cancel_cmd(state: State<'_, AppState>) -> bool {
     state.merge.cancel()
 }
 
+// ── Download from a link ─────────────────────────────────────────────────────
+
+#[derive(serde::Serialize, Clone)]
+struct UrlImportProgress {
+    received: u64,
+    total: Option<u64>,
+}
+
+/// Download one recording from a direct HTTPS link into `dest_dir` (the
+/// Downloads folder when None), emitting `url-import:progress`, and return
+/// where it was saved. The bytes are checked for audio before anything
+/// appears in that folder.
+#[tauri::command]
+pub async fn url_import_cmd(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    url: String,
+    dest_dir: Option<String>,
+) -> Result<String, String> {
+    use crate::url_import::{download, extension_for_container, save};
+
+    let run = state.url_import.start()?;
+    let dest = match dest_dir.filter(|dir| !dir.is_empty()) {
+        Some(dir) => std::path::PathBuf::from(dir),
+        None => app
+            .path()
+            .download_dir()
+            .map_err(|_| "Choose a folder to save the recording in.")?,
+    };
+    if !dest.is_absolute() || !dest.is_dir() {
+        return Err("The folder to save in could not be found. Choose another one.".into());
+    }
+
+    let events = app.clone();
+    let downloaded = download(&url, &run.cancel, |received, total| {
+        let _ = events.emit("url-import:progress", UrlImportProgress { received, total });
+    })
+    .await?;
+
+    let mut name = downloaded.name.clone();
+    if crate::helpers::detect_format_by_extension(&name).is_none() {
+        let container = crate::ffmpeg::probe_container(&app, &downloaded.file).await;
+        let ext = container
+            .as_deref()
+            .and_then(extension_for_container)
+            .ok_or("DepoAudio could not find a recording it can read at that link. Nothing was saved.")?;
+        let stem = Path::new(&name)
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .unwrap_or("recording");
+        name = format!("{stem}.{ext}");
+    }
+
+    // The readers go by extension as well as content, so check it under its name.
+    let folder = crate::workdir::new_temp_dir("depoaudio_download_")?;
+    let named = folder.path().join(&name);
+    std::fs::rename(&downloaded.file, &named)
+        .map_err(|error| format!("DepoAudio could not check the download: {}", error.kind()))?;
+    let checked = named.to_string_lossy().to_string();
+    if let Some(format) = detect_format_blocking(checked.clone()).await {
+        if format.handler == "rejected" {
+            return Err(format!(
+                "{} Nothing was saved.",
+                format
+                    .note
+                    .unwrap_or_else(|| "DepoAudio cannot open that kind of file.".into())
+            ));
+        }
+    }
+    let readable = probe_audio_streams_cmd(app.clone(), checked)
+        .await?
+        .is_some_and(|info| !info.streams.is_empty());
+    if !readable {
+        return Err("DepoAudio could not find a recording it can read at that link. Nothing was saved.".into());
+    }
+    run.cancel.check()?;
+
+    let saved = tauri::async_runtime::spawn_blocking(move || save(&named, &dest, &name))
+        .await
+        .map_err(|_| "DepoAudio could not save the download.")??;
+    Ok(saved.to_string_lossy().to_string())
+}
+
+/// Cancel the running download. False when none was running.
+#[tauri::command]
+pub fn url_import_cancel_cmd(state: State<'_, AppState>) -> bool {
+    state.url_import.cancel()
+}
+
 // ── Library commands ──────────────────────────────────────────────────────────
 
 #[tauri::command]
