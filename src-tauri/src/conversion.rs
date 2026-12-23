@@ -277,7 +277,7 @@ fn reserve_output_paths(
     Ok(reserved)
 }
 
-fn validate_conversion_channels(channels: u32) -> Result<u32, String> {
+pub(crate) fn validate_conversion_channels(channels: u32) -> Result<u32, String> {
     match channels {
         1..=MAX_CONVERSION_CHANNELS => Ok(channels),
         0 => Err("The recording reports zero audio channels and cannot be converted.".into()),
@@ -6208,7 +6208,7 @@ mod tests {
             );
         }
         let output = std::process::Command::new("ffmpeg")
-            .args(crate::waveform::decode_args(&prepared))
+            .args(crate::waveform::decode_args(&prepared, volumes.len() as u32))
             .output()
             .unwrap();
         assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));

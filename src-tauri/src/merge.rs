@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use tauri::AppHandle;
 
-use crate::ffmpeg::{probe_duration_cancellable, sidecar_output_cancellable};
+use crate::ffmpeg::{probe_channels_cancellable, probe_duration_cancellable, sidecar_output_cancellable};
 use crate::helpers::{ffmpeg_bin_name, AudioFeed};
 use crate::merge_engine::{self, AlignedSource, MergeStrategy, SampleReader, MAX_MERGE_DURATION_SECS};
 use crate::safety::TempFile;
@@ -138,7 +138,8 @@ fn merging_percent(done: u64, total: u64) -> u8 {
 // Typical use: court reporter mic + backup recorder + phone-in participant.
 //
 // Pipeline:
-//   1. Probe every source and refuse one over 30 minutes, by name
+//   1. Refuse, by name, a source that is redacted, sealed, paused or missing
+//      a stretch, or that is over 30 minutes
 //   2. Find each source's offset from the first by cross-correlation
 //   3. Decode every source to a temporary 48 kHz mono WAV
 //   4. Stream the aligned sources through merge_engine block by block,
@@ -281,9 +282,48 @@ async fn prepare_merge_feed(
     cancel: &MergeCancel,
 ) -> Result<AudioFeed, String> {
     cancel.check()?;
+    let name = crate::helpers::basename(&path.to_string_lossy());
     let prepared = crate::helpers::prepare_audio_feed_with_options(path, options, cancel.predicate()).await;
     cancel.check()?;
-    prepared
+    let feed = prepared?;
+    check_mergeable(&name, &feed)?;
+    Ok(feed)
+}
+
+/// Refuse a recording that would reveal hidden speech or drift out of place
+/// when laid over another one. Merge gives each source a single offset, so
+/// its audio must run without a break; and a silenced stretch is only silent
+/// until a second recorder that heard the same words fills it.
+fn check_mergeable(name: &str, feed: &AudioFeed) -> Result<(), String> {
+    use crate::dcr::RedactionAction;
+    if feed.dcr().is_some_and(|dcr| {
+        dcr.sealed_atoms > 0
+            || dcr
+                .redactions
+                .iter()
+                .any(|redaction| redaction.applied && redaction.action != RedactionAction::Play)
+    }) {
+        return Err(format!("\"{name}\" has redacted or password-protected parts, so Merge can't use it: another recording could make that speech audible again. A converted copy has the same problem."));
+    }
+    let sessions = feed.sgmca().map_or(0, |info| {
+        info.segments.iter().filter(|segment| segment.samples > 0).count()
+    });
+    if sessions > 1 {
+        return Err(format!("\"{name}\" was paused and holds {sessions} recording sessions, so Merge can't line it up: everything after a pause would play at the wrong time. A converted copy has the same problem."));
+    }
+    if feed
+        .dm_timeline()
+        .is_some_and(|dm| dm.segments.len() > 1 || dm.blocks_erased > 0)
+    {
+        return Err(format!("\"{name}\" was paused, partly recorded over, or had its clock changed, so Merge can't line it up: later audio would play at the wrong time. A converted copy has the same problem."));
+    }
+    if feed
+        .trm()
+        .is_some_and(|route| route.info.walk_gap_bytes > 0 || route.info.mid_stream_skipped_bytes > 0)
+    {
+        return Err(format!("\"{name}\" has a damaged stretch of unknown length, so Merge can't line it up: later audio would play at the wrong time. A converted copy has the same problem."));
+    }
+    Ok(())
 }
 
 /// Result of analyzing sync between two audio files.
@@ -528,8 +568,12 @@ async fn decode_feed_to_mono(
     cancel: &MergeCancel,
 ) -> Result<TempFile, String> {
     cancel.check()?;
+    let channels = probe_channels_cancellable(app, feed, Some(&|| cancel.is_cancelled())).await;
+    cancel.check()?;
+    let channels = channels.ok_or("Could not read how many channels a merge source has")?;
+    let channels = crate::conversion::validate_conversion_channels(channels)?;
     let tmp = crate::workdir::new_temp_path("depoaudio_merge_", "wav")?;
-    let args = decode_args(feed, rate, max_secs, &tmp);
+    let args = decode_args(feed, channels, rate, max_secs, &tmp);
 
     let output = sidecar_output_cancellable(
         app,
@@ -548,9 +592,9 @@ async fn decode_feed_to_mono(
     Ok(tmp)
 }
 
-/// FFmpeg arguments that decode `feed` to a mono float WAV at `rate`, at
-/// most `max_secs` long.
-fn decode_args(feed: &AudioFeed, rate: u32, max_secs: u32, output: &Path) -> Vec<String> {
+/// FFmpeg arguments that decode all `channels` of `feed` to a mono float WAV
+/// at `rate`, at most `max_secs` long.
+fn decode_args(feed: &AudioFeed, channels: u32, rate: u32, max_secs: u32, output: &Path) -> Vec<String> {
     let mut args: Vec<String> = vec![
         "-nostdin".into(),
         "-hide_banner".into(),
@@ -561,7 +605,10 @@ fn decode_args(feed: &AudioFeed, rate: u32, max_secs: u32, output: &Path) -> Vec
     ];
     args.extend(feed.input_args(&[]));
     // The same audio stream every other pass reads, not FFmpeg's pick.
-    args.extend(feed.source_output_args(Some(&format!("aresample={rate}"))));
+    args.extend(feed.source_output_args(Some(&format!(
+        "{},aresample={rate}",
+        crate::helpers::mono_fold_filter(channels)
+    ))));
     args.extend([
         "-t".into(),
         max_secs.to_string(),
@@ -853,6 +900,146 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
+    /// A 16-bit WAV with one click per channel, channel `c` at sample
+    /// `click_at(c)`. `plain` writes the header recorders use for any channel
+    /// count, which names no speaker positions; otherwise the header names
+    /// them, as audio editors do.
+    fn write_clicks(path: &Path, channels: u16, plain: bool) {
+        let frames = click_at(channels as usize) + 480;
+        let mut samples = vec![0i16; frames * channels as usize];
+        for c in 0..channels as usize {
+            samples[click_at(c) * channels as usize + c] = CLICK;
+        }
+        if !plain {
+            let spec = hound::WavSpec {
+                channels,
+                sample_rate: MERGE_SAMPLE_RATE,
+                bits_per_sample: 16,
+                sample_format: hound::SampleFormat::Int,
+            };
+            let mut writer = hound::WavWriter::create(path, spec).unwrap();
+            for sample in samples {
+                writer.write_sample(sample).unwrap();
+            }
+            writer.finalize().unwrap();
+            return;
+        }
+        let data: Vec<u8> = samples.iter().flat_map(|s| s.to_le_bytes()).collect();
+        let frame_bytes = channels * 2;
+        let mut wav = Vec::with_capacity(44 + data.len());
+        wav.extend(b"RIFF");
+        wav.extend((36 + data.len() as u32).to_le_bytes());
+        wav.extend(b"WAVEfmt ");
+        wav.extend(16u32.to_le_bytes());
+        wav.extend(1u16.to_le_bytes());
+        wav.extend(channels.to_le_bytes());
+        wav.extend(MERGE_SAMPLE_RATE.to_le_bytes());
+        wav.extend((MERGE_SAMPLE_RATE * u32::from(frame_bytes)).to_le_bytes());
+        wav.extend(frame_bytes.to_le_bytes());
+        wav.extend(16u16.to_le_bytes());
+        wav.extend(b"data");
+        wav.extend((data.len() as u32).to_le_bytes());
+        wav.extend(data);
+        std::fs::write(path, wav).unwrap();
+    }
+
+    const CLICK: i16 = 16_384;
+
+    fn click_at(channel: usize) -> usize {
+        480 * (channel + 1)
+    }
+
+    /// Every microphone of a source reaches the merge, at the same level and
+    /// at its own sample, whatever the channel count and header.
+    #[test]
+    fn every_microphone_reaches_the_merge_in_place() {
+        if !system_ffmpeg_available() {
+            return;
+        }
+        let dir = test_dir("mics");
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut wrong = Vec::new();
+        for plain in [true, false] {
+            for channels in 1..=16u16 {
+                let source = dir.join(format!("{channels}_{plain}.wav"));
+                write_clicks(&source, channels, plain);
+                let out = dir.join("mono.wav");
+                let feed = AudioFeed::plain(source);
+                let run = std::process::Command::new("ffmpeg")
+                    .args(decode_args(&feed, u32::from(channels), MERGE_SAMPLE_RATE, 10, &out))
+                    .output()
+                    .unwrap();
+                if !run.status.success() {
+                    wrong.push(format!("{channels} mics, plain {plain}: refused"));
+                    continue;
+                }
+                let mono = read_wav_samples(&out, 1_000_000).unwrap();
+                assert_eq!(mono.len(), click_at(channels as usize) + 480, "{channels} mics");
+                // Mono and stereo keep the level they always had.
+                let level = 0.5 / f32::from(channels).sqrt();
+                for c in 0..channels as usize {
+                    let heard = mono[click_at(c)];
+                    if (heard - level).abs() > 0.001 {
+                        wrong.push(format!(
+                            "{channels} mics, plain {plain}: mic {} at {heard}, not {level}",
+                            c + 1
+                        ));
+                    }
+                }
+                let silent = mono.iter().filter(|s| s.abs() > 0.001).count();
+                if silent > channels as usize {
+                    wrong.push(format!("{channels} mics, plain {plain}: extra samples"));
+                }
+            }
+        }
+        let _ = std::fs::remove_dir_all(dir);
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    /// Two MP3s joined end to end, mono then stereo: ffprobe reports one
+    /// channel, and speech only on the later right channel is still merged.
+    #[test]
+    fn a_microphone_that_appears_part_way_is_merged() {
+        if !system_ffmpeg_available() {
+            return;
+        }
+        let dir = test_dir("late_mic");
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut joined = Vec::new();
+        for (name, source) in [
+            ("mono", "aevalsrc=0:d=1:s=44100"),
+            ("stereo", "aevalsrc=0|0.5*sin(2*PI*440*t):d=1:s=44100"),
+        ] {
+            let part = dir.join(format!("{name}.mp3"));
+            let args = [
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                source,
+                "-write_xing",
+                "0",
+                "-id3v2_version",
+                "0",
+            ];
+            let args: Vec<String> = args.iter().map(|arg| arg.to_string()).collect();
+            run_tool("ffmpeg", &[args, vec![part.to_string_lossy().into_owned()]].concat());
+            joined.extend(std::fs::read(part).unwrap());
+        }
+        let source = dir.join("joined.mp3");
+        std::fs::write(&source, joined).unwrap();
+        let out = dir.join("out.wav");
+        run_tool(
+            "ffmpeg",
+            &decode_args(&AudioFeed::plain(source), 1, MERGE_SAMPLE_RATE, 10, &out),
+        );
+        let samples = read_wav_samples(&out, 10 * MERGE_SAMPLE_RATE as usize).unwrap();
+        let loudest = samples.iter().fold(0.0f32, |peak, sample| peak.max(sample.abs()));
+        assert!(loudest > 0.3, "the later microphone peaks at {loudest}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     #[test]
     fn a_short_decoded_wav_is_an_error_not_silence() {
         let dir = test_dir("engine_short");
@@ -1090,6 +1277,104 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
+    /// A recording Merge must refuse, or accept, for what its reader found.
+    fn prepare_named(dir: &Path, name: &str, bytes: &[u8]) -> Result<AudioFeed, String> {
+        let path = dir.join(name);
+        std::fs::write(&path, bytes).unwrap();
+        let options = crate::helpers::FeedOptions::default();
+        tauri::async_runtime::block_on(prepare_merge_feed(path, options, &MergeCancel::default()))
+    }
+
+    /// One second of 8 kHz mono DCR audio; `seal` password-protects its
+    /// second half and `tag` redacts 0.25 to 0.5 s with that playback tag.
+    fn dcr_bytes(seal: bool, tag: Option<&str>) -> Vec<u8> {
+        use crate::dcr::tests::{pcm16_format, DcrBuilder};
+        let mut dcr = DcrBuilder::new(pcm16_format(8_000), 0b1, &["Judge"]);
+        dcr.marker(b"audi#mrk");
+        for frame in 0..8_000i16 {
+            if seal && frame == 4_000 {
+                dcr.marker(b"audi#crp");
+            }
+            dcr.atom(&[&frame.to_le_bytes()]);
+        }
+        if let Some(tag) = tag {
+            dcr.begin_redaction(Some(2_000), tag).end_redaction(Some(4_000));
+        }
+        dcr.bytes()
+    }
+
+    #[test]
+    fn redacted_and_sealed_recordings_are_refused_by_name() {
+        let dir = test_dir("redacted");
+        std::fs::create_dir_all(&dir).unwrap();
+        for (seal, tag) in [
+            (true, None),
+            (false, Some("<play_black>")),
+            (false, Some("<play_dist>")),
+            (false, Some("<play_skip>")),
+            (false, Some("")),
+        ] {
+            let error = prepare_named(&dir, "hearing.dcr", &dcr_bytes(seal, tag))
+                .expect_err(&format!("accepted seal {seal}, tag {tag:?}"));
+            assert!(error.starts_with("\"hearing.dcr\" has redacted"), "{error}");
+        }
+        // Nothing hidden: no redaction, or one marked to be played.
+        for tag in [None, Some("<play_play>")] {
+            prepare_named(&dir, "hearing.dcr", &dcr_bytes(false, tag)).unwrap();
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn paused_recordings_are_refused_by_name() {
+        use crate::dm::tests::{dm_bytes, pcm_format};
+        use crate::sgmca::fixtures::{direct_audio, synthetic};
+        let dir = test_dir("paused");
+        std::fs::create_dir_all(&dir).unwrap();
+        let session = synthetic(50, 312, 0, |_| 30);
+        let start = "2026-11-22T10:15:30-0500";
+        prepare_named(&dir, "one.sgmca", &direct_audio(&[(start, &session)])).unwrap();
+        let two = direct_audio(&[(start, &session), ("2026-11-22T11:02:05-0500", &session)]);
+        let error = prepare_named(&dir, "two.sgmca", &two).unwrap_err();
+        assert!(error.starts_with("\"two.sgmca\" was paused"), "{error}");
+
+        const T0: u32 = 1_763_800_000;
+        let block = vec![1u8; 16_000];
+        let dm = |stamps: &[u32]| {
+            let blocks: Vec<(u32, &[u8])> = stamps.iter().map(|&stamp| (stamp, &block[..])).collect();
+            dm_bytes(&pcm_format(8_000), 16_000, &blocks)
+        };
+        prepare_named(&dir, "steady.dm", &dm(&[T0, T0 + 1, T0 + 2])).unwrap();
+        for (what, stamps) in [
+            ("a pause", [T0, T0 + 60, T0 + 61]),
+            ("a clock set back", [T0, T0 + 1, T0 - 100]),
+            // Skipping one erased one-second block moves the stamps by two
+            // seconds, which alone does not start a new segment.
+            ("a recorded-over block", [T0, 0, T0 + 2]),
+        ] {
+            let error = prepare_named(&dir, "paused.dm", &dm(&stamps)).expect_err(what);
+            assert!(error.starts_with("\"paused.dm\" was paused"), "{what}: {error}");
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn an_ftr_recording_with_a_lost_stretch_is_refused_by_name() {
+        use crate::trm::tests::{
+            audio_chunk_offsets, build_avi, fake_frames, ftr_frame_stream, round_packets, splice_movi, AviSpec,
+        };
+        let dir = test_dir("lost");
+        std::fs::create_dir_all(&dir).unwrap();
+        let (stream, lengths) = ftr_frame_stream(&fake_frames(2, 8));
+        let mut avi = build_avi(&AviSpec::closed(2), &round_packets(&stream, &lengths, 2, 1));
+        prepare_named(&dir, "whole.trm", &avi).unwrap();
+        let third = audio_chunk_offsets(&avi)[2];
+        splice_movi(&mut avi, third, 0, &[0xAB; 50]);
+        let error = prepare_named(&dir, "damaged.trm", &avi).unwrap_err();
+        assert!(error.starts_with("\"damaged.trm\" has a damaged stretch"), "{error}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     /// FFmpeg and ffprobe for the two-recording smoke test: the bundled
     /// sidecars when the release build sets DEPOAUDIO_MERGE_SMOKE_FFMPEG and
     /// DEPOAUDIO_MERGE_SMOKE_FFPROBE, otherwise the ones on PATH.
@@ -1199,7 +1484,7 @@ mod tests {
 
         let decode = |feed: &AudioFeed, rate: u32, secs: u32, label: &str| {
             let out = dir.join(format!("{label}.wav"));
-            run_tool(&ffmpeg, &decode_args(feed, rate, secs, &out));
+            run_tool(&ffmpeg, &decode_args(feed, 1, rate, secs, &out));
             out
         };
         let max_sync = SYNC_SAMPLE_RATE as usize * SYNC_DECODE_SECS as usize + 1;
