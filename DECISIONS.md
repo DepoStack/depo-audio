@@ -1,10 +1,11 @@
 # Decisions
 
-## 2026-12-22 The Merge fixes go in v1.2.1 (owner)
+## 2026-12-22 The Merge and DCR fixes go in v1.2.1 (owner)
 
 - Merge and the waveform could leave out a microphone when a recording has three or more. The owner chose "Put it in 1.2.1" over waiting for 1.2.2.
 - Merge refuses redacted, sealed, paused or damaged recordings (#314). The owner chose "Add it to 1.2.1".
-- v1.2.1 is rebuilt from `main` with #313 and #314. The draft built from `c04e625` is not published, and the gate returns to `NO-GO` until the new build is reviewed.
+- Redactions outside the first bookmark list of a `.dcr` are applied or the recording is refused (#315). The owner chose "Add DCR fix to 1.2.1".
+- v1.2.1 is rebuilt from `main` with #313, #314 and #315. The draft built from `c04e625` is not published, and the gate returns to `NO-GO` until the new build is reviewed.
 
 ## 2026-12-18 v1.2.1 is released by owner waiver (owner)
 
