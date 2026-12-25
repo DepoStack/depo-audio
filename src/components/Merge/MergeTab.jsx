@@ -470,6 +470,11 @@ export default function MergeTab() {
                       .join(', ')}
                   </span>
                 )}
+                {result.recordName && (
+                  <span className="type-small text-[hsl(var(--sub))] block mt-0.5 break-all">
+                    Export record saved: {result.recordName}
+                  </span>
+                )}
                 {result.warning && (
                   <p className="mt-2 rounded-md border border-warning/30 bg-warning/10 px-2.5 py-2 type-small text-foreground">
                     {result.warning}

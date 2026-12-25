@@ -17,6 +17,8 @@ use sha2::{Digest, Sha256};
 pub(crate) const MANIFEST_SUFFIX: &str = ".depoaudio.json";
 const MANIFEST_KIND: &str = "depoaudio.export-manifest";
 const MANIFEST_VERSION: u32 = 1;
+const MERGE_MANIFEST_KIND: &str = "depoaudio.merge-manifest";
+const MERGE_MANIFEST_VERSION: u32 = 1;
 const MAX_LABEL_CHARS: usize = 100;
 const HASH_CHUNK_BYTES: usize = 1024 * 1024;
 pub(crate) const HASH_CANCELLED_MESSAGE: &str = "Hashing cancelled";
@@ -795,6 +797,66 @@ pub(crate) struct ExportManifest {
     pub start_time: StartTimeRecord,
 }
 
+/// One recording that went into a merge. `file_name` never has a folder.
+#[derive(Debug, Serialize, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct MergeSourceRecord {
+    pub file_name: String,
+    pub sha256: String,
+    pub size_bytes: u64,
+    /// How much later this recording starts than the first source, in
+    /// seconds, as measured by sound; negative when it starts earlier.
+    pub offset_seconds: f64,
+    /// Where its first sample was placed in the merge, in samples at
+    /// `merge.sampleRate`. The earliest source is at 0.
+    pub placed_at_sample: u64,
+}
+
+#[derive(Debug, Serialize, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct MergeProcessingRecord {
+    /// `loudest` or `mix-all`, the Merge screen's two choices.
+    pub method: &'static str,
+    /// The rate the sources were decoded to, in mono, and merged at.
+    pub sample_rate: u32,
+    /// Samples written by the merge, at `sample_rate`.
+    pub merged_samples: u64,
+    /// The exact FFmpeg encoder arguments, without file paths.
+    pub encoder_args: Vec<String>,
+}
+
+/// The export record beside a merged file: its own kind, so a reader of
+/// `ExportManifest` (always one source) never misreads it. Mirror of
+/// docs/merge-manifest.schema.json.
+#[derive(Debug, Serialize, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct MergeManifest {
+    pub kind: &'static str,
+    pub manifest_version: u32,
+    pub created_at: String,
+    pub app: AppRecord,
+    pub sources: Vec<MergeSourceRecord>,
+    pub merge: MergeProcessingRecord,
+    pub output: OutputRecord,
+}
+
+impl MergeManifest {
+    pub(crate) fn new(sources: Vec<MergeSourceRecord>, merge: MergeProcessingRecord, output: OutputRecord) -> Self {
+        Self {
+            kind: MERGE_MANIFEST_KIND,
+            manifest_version: MERGE_MANIFEST_VERSION,
+            created_at: crate::clock::rfc3339_seconds_z(&crate::clock::now_utc()),
+            app: AppRecord {
+                name: "DepoAudio",
+                version: env!("CARGO_PKG_VERSION").into(),
+            },
+            sources,
+            merge,
+            output,
+        }
+    }
+}
+
 /// Everything about one output that the conversion knows once it has run.
 pub(crate) struct OutputFacts<'a> {
     pub file_name: String,
@@ -1040,7 +1102,7 @@ pub(crate) fn reserve_output_and_manifest(path: &Path) -> Result<(PathBuf, PathB
 /// Write the manifest into its reserved, still-empty placeholder. The file is
 /// opened without `create`, so this can only fill the file this conversion
 /// reserved; it fails rather than create or replace anything else.
-pub(crate) fn write_manifest(path: &Path, manifest: &ExportManifest) -> Result<(), String> {
+pub(crate) fn write_manifest(path: &Path, manifest: &impl Serialize) -> Result<(), String> {
     let mut json =
         serde_json::to_vec_pretty(manifest).map_err(|error| format!("Could not encode the export record: {error}"))?;
     json.push(b'\n');
@@ -1577,6 +1639,7 @@ pub(crate) mod tests {
     // schema cannot grow a rule this test silently ignores.
 
     const SCHEMA: &str = include_str!("../../docs/export-manifest.schema.json");
+    const MERGE_SCHEMA: &str = include_str!("../../docs/merge-manifest.schema.json");
 
     fn type_matches(kind: &str, value: &serde_json::Value) -> bool {
         match kind {
@@ -1699,7 +1762,16 @@ pub(crate) mod tests {
     /// Schema errors for a record as written to disk (conversion tests read
     /// real `<output>.depoaudio.json` files back through this).
     pub(crate) fn schema_errors_for_value(value: &serde_json::Value) -> Vec<String> {
-        let schema: serde_json::Value = serde_json::from_str(SCHEMA).expect("schema is JSON");
+        schema_errors_against(SCHEMA, value)
+    }
+
+    /// The same for a merge's record.
+    pub(crate) fn merge_schema_errors_for_value(value: &serde_json::Value) -> Vec<String> {
+        schema_errors_against(MERGE_SCHEMA, value)
+    }
+
+    fn schema_errors_against(schema: &str, value: &serde_json::Value) -> Vec<String> {
+        let schema: serde_json::Value = serde_json::from_str(schema).expect("schema is JSON");
         let mut errors = Vec::new();
         validate(&schema, value, "$", &mut errors);
         errors

@@ -7,6 +7,7 @@ use tauri::AppHandle;
 
 use crate::ffmpeg::{probe_channels_cancellable, probe_duration_cancellable, sidecar_output_cancellable};
 use crate::helpers::{ffmpeg_bin_name, AudioFeed};
+use crate::manifest::{self, MergeManifest, MergeProcessingRecord, MergeSourceRecord, OutputRecord};
 use crate::merge_engine::{self, AlignedSource, MergeStrategy, SampleReader, MAX_MERGE_DURATION_SECS};
 use crate::safety::TempFile;
 
@@ -146,6 +147,7 @@ fn merging_percent(done: u64, total: u64) -> u8 {
 //      averaging them (Mix all) or taking the loudest per 500 ms segment
 //      with a 50 ms crossfade (Loudest source), into one temporary WAV
 //   5. Encode that WAV to the chosen format and rate
+//   6. Write the export record beside the output, naming every source
 
 /// Configuration for a merge job.
 #[derive(Debug, serde::Serialize, serde::Deserialize, Clone)]
@@ -344,6 +346,8 @@ pub struct SyncResult {
 pub struct MergeResult {
     pub output_path: String,
     pub output_name: String,
+    /// The export record's file name, in the same folder as the output.
+    pub record_name: String,
     pub output_size: u64,
     pub duration: f64,
     pub sources_used: usize,
@@ -423,6 +427,15 @@ pub(crate) async fn merge_audio(
         merge_engine::check_source_duration(&crate::helpers::basename(&path.to_string_lossy()), duration)?;
     }
 
+    // Fingerprint each file as the person selected it, for the export record.
+    let mut fingerprints = Vec::with_capacity(job.sources.len());
+    for path in &job.sources {
+        let (path, cancelled) = (path.clone(), cancel.predicate());
+        let hashed = tauri::async_runtime::spawn_blocking(move || manifest::sha256_file(&path, &|| cancelled())).await;
+        cancel.check()?;
+        fingerprints.push(hashed.map_err(|e| format!("Reading a merge source failed: {e}"))??);
+    }
+
     // Step 1: Detect sync offsets relative to the first source
     report(&progress, STAGE_MATCHING);
     let mut offsets = vec![0.0f64]; // First source is reference (offset = 0)
@@ -449,16 +462,12 @@ pub(crate) async fn merge_audio(
 
     // Step 3: Place each source on a common timeline, the earliest at zero.
     let rate = MERGE_SAMPLE_RATE as f64;
-    let min_offset = offsets.iter().cloned().fold(f64::INFINITY, f64::min);
+    let placed = placements(&offsets);
     let mut sources = Vec::with_capacity(decoded_files.len());
-    for (file, &offset) in decoded_files.iter().zip(&offsets) {
+    for (file, &start) in decoded_files.iter().zip(&placed) {
         let reader = WavSampleReader::open(&file.path)?;
         let len = reader.len;
-        sources.push(AlignedSource::new(
-            reader,
-            ((offset - min_offset) * rate).round() as u64,
-            len,
-        ));
+        sources.push(AlignedSource::new(reader, start, len));
     }
     let total_samples = merge_engine::timeline_len(&sources);
     if total_samples == 0 {
@@ -489,7 +498,7 @@ pub(crate) async fn merge_audio(
     // Reserve the destination atomically, then encode with a bounded
     // child-process runner. No concurrent merge can claim or delete this path.
     let ext = crate::helpers::output_ext(&job.format);
-    let mut reserved = reserve_output(&job.out_dir, &job.out_name, ext)?;
+    let reserved = reserve_output(&job.out_dir, &job.out_name, ext)?;
     let out_path = reserved.path.clone();
     let args = encode_args(&tmp_wav.path, &job.format, &job.rate, &out_path);
     let output = sidecar_output_cancellable(
@@ -500,20 +509,43 @@ pub(crate) async fn merge_audio(
         Some(&|| cancel.is_cancelled()),
     )
     .await;
-    // A cancelled encode leaves the reserved output to be removed on drop.
+    // A cancelled encode leaves both reserved files to be removed on drop.
     cancel.check()?;
     let output = output.ok_or_else(|| "Merged output encoder timed out or could not start".to_string())?;
     if !output.success {
         return Err("Failed to encode merged output".into());
     }
 
-    let size = std::fs::metadata(&out_path)
-        .map_err(|_| "Merged output was not created".to_string())?
-        .len();
-    if size == 0 {
-        return Err("Merged output is empty".into());
-    }
-    reserved.keep = true;
+    // Step 6: Record what was merged. The files are kept only after this.
+    let sources = job
+        .sources
+        .iter()
+        .zip(fingerprints)
+        .zip(offsets.iter().zip(&placed))
+        .map(
+            |((path, (sha256, size_bytes)), (&offset_seconds, &placed_at_sample))| MergeSourceRecord {
+                file_name: crate::helpers::basename(&path.to_string_lossy()),
+                sha256,
+                size_bytes,
+                offset_seconds,
+                placed_at_sample,
+            },
+        )
+        .collect();
+    let (format, output_rate, finish_cancel) = (job.format.clone(), job.rate.clone(), cancel.clone());
+    let size = tauri::async_runtime::spawn_blocking(move || {
+        finish_output(
+            reserved,
+            sources,
+            strategy,
+            written,
+            &format,
+            &output_rate,
+            &finish_cancel,
+        )
+    })
+    .await
+    .map_err(|e| format!("Saving the merge's export record failed: {e}"))??;
     progress(MergeProgress {
         stage: "done",
         percent: 100,
@@ -522,6 +554,7 @@ pub(crate) async fn merge_audio(
     Ok(MergeResult {
         output_path: out_path.to_string_lossy().to_string(),
         output_name: crate::helpers::basename(&out_path.to_string_lossy()),
+        record_name: crate::helpers::basename(&manifest::manifest_path_for(&out_path).to_string_lossy()),
         output_size: size,
         duration,
         sources_used: job.sources.len(),
@@ -531,6 +564,67 @@ pub(crate) async fn merge_audio(
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
+
+/// Where each source's first sample goes on the merge's timeline, with the
+/// earliest source at 0.
+fn placements(offsets: &[f64]) -> Vec<u64> {
+    let earliest = offsets.iter().cloned().fold(f64::INFINITY, f64::min);
+    offsets
+        .iter()
+        .map(|offset| ((offset - earliest) * f64::from(MERGE_SAMPLE_RATE)).round() as u64)
+        .collect()
+}
+
+/// Check the encoded output, write its export record and keep both files.
+/// On any error, or a cancel, dropping `reserved` removes both.
+fn finish_output(
+    mut reserved: ReservedOutput,
+    sources: Vec<MergeSourceRecord>,
+    strategy: MergeStrategy,
+    merged_samples: u64,
+    format: &str,
+    rate: &str,
+    cancel: &MergeCancel,
+) -> Result<u64, String> {
+    let hashed = manifest::sha256_file(&reserved.path, &|| cancel.is_cancelled());
+    cancel.check()?;
+    let (sha256, size_bytes) = hashed?;
+    if size_bytes == 0 {
+        return Err("Merged output is empty".into());
+    }
+    let encoder_args = output_encoder_args(format, rate);
+    let wav_header = if format == "wav" {
+        Some(manifest::wav_header_kind(&reserved.path)?)
+    } else {
+        None
+    };
+    let output = OutputRecord {
+        file_name: crate::helpers::basename(&reserved.path.to_string_lossy()),
+        sha256,
+        size_bytes,
+        format: format.into(),
+        sample_rate: manifest::output_sample_rate(&encoder_args),
+        wav_header,
+        sgmca: None,
+    };
+    let merge = MergeProcessingRecord {
+        method: match strategy {
+            MergeStrategy::MixAll => "mix-all",
+            MergeStrategy::Loudest => "loudest",
+        },
+        sample_rate: MERGE_SAMPLE_RATE,
+        merged_samples,
+        encoder_args,
+    };
+    manifest::write_manifest(&reserved.manifest, &MergeManifest::new(sources, merge, output)).map_err(|error| {
+        format!(
+            "The recordings were merged, but the export record could not be saved, so the output was removed: {error}"
+        )
+    })?;
+    cancel.check()?;
+    reserved.keep = true;
+    Ok(size_bytes)
+}
 
 /// Decode `feed` to mono. If FFmpeg's native FTR decoder fails, the feed is
 /// replaced by the split-channel route and decoded once more, as conversion
@@ -720,14 +814,19 @@ fn encode_args(input: &Path, format: &str, rate: &str, output: &Path) -> Vec<Str
         "file".into(),
         "-i".into(),
         input.to_string_lossy().to_string(),
-        // The intermediate is a one-channel float WAV whose header names the
-        // channel front-left, not mono. Without this, LAME writes it as
-        // stereo and FFmpeg's AAC encoder refuses the layout.
-        "-ac".into(),
-        "1".into(),
     ];
-    args.extend(crate::helpers::output_args(format, rate, 192));
+    args.extend(output_encoder_args(format, rate));
     args.extend(["-y".into(), output.to_string_lossy().to_string()]);
+    args
+}
+
+/// The encoder part of `encode_args`, which the export record states.
+fn output_encoder_args(format: &str, rate: &str) -> Vec<String> {
+    // The intermediate is a one-channel float WAV whose header names the
+    // channel front-left, not mono. Without -ac 1, LAME writes it as stereo
+    // and FFmpeg's AAC encoder refuses the layout.
+    let mut args: Vec<String> = vec!["-ac".into(), "1".into()];
+    args.extend(crate::helpers::output_args(format, rate, 192));
     args
 }
 
@@ -741,8 +840,11 @@ fn wav_writer(path: &Path, rate: u32) -> Result<hound::WavWriter<std::io::BufWri
     hound::WavWriter::create(path, spec).map_err(|e| format!("WAV write error: {}", e))
 }
 
+/// The output and its export record, both claimed as empty files before
+/// encoding. Both are removed on drop unless `keep` is set.
 struct ReservedOutput {
     path: PathBuf,
+    manifest: PathBuf,
     keep: bool,
 }
 
@@ -750,14 +852,19 @@ impl Drop for ReservedOutput {
     fn drop(&mut self) {
         if !self.keep {
             let _ = std::fs::remove_file(&self.path);
+            let _ = std::fs::remove_file(&self.manifest);
         }
     }
 }
 
 fn reserve_output(out_dir: &Path, name: &str, ext: &str) -> Result<ReservedOutput, String> {
     let requested = out_dir.join(format!("{name}{ext}"));
-    let path = crate::helpers::reserve_unique_path(&requested)?;
-    Ok(ReservedOutput { path, keep: false })
+    let (path, manifest) = manifest::reserve_output_and_manifest(&requested)?;
+    Ok(ReservedOutput {
+        path,
+        manifest,
+        keep: false,
+    })
 }
 
 #[cfg(test)]
@@ -1203,10 +1310,68 @@ mod tests {
             reserved_path = reserved.path.clone();
             assert_ne!(reserved.path, existing);
             assert!(reserved.path.exists());
+            assert!(reserved.manifest.exists());
         }
         assert!(!reserved_path.exists());
+        assert!(!manifest::manifest_path_for(&reserved_path).exists());
         assert_eq!(std::fs::read(existing).unwrap(), b"keep me");
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    fn source_record(name: &str) -> MergeSourceRecord {
+        MergeSourceRecord {
+            file_name: name.into(),
+            sha256: "a".repeat(64),
+            size_bytes: 1,
+            offset_seconds: 0.0,
+            placed_at_sample: 0,
+        }
+    }
+
+    fn finish(reserved: ReservedOutput, cancel: &MergeCancel) -> Result<u64, String> {
+        let sources = vec![source_record("a.wav"), source_record("b.wav")];
+        finish_output(reserved, sources, MergeStrategy::MixAll, 48, "flac", "48000", cancel)
+    }
+
+    #[test]
+    fn a_failed_record_or_a_cancel_leaves_neither_file() {
+        let dir = test_dir("record");
+        std::fs::create_dir_all(&dir).unwrap();
+        let files = || std::fs::read_dir(&dir).unwrap().count();
+
+        // Another program filled the record's place: the merge fails.
+        let reserved = reserve_output(&dir, "merged", ".flac").unwrap();
+        std::fs::write(&reserved.path, b"audio").unwrap();
+        std::fs::write(&reserved.manifest, b"taken").unwrap();
+        let error = finish(reserved, &MergeCancel::default()).unwrap_err();
+        assert!(error.contains("export record could not be saved"), "{error}");
+        assert_eq!(files(), 0);
+
+        let cancel = MergeCancel::default();
+        cancel.cancel();
+        let reserved = reserve_output(&dir, "merged", ".flac").unwrap();
+        std::fs::write(&reserved.path, b"audio").unwrap();
+        assert_eq!(finish(reserved, &cancel).unwrap_err(), MERGE_CANCELLED_MESSAGE);
+        assert_eq!(files(), 0);
+
+        let reserved = reserve_output(&dir, "merged", ".flac").unwrap();
+        assert_eq!(
+            finish(reserved, &MergeCancel::default()).unwrap_err(),
+            "Merged output is empty"
+        );
+        assert_eq!(files(), 0);
+
+        // The same job with nothing in the way keeps both.
+        let reserved = reserve_output(&dir, "merged", ".flac").unwrap();
+        std::fs::write(&reserved.path, b"audio").unwrap();
+        assert_eq!(finish(reserved, &MergeCancel::default()).unwrap(), 5);
+        assert_eq!(files(), 2);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_earliest_source_is_placed_at_zero() {
+        assert_eq!(placements(&[0.0, 1.25, -0.5]), [24_000, 84_000, 0]);
     }
 
     #[test]
@@ -1507,7 +1672,9 @@ mod tests {
         );
 
         let mut aligned = Vec::new();
-        for (i, (feed, offset)) in sources.iter().zip([0.0, sync.offset_seconds]).enumerate() {
+        let offsets = [0.0, sync.offset_seconds];
+        let placed = placements(&offsets);
+        for (i, (feed, &start)) in sources.iter().zip(&placed).enumerate() {
             let decoded = decode(
                 feed,
                 MERGE_SAMPLE_RATE,
@@ -1516,7 +1683,7 @@ mod tests {
             );
             let reader = WavSampleReader::open(&decoded).unwrap();
             let len = reader.len;
-            aligned.push(AlignedSource::new(reader, (offset * rate as f64) as u64, len));
+            aligned.push(AlignedSource::new(reader, start, len));
         }
         let merged = dir.join("merged_intermediate.wav");
         let progress: ProgressFn = Arc::new(|_: MergeProgress| {});
@@ -1532,8 +1699,52 @@ mod tests {
         let written_secs = written as f64 / rate as f64;
         assert!((written_secs - expected).abs() < 0.03, "merged {written_secs} s");
 
-        let output = dir.join("merged.wav");
+        let reserved = reserve_output(&dir, "merged", ".wav").unwrap();
+        let output = reserved.path.clone();
         run_tool(&ffmpeg, &encode_args(&merged, "wav", "48000", &output));
+        let records = sources
+            .iter()
+            .zip(offsets.iter().zip(&placed))
+            .map(|(feed, (&offset_seconds, &placed_at_sample))| {
+                let (sha256, size_bytes) = manifest::sha256_file(feed.path(), &|| false).unwrap();
+                MergeSourceRecord {
+                    file_name: crate::helpers::basename(&feed.path().to_string_lossy()),
+                    sha256,
+                    size_bytes,
+                    offset_seconds,
+                    placed_at_sample,
+                }
+            })
+            .collect();
+        finish_output(
+            reserved,
+            records,
+            MergeStrategy::Loudest,
+            written,
+            "wav",
+            "48000",
+            &MergeCancel::default(),
+        )
+        .unwrap();
+        let text = std::fs::read_to_string(manifest::manifest_path_for(&output)).unwrap();
+        assert!(!text.contains(&*dir.to_string_lossy()), "no folder in the record");
+        let record: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let errors = manifest::tests::merge_schema_errors_for_value(&record);
+        assert!(errors.is_empty(), "{errors:#?}");
+        // A Convert record's schema does not accept it, so neither is misread.
+        assert!(!manifest::tests::schema_errors_for_value(&record).is_empty());
+        let sha = |path: &Path| manifest::sha256_file(path, &|| false).unwrap().0;
+        assert_eq!(record["sources"].as_array().unwrap().len(), 2);
+        for (feed, source) in sources.iter().zip(record["sources"].as_array().unwrap()) {
+            assert_eq!(source["sha256"], sha(feed.path()));
+        }
+        let recorded = record["sources"][1]["offsetSeconds"].as_f64().unwrap();
+        assert!((recorded - offset_secs).abs() < 0.005, "recorded {recorded} s");
+        assert_eq!(record["sources"][1]["placedAtSample"], placed[1]);
+        assert_eq!(record["merge"]["method"], "loudest");
+        assert_eq!(record["merge"]["mergedSamples"], written);
+        assert_eq!(record["output"]["sha256"], sha(&output));
+        assert_eq!(record["output"]["wavHeader"], "riff");
         let duration = probed_duration(&ffprobe, &output);
         assert!(
             (duration - expected).abs() < 0.06,

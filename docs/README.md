@@ -4,7 +4,7 @@
 
 - [Help and install steps](https://depoaudio.com/support/) are on the website.
 - [Where DepoAudio keeps your data](LOCAL-DATA.md)
-- [Export record format](export-manifest.schema.json)
+- [Export record format](export-manifest.schema.json), and the one for [merged files](merge-manifest.schema.json)
 
 ## Court formats
 

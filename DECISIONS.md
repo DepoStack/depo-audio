@@ -86,3 +86,8 @@
 - A selected item keeps the ink border on the quiet fill. Stone marks selection with a 2px inset frame in its own grey; the ink frame is the same shape and stays AAA in both themes, so the two do not conflict.
 - Known shortfalls, named in the brand-tokens test: redline text on the quiet fill is 6.99:1 by day and 6.38:1 at night, so error text stays off it; the control line on the quiet fill is about 2.9:1, so no control relies on its line alone there; the button label on the pressed gold is 6.5:1 (AA, only while the button is held), as on the site.
 - Release follow-up: the generated JavaScript notices and `scripts/release-contract-check.mjs`'s bundled-font contract (two families, Archivo and Fragment Mono) need updating for four families in the first release after 1.2.0.
+
+## 2026-12-25 A merged file's export record is its own kind (#319)
+- A merge writes `<output>.depoaudio.json` with `kind` `depoaudio.merge-manifest`, version 1, described in `docs/merge-manifest.schema.json`. The Convert record stays version 1 and unchanged.
+- Why not a version 2 of the Convert record: it has exactly one `source`, one channel map and one start time, and a merge has none of those. A shared version 2 would make those fields optional for everyone and would make every existing reader handle two shapes under one name.
+- Each source is fingerprinted from the file the person selected, not from any temporary copy, as Convert does. The record states the measured offset and also the sample where the recording was placed, because the placement is what the merge really used.

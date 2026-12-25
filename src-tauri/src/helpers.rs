@@ -1247,6 +1247,7 @@ pub(crate) fn output_ext(format: &str) -> &'static str {
 /// earlier one. `create_new` makes selection and reservation one filesystem
 /// operation. Callers must remove the placeholder if the job fails; FFmpeg
 /// overwrites it on success.
+#[cfg(test)]
 pub(crate) fn reserve_unique_path(path: &Path) -> Result<PathBuf, String> {
     reserve_unique_path_with(path, |_| Ok(Some(()))).map(|(path, ())| path)
 }
