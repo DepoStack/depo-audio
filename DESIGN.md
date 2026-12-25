@@ -126,6 +126,8 @@ It carries one credit, "Powered by DepoStack", at the foot of the sidebar and in
 | Fonts are bundled unmodified | Source Serif's licence reserves its name for unaltered copies. They add about 270 KB to an app that also ships FFmpeg. |
 | Product names are outlines | Each name keeps its shape without bundling a typeface for one word. |
 | No San Francisco files or SF Symbols | Apple's licence doesn't let them ship in a Windows app. The Mac supplies its own font. |
+| Playback speed is a menu between − and + | Thirty-one speeds don't fit a row of buttons, and the row was hidden in windows under 1,024px. |
+| Find underlines matches and shows the current one in reverse | Amber stays the color of the main action, and neither mark depends on color. |
 
 ## Redesign later
 

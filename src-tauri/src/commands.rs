@@ -625,6 +625,8 @@ fn unreferenced_paths(library: &Library, candidates: Vec<String>) -> Vec<String>
 }
 
 fn revoke_library_assets(app: &AppHandle, paths: &[String]) -> Option<String> {
+    // Otherwise the next launch would allow these files again.
+    let forgotten = crate::player_files::forget(app, paths);
     let scope = app.asset_protocol_scope();
     let mut failures = 0usize;
     let mut first_error = None;
@@ -634,12 +636,19 @@ fn revoke_library_assets(app: &AppHandle, paths: &[String]) -> Option<String> {
             first_error.get_or_insert_with(|| error.to_string());
         }
     }
-    (failures > 0).then(|| {
+    let playlist = forgotten.err().map(|error| {
+        format!(
+            "The Library entry was removed, but its files could not be taken off the Player's saved playlist: {error}"
+        )
+    });
+    let access = (failures > 0).then(|| {
         format!(
             "The Library entry was removed, but playback access could not be revoked for {failures} file(s). Restart DepoAudio to reset access. First error: {}",
-            first_error.unwrap_or_else(|| "unknown asset-scope error".into())
+            first_error.as_deref().unwrap_or("unknown scope error")
         )
-    })
+    });
+    let warnings: Vec<String> = [access, playlist].into_iter().flatten().collect();
+    (!warnings.is_empty()).then(|| warnings.join(" "))
 }
 
 #[derive(Debug, serde::Serialize)]

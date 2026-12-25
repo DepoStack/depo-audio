@@ -17,6 +17,7 @@ import { clearWebData, collectWebData, defaultBackupName, restoreWebData, summar
 const ITEM_DESCRIPTIONS = {
   library: 'Case library: case names, sessions and where converted files are',
   prefs: 'Settings',
+  player: "The recordings in the Player's playlist",
   'unfinished-save': 'Unfinished save left by an interrupted write',
   'legacy-model': 'Legacy model file from an older build',
 }
@@ -249,8 +250,9 @@ export default function LocalDataSettings({
             <span className="type-small font-medium text-foreground">App web storage</span>
             <span className="mt-0.5 text-ink-2">
               {plural(web.transcripts, 'track transcript')} kept for proofing in the Player (with their flags),{' '}
-              {plural(web.bookmarks, 'bookmark')}, playback speed, backstep, volume, Player pane sizes and theme. The
-              system web view keeps them for DepoAudio on this computer.
+              {plural(web.bookmarks, 'bookmark')}, the playlist with your place in it, channel names, playback speed,
+              backstep, volume, Player pane sizes and theme. The system web view keeps them for DepoAudio on this
+              computer.
             </span>
           </div>
 

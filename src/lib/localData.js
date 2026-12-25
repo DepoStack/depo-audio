@@ -1,7 +1,8 @@
 // ── Local data in web view storage (DA-07) ──────────────────────────────────
 //
-// DepoAudio keeps transcripts, bookmarks, playback speed, backstep, volume and the theme in the
-// app's web view storage (localStorage). The library and settings live in the
+// DepoAudio keeps transcripts, bookmarks, the playlist and position, channel
+// names, playback speed, backstep, volume and the theme in the app's web view
+// storage (localStorage). The library and settings live in the
 // app data folder and are handled by the backend (src-tauri/src/localdata.rs).
 // These pure helpers collect that web data for a backup, restore it from one
 // without replacing anything the person already has, and clear it.
@@ -17,6 +18,8 @@ export const WEB_STORAGE_KEYS = [
   'player-backstep',
   'player-volume',
   'player-layout',
+  'player-session',
+  'player-channel-names',
   'depoaudio-theme',
 ]
 const BOOKMARKS_KEY = 'player-bookmarks'

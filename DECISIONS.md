@@ -105,3 +105,12 @@
 - The out-of-box rate stays 48,000 Hz and WAV stays 16-bit, so nobody's output changes until they choose it. Saved settings are not rewritten: a person whose settings are the earlier Archive preset sees them described that way.
 - Every WAV preset sets 16-bit, "One file per microphone" included, because each one is for a file that may go into CAT software.
 - "For CATalyst, separate microphones" is an extra preset and does not replace the mix, because the mix is what most people expect to hear. Its claim comes from Stenograph's Associate Audio File page. Nobody has tested it in CATalyst yet, and the app says so.
+
+## 2026-12-25 Daily listening in the Player (#327 to #331)
+- The backend keeps the list of playlist files (`player.json`), not the web view. It takes a path only while the web view may already read it, and after a restart it allows only regular audio files, by the Library's rule. A page can't use the list to reach a file the person never opened.
+- Only the selected track's position is kept. Choosing another track still starts it at the beginning, as before.
+- A recording that can't be opened is named once and dropped from the playlist, a disconnected drive included. Its bookmarks and transcript stay.
+- ↑, ↓ and the playback keys stay on the usual speeds: going from 1× to 1.5× by 0.05 would take ten presses. The row of speed buttons is now a menu between − and +, because the row was hidden in windows under 1,024px.
+- A flag's reason goes in the last CSV column, so sheets that read the earlier columns by position still work.
+- Channel names from an export record are used only when its file name, size and channel count match. DepoAudio's own default labels are not names. A typed name wins.
+- Names are hidden when the web view mixes channels down, because a strip is then not one microphone.

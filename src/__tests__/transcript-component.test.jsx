@@ -67,6 +67,53 @@ describe('Transcript proofing', () => {
     expect(screen.getByText('Proof a transcript against this recording')).toBeVisible()
   })
 
+  it('finds text, steps through the matches and leaves the audio alone', async () => {
+    const { onPlayFrom } = renderPanel({ currentTime: 11, playing: true })
+    await importText(SRT)
+    await screen.findAllByRole('option')
+    fireEvent.keyDown(window, { key: 'f', ctrlKey: true })
+    const field = await screen.findByRole('textbox', { name: /find text/i })
+    await waitFor(() => expect(field).toHaveFocus())
+    fireEvent.change(field, { target: { value: 'MORNING' } })
+    expect(screen.getByText('1 of 2')).toBeVisible()
+    expect(document.querySelectorAll('mark')).toHaveLength(2)
+    fireEvent.keyDown(field, { key: 'Enter' })
+    expect(screen.getByText('2 of 2')).toBeVisible()
+    fireEvent.keyDown(field, { key: 'Enter' })
+    expect(screen.getByText('1 of 2')).toBeVisible()
+    fireEvent.keyDown(field, { key: 'Enter', shiftKey: true })
+    expect(screen.getByText('2 of 2')).toBeVisible()
+    expect(field).toHaveFocus()
+    expect(screen.getByRole('button', { name: /back to playing line/i })).toBeVisible()
+    fireEvent.change(field, { target: { value: 'zebra' } })
+    expect(screen.getByText('No matches')).toBeVisible()
+    fireEvent.keyDown(field, { key: 'Escape' })
+    expect(screen.queryByRole('search')).not.toBeInTheDocument()
+    expect(document.querySelectorAll('mark')).toHaveLength(0)
+    expect(onPlayFrom).not.toHaveBeenCalled()
+  })
+
+  it('goes to a page and line, and makes it the current line', async () => {
+    renderPanel()
+    await importText('12\n 3  09:00:10  Q.  First.\n 4  09:00:20  A.  Second.\n', 'day1.txt')
+    await screen.findAllByRole('option')
+    fireEvent.click(screen.getByRole('button', { name: 'Find' }))
+    fireEvent.change(await screen.findByRole('textbox', { name: /find text/i }), { target: { value: '12:4' } })
+    expect(screen.getByText('1 of 1')).toBeVisible()
+    expect(lines()[1]).toHaveAttribute('tabindex', '0')
+  })
+
+  it('saves a reason with a flag', async () => {
+    renderPanel()
+    await importText(SRT)
+    await screen.findAllByRole('option')
+    fireEvent.keyDown(lines()[0], { key: 'f' })
+    const reason = screen.getByRole('combobox', { name: 'Reason for flag on row 1' })
+    expect(reason).toHaveValue('')
+    fireEvent.change(reason, { target: { value: 'overlap' } })
+    expect(JSON.parse(localStorage.getItem(storageKey(PATH)))[0].flag).toEqual({ note: '', reason: 'overlap' })
+  })
+
   it('imports SRT and says what it found', async () => {
     renderPanel()
     await importText(SRT)
@@ -160,7 +207,9 @@ describe('Transcript proofing', () => {
     await waitFor(() => expect(fileMocks.writeTextFile).toHaveBeenCalled())
     const [path, content] = fileMocks.writeTextFile.mock.calls[0]
     expect(path).toBe('C:\\out\\flags.csv')
-    expect(content).toMatch(/^Page,Line,Row,Audio time,Time of day,Excerpt,Note\r\n,,1,0:00:01,,Q: Good morning\.,/)
+    expect(content).toMatch(
+      /^Page,Line,Row,Audio time,Time of day,Excerpt,Note,Reason\r\n,,1,0:00:01,,Q: Good morning\.,/,
+    )
     expect(dialogMocks.save.mock.calls[0][0].defaultPath).toBe('synthetic-hearing proofing flags.csv')
   })
 

@@ -140,7 +140,7 @@ describe('Playback keys with Separate channels on', () => {
     expect(mixed.currentTime).toBe(29)
     tap(dispatcher, 'faster')
     expect(mixed.playbackRate).toBe(1.25)
-    expect(screen.getByRole('tab', { name: '1.25×' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('combobox', { name: 'Speed' })).toHaveValue('1.25')
     tap(dispatcher, 'slower')
     expect(mixed.playbackRate).toBe(1)
     await settle()

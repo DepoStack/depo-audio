@@ -12,11 +12,14 @@ the app, with the exact folder path on that computer.
 | --- | --- | --- |
 | Case library | app data folder, `library.json` | Case names, sessions, participant labels, the paths and sizes of converted files, and the source file name and path |
 | Settings | app data folder, `prefs.json` | Audio processing settings, startup defaults and theme |
-| Unfinished saves | app data folder, `library.tmp.*` / `prefs.tmp.*` | A temporary copy left only if a save was interrupted |
+| Playlist files | app data folder, `player.json` | The paths of the recordings in the Player's playlist, so the Player can open them again after a restart. DepoAudio adds a path only for a file you opened. Not included in backups |
+| Unfinished saves | app data folder, `library.tmp.*` / `prefs.tmp.*` / `player.tmp.*` | A temporary copy left only if a save was interrupted |
 | Legacy model files | app data folder, `models/` | Files left by an older build. DepoAudio never loads them |
-| Transcripts | app web view storage, key `transcript:<track path>` | The transcript lines you opened for proofing a track (speaker, text, time), with your proofing flags and notes. Earlier versions also saved transcripts typed or edited in the Player here; they still open, read-only |
+| Transcripts | app web view storage, key `transcript:<track path>` | The transcript lines you opened for proofing a track (speaker, text, time), with your proofing flags, their reasons and notes. Earlier versions also saved transcripts typed or edited in the Player here; they still open, read-only |
 | Transcript sync | app web view storage, key `transcript-sync:<track path>` | That track's sync shift, whether its times are time of day, and the recording start time you entered. Not included in backups |
 | Bookmarks | app web view storage, `player-bookmarks` | Bookmark times, labels and the track path |
+| Playlist and position | app web view storage, `player-session` | The playlist's paths and track names, the selected track and the position in it. Removed when you clear the playlist. Not included in backups |
+| Channel names | app web view storage, `player-channel-names` | Names you typed for a recording's channels, with the track path. Not included in backups |
 | Playback speed, backstep and theme | app web view storage, `player-speed`, `player-backstep`, `depoaudio-theme` | One setting each |
 
 The app data folder is `<system app data>/com.andrewmayes.depoaudio`:

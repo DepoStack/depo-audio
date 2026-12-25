@@ -15,7 +15,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 
 pub(crate) const MANIFEST_SUFFIX: &str = ".depoaudio.json";
-const MANIFEST_KIND: &str = "depoaudio.export-manifest";
+pub(crate) const MANIFEST_KIND: &str = "depoaudio.export-manifest";
 const MANIFEST_VERSION: u32 = 1;
 const MAX_LABEL_CHARS: usize = 100;
 const HASH_CHUNK_BYTES: usize = 1024 * 1024;

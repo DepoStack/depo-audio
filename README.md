@@ -199,8 +199,9 @@ to its next stop yourself. The Convert presets are named for those stops.
 ### Player and proofing
 
 - **Three panes**: playlist and bookmarks on the left, the transcript in the centre, and Now Playing with the waveform, listening mix and flags on the right. Resize or hide the side panes.
-- **Proof a transcript against this recording**: open an existing SRT, WebVTT or timestamped text transcript (for example an ASCII export from your CAT software). The line at the playhead is highlighted and followed; click a line or press Enter to play from it. Adjust the sync if the transcript is ahead or behind, enter the recording's start time for time-of-day stamps, and press F to flag a line for review with a note. Flags export as CSV or text. DepoAudio does not edit transcripts; make corrections in your CAT software.
-- Color-coded tracks, **0.5× to 2× speed**, **A-B loop**, editable **bookmarks** and full keyboard transport.
+- **Proof a transcript against this recording**: open an existing SRT, WebVTT or timestamped text transcript (for example an ASCII export from your CAT software). The line at the playhead is highlighted and followed; click a line or press Enter to play from it. Adjust the sync if the transcript is ahead or behind, enter the recording's start time for time-of-day stamps, and press F to flag a line for review with a reason and a note. Press Ctrl+F (Cmd+F on a Mac) to find text, a speaker, or a page and line. Flags export as CSV or text. DepoAudio does not edit transcripts; make corrections in your CAT software.
+- Color-coded tracks, **0.5× to 2× speed in steps of 0.05**, **A-B loop**, editable **bookmarks** and full keyboard transport.
+- **Pick up where you left off**: the playlist, the selected recording and your place in it come back, paused, the next time you open DepoAudio.
 
 ### Listening tools
 
@@ -210,7 +211,7 @@ to its next stop yourself. The Convert presets are named for those stops.
 
 - **Backstep**: go back 1, 2, 3 or 5 seconds when you resume (Off until you choose).
 - **Volume** control, saved like playback speed.
-- **Separate channels**: a strip per microphone with Mute, Solo and 0 to 200% volume. These change what you hear only, never the converted files.
+- **Separate channels**: a strip per microphone with Mute, Solo, 0 to 200% volume and a name you can type. These change what you hear only, never the converted files.
 - **Playback keys** (off by default): control the Player from chosen keys while you type in CAT software or a word processor, with Hold to play for press-and-hold pedals that send keys.
 
 ### Safety for legal audio

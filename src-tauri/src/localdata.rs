@@ -4,7 +4,8 @@
 //!
 //! DepoAudio's own files live in the app data folder: `library.json` (case
 //! names, sessions and the paths of converted files), `prefs.json`
-//! (settings), unfinished-save files left by an interrupted atomic write, and
+//! (settings), `player.json` (the paths in the Player's playlist),
+//! unfinished-save files left by an interrupted atomic write, and
 //! legacy model files from older builds. Transcripts, bookmarks, playback
 //! speed and the theme live in the app's web view storage; the frontend owns
 //! that part (`src/lib/localData.js`).
@@ -65,17 +66,18 @@ Import adds what is missing and never removes anything already in DepoAudio.\r\n
 pub struct StoredItem {
     /// Path relative to the app data folder, with `/` separators.
     pub name: String,
-    /// library | prefs | unfinished-save | legacy-model
+    /// library | prefs | player | unfinished-save | legacy-model
     pub kind: &'static str,
     pub bytes: u64,
 }
 
 fn is_unfinished_save(name: &str) -> bool {
     // persistence::atomic_write names its temp file
-    // `<stem>.tmp.<pid>.<32 hex uuid>` next to library.json or prefs.json.
+    // `<stem>.tmp.<pid>.<32 hex uuid>` next to library.json, prefs.json or player.json.
     let Some(rest) = name
         .strip_prefix("library.tmp.")
         .or_else(|| name.strip_prefix("prefs.tmp."))
+        .or_else(|| name.strip_prefix("player.tmp."))
     else {
         return false;
     };
@@ -98,7 +100,11 @@ fn regular_file_size(path: &Path) -> Option<u64> {
 /// as is a `models` folder that is a symlink.
 pub(crate) fn stored_items(dir: &Path) -> Vec<StoredItem> {
     let mut items = Vec::new();
-    for (name, kind) in [("library.json", "library"), ("prefs.json", "prefs")] {
+    for (name, kind) in [
+        ("library.json", "library"),
+        ("prefs.json", "prefs"),
+        (crate::player_files::PLAYER_FILE, "player"),
+    ] {
         if let Some(bytes) = regular_file_size(&dir.join(name)) {
             items.push(StoredItem {
                 name: name.into(),
@@ -692,8 +698,10 @@ mod tests {
         for name in [
             "library.json",
             "prefs.json",
+            "player.json",
             "library.tmp.123.0123456789abcdef0123456789abcdef",
             "prefs.tmp.9.fedcba9876543210fedcba9876543210",
+            "player.tmp.9.fedcba9876543210fedcba9876543210",
         ] {
             fs::write(dir.join(name), b"{}").unwrap();
         }
@@ -720,7 +728,9 @@ mod tests {
             vec![
                 "library.json",
                 "prefs.json",
+                "player.json",
                 "library.tmp.123.0123456789abcdef0123456789abcdef",
+                "player.tmp.9.fedcba9876543210fedcba9876543210",
                 "prefs.tmp.9.fedcba9876543210fedcba9876543210",
                 "models/flashsr.onnx",
             ]

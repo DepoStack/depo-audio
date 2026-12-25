@@ -2,13 +2,28 @@ import { useState, useRef, useEffect, useLayoutEffect, useMemo, useId } from 're
 import { createPortal } from 'react-dom'
 import { open, save } from '@tauri-apps/plugin-dialog'
 import { readTextFile, writeTextFile } from '@tauri-apps/plugin-fs'
-import { Upload, Copy, Check, Flag, Locate, Trash2, Download, X, ChevronDown, AlertTriangle } from 'lucide-react'
+import {
+  Upload,
+  Copy,
+  Check,
+  Flag,
+  Locate,
+  Trash2,
+  Download,
+  X,
+  ChevronDown,
+  ChevronUp,
+  AlertTriangle,
+  Search,
+} from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { basename } from '../../utils'
 import {
   DEFAULT_SYNC,
   describeDetection,
   findActiveIndex,
+  findLines,
+  FLAG_REASONS,
   flagRows,
   flagsToCsv,
   flagsToText,
@@ -17,6 +32,7 @@ import {
   lineName,
   linePositions,
   lineRef,
+  matchRanges,
   MAX_FLAG_NOTE_CHARS,
   normalizeSync,
   parseClockInput,
@@ -27,6 +43,7 @@ import {
   saveStoredSegments,
   saveStoredSync,
   setFlagNote,
+  setFlagReason,
   shiftForLineAt,
   toggleFlag,
   transcriptText,
@@ -50,7 +67,9 @@ import { ConfirmDialog } from '../ui/confirm-dialog'
 //   • Sync shift ("Transcript is ahead by 1.5 s") and, for time-of-day
 //     stamps, the recording's start time. Both change only when the person
 //     changes them, and are saved per track.
-//   • F flags a line for review with an optional note. Flags never change
+//   • Ctrl+F (Cmd+F) finds text, a speaker or a page and line ("12:4").
+//     Going to a match pauses following, and never moves the audio.
+//   • F flags a line for review with an optional reason and note. Flags never change
 //     the text, and can be saved as CSV or text with the page and line
 //     number from the file.
 //
@@ -104,6 +123,46 @@ const SUPPORTED_FORMATS = [
   ['WebVTT', '.vtt'],
   ['Time-stamped text, such as a CAT ASCII export', '.txt, .asc, .ascii'],
 ]
+
+// `text` with each place that matches `query` underlined, and in reverse
+// on the line the person is on.
+function Marked({ text, query, current }) {
+  const ranges = query ? matchRanges(text, query) : []
+  if (!ranges.length) return text
+  const parts = []
+  let from = 0
+  for (const [start, end] of ranges) {
+    if (start > from) parts.push(text.slice(from, start))
+    parts.push(
+      <mark
+        key={start}
+        className={cn(
+          'rounded-sm bg-transparent text-foreground underline decoration-2 underline-offset-4',
+          current && 'bg-foreground text-background no-underline',
+        )}
+      >
+        {text.slice(start, end)}
+      </mark>,
+    )
+    from = end
+  }
+  parts.push(text.slice(from))
+  return parts
+}
+
+function FindButton({ name, keys, Icon, onClick }) {
+  return (
+    <button
+      type="button"
+      aria-label={name}
+      title={`${name} (${keys})`}
+      className="hit inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-secondary hover:text-foreground"
+      onClick={onClick}
+    >
+      <Icon size={16} />
+    </button>
+  )
+}
 
 // A flag note in the Player's right pane: a textarea that grows with the
 // note, so the whole note can be read in a narrow pane. Enter does not add a
@@ -188,6 +247,12 @@ export default function Transcript({
   // shift) are mostly set once, so they sit behind one disclosure.
   const [timingOpen, setTimingOpen] = useState(false)
   const timingId = useId()
+  const [findOpen, setFindOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  // The line the person is on among the matches, by its index in the list.
+  const [foundIndex, setFoundIndex] = useState(-1)
+  const findRef = useRef(null)
+  const findButtonRef = useRef(null)
   const listRef = useRef(null)
   const startId = useId()
   const rowRefs = useRef([])
@@ -262,6 +327,71 @@ export default function Transcript({
     // In a very short window the list can sit partly below its pane's fold.
     row.scrollIntoView?.({ block: 'nearest' })
   }, [activeIndex, following, playing])
+
+  // ── Find ──────────────────────────────────────────────────────────────────
+  const shownQuery = findOpen && hasLines ? query : ''
+  const found = useMemo(() => findLines(segments, shownQuery), [segments, shownQuery])
+  const matched = useMemo(() => new Set(found.matches), [found])
+  const foundAt = found.matches.indexOf(foundIndex)
+
+  // Brings a match into view and makes it the line F and Tab go to. The
+  // keyboard stays in the search field.
+  const showMatch = index => {
+    setFoundIndex(index)
+    if (index < 0) return
+    if (follow) setHeld(true)
+    setFocusIndex(index)
+    const list = listRef.current
+    const row = rowRefs.current[index]
+    if (!list || !row) return
+    const top = row.offsetTop - list.offsetTop
+    if (top < list.scrollTop || top + row.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = Math.max(0, top - list.clientHeight / 3)
+    }
+    row.scrollIntoView?.({ block: 'nearest' })
+  }
+  const search = value => {
+    setQuery(value)
+    const { matches, exact } = findLines(segments, value)
+    const from = foundIndex >= 0 ? foundIndex : currentIndex
+    showMatch(exact >= 0 ? exact : (matches.find(index => index >= from) ?? matches[0] ?? -1))
+  }
+  const stepMatch = dir => {
+    const { matches } = found
+    if (!matches.length) return
+    const next = foundAt < 0 ? (dir > 0 ? 0 : matches.length - 1) : (foundAt + dir + matches.length) % matches.length
+    showMatch(matches[next])
+  }
+  const openFind = () => {
+    setFindOpen(true)
+    // The field is there after the next render.
+    window.setTimeout(() => {
+      findRef.current?.focus()
+      findRef.current?.select()
+    }, 0)
+  }
+  const closeFind = () => {
+    setFindOpen(false)
+    setFoundIndex(-1)
+    findButtonRef.current?.focus()
+  }
+  const openFindRef = useRef(openFind)
+  useEffect(() => {
+    openFindRef.current = openFind
+  })
+  useEffect(() => {
+    if (!hasLines) return undefined
+    const onKey = event => {
+      const command = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey
+      if (!command || event.key.toLowerCase() !== 'f') return
+      // Not while a dialog is open or a drawer covers the transcript.
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]') || listRef.current?.closest('[inert]')) return
+      event.preventDefault()
+      openFindRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [hasLines])
 
   const focusRow = index => {
     const next = Math.max(0, Math.min(segments.length - 1, index))
@@ -346,6 +476,7 @@ export default function Transcript({
       detection: { ...parsed, name },
     })
     setFocusIndex(0)
+    setFoundIndex(-1)
     setHeld(false)
     setStartDraft('')
     setMessage('')
@@ -548,6 +679,24 @@ export default function Transcript({
                 {...noteProps}
               />
             )
+            const reason = (
+              <select
+                aria-label={`Reason for flag on ${f.name}`}
+                className={cn(
+                  'h-11 cursor-pointer rounded-md border border-input bg-card px-2 type-small',
+                  inPane ? 'w-full' : 'w-44 shrink-0',
+                )}
+                value={f.reason}
+                onChange={e => commit({ segments: setFlagReason(segments, f.id, e.target.value) })}
+              >
+                <option value="">No reason</option>
+                {FLAG_REASONS.map(r => (
+                  <option key={r.key} value={r.key}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            )
             const remove = (
               <button
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-secondary hover:text-destructive"
@@ -578,6 +727,7 @@ export default function Transcript({
                 <span className="line-clamp-2 break-words type-reading" title={f.excerpt}>
                   {f.excerpt}
                 </span>
+                {reason}
                 <div className="flex">{note}</div>
               </li>
             ) : (
@@ -587,6 +737,7 @@ export default function Transcript({
                 <span className="w-2/5 min-w-0 shrink truncate type-reading text-foreground" title={f.excerpt}>
                   {f.excerpt}
                 </span>
+                {reason}
                 {note}
                 {remove}
               </li>
@@ -604,7 +755,7 @@ export default function Transcript({
         <h2 className={cn('min-w-[5rem] shrink-[4] truncate', title)} title="Transcript proofing">
           Transcript proofing
         </h2>
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+        <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2 @max-[30rem]:shrink">
           {segments.length > 0 && hasTimes && (
             <button
               onClick={held ? goToPlaying : () => setFollow(f => !f)}
@@ -625,6 +776,16 @@ export default function Transcript({
           {hasLines && (
             <>
               {/* In a narrow card the labels become icon-only (the name stays for screen readers). */}
+              <Button
+                ref={findButtonRef}
+                size="sm"
+                variant="ghost"
+                aria-expanded={findOpen}
+                onClick={() => (findOpen ? closeFind() : openFind())}
+                title="Find in the transcript (Ctrl+F, or Cmd+F on a Mac)"
+              >
+                <Search size={15} /> <span className="@max-[46rem]:sr-only">Find</span>
+              </Button>
               <Button size="sm" variant="ghost" onClick={importFile} title="Open another transcript">
                 <Upload size={15} /> <span className="@max-[46rem]:sr-only">Open another</span>
               </Button>
@@ -712,7 +873,7 @@ export default function Transcript({
               disclosure. The disclosure stays open while the recording start
               time is still needed, so the lines are never out of step
               without the person seeing why. */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-12 border-b border-border px-4 py-1.5 type-small text-ink-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 min-h-12 border-b border-border px-4 py-1.5 type-small text-ink-2">
             <span className="min-w-0">
               {detection
                 ? `${detection.name}: ${describeDetection(detection)}`
@@ -836,6 +997,46 @@ export default function Transcript({
               )}
             </div>
           )}
+          {findOpen && (
+            <div
+              role="search"
+              aria-label="Find in the transcript"
+              className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border px-4 py-1.5 type-small"
+            >
+              <input
+                ref={findRef}
+                className="h-11 min-w-0 flex-[1_1_12rem] rounded-md border border-input bg-card px-2.5 placeholder:text-ink-2"
+                aria-label="Find text, a speaker, or a page and line"
+                placeholder="Text, speaker, or page:line"
+                value={query}
+                onChange={e => search(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    stepMatch(e.shiftKey ? -1 : 1)
+                  } else if (e.key === 'Escape') {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    closeFind()
+                  }
+                }}
+              />
+              <span role="status" aria-live="polite" className="min-w-16 tabular-nums text-ink-2">
+                {!query.trim()
+                  ? ''
+                  : !found.matches.length
+                    ? 'No matches'
+                    : foundAt < 0
+                      ? `${found.matches.length} ${found.matches.length === 1 ? 'line' : 'lines'}`
+                      : `${foundAt + 1} of ${found.matches.length}`}
+              </span>
+              <span className="flex items-center gap-2">
+                <FindButton name="Previous match" keys="Shift+Enter" Icon={ChevronUp} onClick={() => stepMatch(-1)} />
+                <FindButton name="Next match" keys="Enter" Icon={ChevronDown} onClick={() => stepMatch(1)} />
+                <FindButton name="Close find" keys="Esc" Icon={X} onClick={closeFind} />
+              </span>
+            </div>
+          )}
           {/* Lines (read-only) */}
           <div
             ref={listRef}
@@ -865,6 +1066,7 @@ export default function Transcript({
                     // The row is 44px, about the double spacing of a printed transcript.
                     'inset-focus group flex cursor-pointer items-baseline gap-2 border-l-[3px] py-[9px] pl-1.5 pr-2',
                     active ? 'bg-secondary border-l-foreground' : 'border-l-transparent hover:bg-secondary/50',
+                    index === foundIndex && matched.has(index) && 'ring-1 ring-inset ring-foreground',
                   )}
                 >
                   <span className="sr-only">{name}: </span>
@@ -874,9 +1076,20 @@ export default function Transcript({
                   <span className="w-16 shrink-0 type-time text-ink-2">
                     {s.start == null ? '' : sync.timeKind === 'time-of-day' ? fmtClock(s.start) : fmtElapsed(s.start)}
                   </span>
-                  {s.speaker && <span className="shrink-0 type-reading text-ink-2">{s.speaker}:</span>}
+                  {s.speaker && (
+                    <span className="shrink-0 type-reading text-ink-2">
+                      <Marked
+                        text={s.speaker}
+                        query={matched.has(index) ? shownQuery : ''}
+                        current={index === foundIndex}
+                      />
+                      :
+                    </span>
+                  )}
                   {/* A readable measure at any width; the flag sits right after the text. */}
-                  <span className="min-w-0 max-w-[72ch] whitespace-pre-wrap break-words type-reading">{s.text}</span>
+                  <span className="min-w-0 max-w-[72ch] whitespace-pre-wrap break-words type-reading">
+                    <Marked text={s.text} query={matched.has(index) ? shownQuery : ''} current={index === foundIndex} />
+                  </span>
                   {s.flag && <span className="sr-only">, flagged</span>}
                   {/* Mouse only: the keyboard uses F, and the state is read above. */}
                   <span

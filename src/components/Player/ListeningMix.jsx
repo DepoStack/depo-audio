@@ -13,6 +13,7 @@ import {
   stripLabels,
   volumePercent,
 } from '../../lib/channelMixer'
+import { MAX_CHANNEL_NAME_CHARS } from '../../lib/channelNames'
 
 // Every control here is at least 44px high (WCAG 2.5.5, AAA target size).
 const toggleClass = pressed =>
@@ -45,7 +46,8 @@ function noStripsNote({ fileChannels, probed }) {
 
 // Master volume for the Player plus, for a file with 2 or more channels, an
 // opt-in strip per channel (Mute, Solo, volume). Everything here changes what
-// the person hears only.
+// the person hears only. `names` holds a name per strip, or null when a strip
+// is not one of the file's channels and so takes no name.
 export default function ListeningMix({
   volume,
   onVolume,
@@ -54,6 +56,8 @@ export default function ListeningMix({
   onToggleMix,
   strips,
   onStrips,
+  names = null,
+  onName,
   heardChannels,
   probeAvailable,
   probed = true,
@@ -186,16 +190,27 @@ export default function ListeningMix({
           )}
         >
           {shown.map((strip, i) => {
-            const label = labels[i]
+            const channel = labels[i]
+            const label = names?.[i]?.trim() ? `${names[i].trim()} (${channel})` : channel
             const state = audible[i] ? '' : strip.muted ? 'Muted' : anySolo ? 'Silent (solo)' : ''
             return (
               <div
-                key={label}
+                key={channel}
                 className="flex min-w-0 flex-col gap-1 border-t border-border py-2"
                 data-testid="channel-strip"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                  <span className="type-small font-semibold text-foreground">{label}</span>
+                <div className="flex flex-wrap items-center justify-between gap-x-2">
+                  <span className="shrink-0 type-small font-semibold text-foreground">{channel}</span>
+                  {names && (
+                    <input
+                      className="h-11 min-w-0 flex-1 border-b border-input bg-transparent px-0.5 type-small placeholder:text-ink-2 focus:border-foreground"
+                      value={names[i] ?? ''}
+                      maxLength={MAX_CHANNEL_NAME_CHARS}
+                      aria-label={`Name for ${channel}`}
+                      placeholder="Name"
+                      onChange={e => onName(i, e.target.value)}
+                    />
+                  )}
                   <span className="type-small text-ink-2">{state}</span>
                 </div>
                 <div className={cn('gap-1', wide ? 'flex items-center' : 'grid grid-cols-2')}>

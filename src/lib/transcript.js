@@ -365,7 +365,60 @@ export function shiftForLineAt(start, now, sync, sessions = null) {
   return Math.round((now - base) * 10) / 10
 }
 
+// ── Find ────────────────────────────────────────────────────────────────────
+
+const foldCase = text => String(text ?? '').toLowerCase()
+
+// Where `query` is in `text`, as [start, end) pairs, ignoring case. Empty when
+// lower-casing changes the text's length (a few letters do), since the
+// positions would then be off; the line still counts as a match.
+export function matchRanges(text, query) {
+  const body = String(text ?? '')
+  const folded = foldCase(body)
+  const needle = foldCase(query).trim()
+  if (!needle || folded.length !== body.length) return []
+  const ranges = []
+  for (let at = folded.indexOf(needle); at >= 0; at = folded.indexOf(needle, at + needle.length)) {
+    ranges.push([at, at + needle.length])
+  }
+  return ranges
+}
+
+// The lines that match: by their text or speaker, or by the page and line
+// shown beside them ("12:4"). `exact` is the line whose page and line it is.
+export function findLines(segments, query) {
+  const needle = foldCase(query).trim()
+  if (!needle) return { matches: [], exact: -1 }
+  const matches = []
+  let exact = -1
+  segments.forEach((s, index) => {
+    const isRef = needle.includes(':') && String(lineRef(s, index)) === needle
+    if (isRef && exact < 0) exact = index
+    if (isRef || foldCase(s.text).includes(needle) || foldCase(s.speaker).includes(needle)) matches.push(index)
+  })
+  return { matches, exact }
+}
+
 // ── Flags ────────────────────────────────────────────────────────────────────
+
+// Why a line needs another look. The keys are stored; the labels are shown and
+// exported.
+export const FLAG_REASONS = [
+  { key: 'overlap', label: 'Overlapping speakers' },
+  { key: 'noise', label: 'Background noise' },
+  { key: 'fast', label: 'Fast speech' },
+  { key: 'away', label: 'Away from microphone' },
+  { key: 'spelling', label: 'Check spelling' },
+]
+
+export const flagReasonLabel = key => FLAG_REASONS.find(r => r.key === key)?.label ?? ''
+
+// A stored flag with a clean note. A reason DepoAudio does not know is left out.
+function cleanFlag(flag) {
+  const clean = { note: cleanNote(flag?.note) }
+  if (flagReasonLabel(flag?.reason)) clean.reason = flag.reason
+  return clean
+}
 
 export const cleanNote = note =>
   String(note ?? '')
@@ -387,7 +440,11 @@ export function toggleFlag(segments, id) {
 }
 
 export function setFlagNote(segments, id, note) {
-  return segments.map(s => (s.id === id && s.flag ? { ...s, flag: { note: cleanNote(note) } } : s))
+  return segments.map(s => (s.id === id && s.flag ? { ...s, flag: cleanFlag({ ...s.flag, note }) } : s))
+}
+
+export function setFlagReason(segments, id, reason) {
+  return segments.map(s => (s.id === id && s.flag ? { ...s, flag: cleanFlag({ ...s.flag, reason }) } : s))
 }
 
 const lineText = s => (s.speaker ? `${s.speaker}: ` : '') + s.text
@@ -448,6 +505,7 @@ export function flagRows(segments, sync, sessions = null) {
             ? null
             : audioToTimeOfDay(position, normalized),
       note: s.flag.note ?? '',
+      reason: s.flag.reason ?? '',
     }))
 }
 
@@ -460,7 +518,7 @@ function csvCell(value) {
 }
 
 export function flagsToCsv(rows) {
-  const header = ['Page', 'Line', 'Row', 'Audio time', 'Time of day', 'Excerpt', 'Note']
+  const header = ['Page', 'Line', 'Row', 'Audio time', 'Time of day', 'Excerpt', 'Note', 'Reason']
   const body = rows.map(r => [
     r.page ?? '',
     r.lineNo ?? '',
@@ -469,6 +527,7 @@ export function flagsToCsv(rows) {
     r.timeOfDay == null ? '' : fmtClock(r.timeOfDay),
     r.excerpt,
     r.note,
+    flagReasonLabel(r.reason),
   ])
   return [header, ...body].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n'
 }
@@ -478,7 +537,12 @@ export function flagsToText(rows, trackName = '') {
   const body = rows.map(r => {
     const times = [`audio ${fmtElapsed(r.audioTime)}`]
     if (r.timeOfDay != null) times.push(`time of day ${fmtClock(r.timeOfDay)}`)
-    return [`${capitalize(r.name)} · ${times.join(' · ')}`, `  ${r.excerpt}`, r.note ? `  Note: ${r.note}` : null]
+    return [
+      `${capitalize(r.name)} · ${times.join(' · ')}`,
+      `  ${r.excerpt}`,
+      r.reason ? `  Reason: ${flagReasonLabel(r.reason)}` : null,
+      r.note ? `  Note: ${r.note}` : null,
+    ]
       .filter(Boolean)
       .join('\n')
   })
@@ -488,7 +552,7 @@ export function flagsToText(rows, trackName = '') {
 // ── Storage (per track, localStorage) ───────────────────────────────────────
 //
 // "transcript:<track path>" holds the lines as earlier versions saved them
-// ([{ id, start, speaker, text }]), now with an optional `flag: { note }` and
+// ([{ id, start, speaker, text }]), now with an optional `flag: { note, reason }` and
 // the line's `page` and `lineNo` in the file when it had them.
 // Backups carry this key unchanged. "transcript-sync:<track path>" holds the
 // sync settings for that track.
@@ -529,7 +593,7 @@ export function loadSegments(raw) {
         for (const key of ['page', 'lineNo']) {
           if (Number.isInteger(segment[key]) && segment[key] >= 0) line[key] = segment[key]
         }
-        if (segment.flag && typeof segment.flag === 'object') line.flag = { note: cleanNote(segment.flag.note) }
+        if (segment.flag && typeof segment.flag === 'object') line.flag = cleanFlag(segment.flag)
         return line
       })
   } catch {

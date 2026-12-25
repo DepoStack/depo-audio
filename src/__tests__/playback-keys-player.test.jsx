@@ -112,9 +112,9 @@ describe('Player wiring for playback keys while typing elsewhere', () => {
     tap(dispatcher, 'playPause')
     expect(view.container.querySelector('audio').pause).toHaveBeenCalledTimes(1)
     tap(dispatcher, 'faster')
-    expect(screen.getByRole('tab', { name: '1.25×' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('combobox', { name: 'Speed' })).toHaveValue('1.25')
     tap(dispatcher, 'slower')
-    expect(screen.getByRole('tab', { name: '1×' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('combobox', { name: 'Speed' })).toHaveValue('1')
   })
 
   it('in hold mode plays while held, pauses on release, and resumes with the Player Backstep', async () => {

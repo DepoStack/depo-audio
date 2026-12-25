@@ -19,6 +19,8 @@ import {
   PanelRightOpen,
   AudioLines,
   AlertTriangle,
+  Minus,
+  Info,
 } from 'lucide-react'
 import { cn, shouldIgnoreNavigationShortcut } from '../../lib/utils'
 import { fmtTime, sortRecordingChunks } from '../../utils'
@@ -28,6 +30,7 @@ import {
   SPEED_STEPS,
   loadSpeed,
   cycleSpeedStep,
+  nudgeSpeed,
   loadBookmarks,
   partitionPlaybackPaths,
   bookmarksToText,
@@ -38,7 +41,7 @@ import {
   resumePosition,
 } from '../../lib/player'
 import { Button } from '../ui/button'
-import { Segmented } from '../ui/segmented'
+import { ConfirmDialog } from '../ui/confirm-dialog'
 import Waveform from '../common/Waveform'
 import { WaveformIcon } from '../common/Icons'
 import WorkspaceHeader from '../common/WorkspaceHeader'
@@ -46,6 +49,8 @@ import Transcript from './Transcript'
 import ListeningMix from './ListeningMix'
 import PaneSplitter from './PaneSplitter'
 import { fmtClock } from '../../lib/transcript'
+import { loadSession, resumeFrom, resumeTime, savePosition, saveSession, SESSION_KEY } from '../../lib/playerSession'
+import { channelNames, saveTypedNames, typedNames } from '../../lib/channelNames'
 import {
   isNarrow,
   paneRange,
@@ -82,7 +87,8 @@ const NO_STRIPS = []
 //
 // Keyboard transport (when not typing in a field):
 //   Space / K  play-pause      ← / →  seek ±5s       J / L  seek ±10s
-//   ↑ / ↓      speed up/down    [ / ]  prev/next      B      bookmark
+//   ↑ / ↓      usual speeds     [ / ]  prev/next      B      bookmark
+//   Shift+↑ / Shift+↓  speed by 0.05
 //
 // Auto-backstep: resuming after a pause first rewinds the chosen number of
 // seconds (shown as "Backstep" in the transport). Seeks, track changes and
@@ -93,12 +99,32 @@ const NO_STRIPS = []
 // on swaps in a new <audio> element with crossOrigin set and routes it
 // through Web Audio (lib/channelMixer.js); turning it off swaps back to plain
 // playback. The position and play state carry over. Strips reset for each
-// track and are not saved. Nothing here changes any file.
+// track and are not saved, but the names given to a file's channels are
+// (lib/channelNames.js). Nothing here changes any file.
+//
+// Pick up where you left off: the playlist, the selected track and its
+// position are saved (lib/playerSession.js) and brought back, paused, when the
+// Player opens again. The backend decides which files may be read again.
 
 const PLAYER_STORAGE_WARNING =
-  'Player bookmarks, speed, volume, backstep and pane sizes cannot be saved in this session. Export important bookmark notes before closing DepoAudio.'
+  'Player bookmarks, playlist, channel names, speed, volume, backstep and pane sizes cannot be saved in this session. Export important bookmark notes before closing DepoAudio.'
 
 const PANE_NAMES = { left: 'Playlist and bookmarks', right: 'Now playing, listening mix and flags' }
+
+// Set once the Player has said where it picked up, so changing tabs does not
+// say it again. sessionStorage ends with the app.
+const RESUME_SHOWN_KEY = 'player-resume-shown'
+const POSITION_SAVE_SECONDS = 5
+
+function firstResumeOfRun() {
+  try {
+    if (window.sessionStorage.getItem(RESUME_SHOWN_KEY)) return false
+    window.sessionStorage.setItem(RESUME_SHOWN_KEY, '1')
+  } catch {
+    // Without sessionStorage the message shows each time.
+  }
+  return true
+}
 
 function browserStorage() {
   try {
@@ -119,6 +145,7 @@ function loadPlayerStorageState() {
       backstep: loadBackstep(window.localStorage.getItem('player-backstep')),
       volume: loadVolume(window.localStorage.getItem('player-volume')),
       bookmarks: loadBookmarks(window.localStorage.getItem('player-bookmarks')),
+      session: loadSession(window.localStorage.getItem(SESSION_KEY)),
       ...(() => {
         const { layout, error } = readLayout(window.localStorage)
         return { layout, error: error ? PLAYER_STORAGE_WARNING : '' }
@@ -130,6 +157,7 @@ function loadPlayerStorageState() {
       backstep: loadBackstep(null),
       volume: loadVolume(null),
       bookmarks: [],
+      session: null,
       layout: readLayout(null).layout,
       error: PLAYER_STORAGE_WARNING,
     }
@@ -251,6 +279,54 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
     e.preventDefault()
     setDragOver(false)
   }
+
+  // ── Pick up where you left off ────────────────────────────────────────────
+  // Nothing is saved until the last playlist is back, or it would be replaced
+  // by an empty one.
+  const [restored, setRestored] = useState(initialStorage.session == null)
+  const [resumed, setResumed] = useState(null) // { path, name, time }
+  const [missing, setMissing] = useState([])
+  const resumeRef = useRef(null) // { path, time } to start the track at
+  const lastTimeRef = useRef({ path: null, time: 0 })
+  const savedTimeRef = useRef(0)
+  const hadTracksRef = useRef(false)
+
+  useEffect(() => {
+    const session = initialStorage.session
+    if (!session) return undefined
+    let current = true
+    Promise.resolve()
+      .then(() => invoke('player_files_restore_cmd', {}))
+      .then(readable => {
+        if (!current) return
+        const back = resumeFrom(session, Array.isArray(readable) ? readable : [])
+        const added = tracksRef.current.filter(t => !back.tracks.some(b => b.path === t.path))
+        const merged = [...back.tracks, ...added]
+        // Kept in step here: files opened from Convert are added straight after.
+        tracksRef.current = merged
+        setTracks(merged)
+        setMissing(back.missing)
+        if (!activeTrackRef.current && back.active) {
+          if (back.position > 0) {
+            resumeRef.current = { path: back.active.path, time: back.position }
+            if (firstResumeOfRun()) {
+              setResumed({ path: back.active.path, name: back.active.name, time: back.position })
+            }
+          }
+          activeTrackRef.current = back.active
+          setActiveTrack(back.active)
+        }
+      })
+      .catch(error => {
+        if (current) setPlaybackError(`Couldn't bring back your last playlist: ${error}`)
+      })
+      .finally(() => {
+        if (current) setRestored(true)
+      })
+    return () => {
+      current = false
+    }
+  }, [initialStorage])
 
   // Claim native drops for the playlist while mounted. No dep array: re-register
   // every render so addFiles sees fresh state.
@@ -382,6 +458,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
     if (audioRef.current) audioRef.current.playbackRate = s
   }
   const cycleSpeed = dir => applySpeed(cycleSpeedStep(speed, dir))
+  const fineSpeed = dir => applySpeed(nudgeSpeed(speed, dir))
 
   const addBookmark = () => {
     if (!activeTrack) return
@@ -417,13 +494,13 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
   // Converted files sent from Convert ("Open in Player"): add any that are
   // not in the playlist yet and select the first one.
   useEffect(() => {
-    if (!openRequest?.paths?.length) return
+    if (!restored || !openRequest?.paths?.length) return
     addFiles(openRequest.paths)
     const target = tracksRef.current.find(track => track.path === openRequest.paths[0])
     if (target) selectTrack(target)
     onOpenRequestHandled?.(openRequest)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per request
-  }, [openRequest])
+  }, [openRequest, restored])
 
   const removeTrack = path => {
     const idx = tracks.findIndex(t => t.path === path)
@@ -440,6 +517,20 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
     }
   }
 
+  const [confirmClear, setConfirmClear] = useState(false)
+  const clearPlaylist = () => {
+    audioRef.current?.pause()
+    tracksRef.current = []
+    activeTrackRef.current = null
+    setTracks([])
+    setActiveTrack(null)
+    setPlaying(false)
+    setCurrentTime(0)
+    setDuration(0)
+    setResumed(null)
+    setMissing([])
+  }
+
   const copyBookmarks = async () => {
     if (!activeTrack) return
     try {
@@ -454,7 +545,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
   // Keyboard transport. Registered once; reads latest actions/state via a ref.
   const actionsRef = useRef({})
   useEffect(() => {
-    actionsRef.current = { hasTrack: !!activeTrack, toggle, seekBy, skip, cycleSpeed, addBookmark, backstep }
+    actionsRef.current = { hasTrack: !!activeTrack, toggle, seekBy, skip, cycleSpeed, fineSpeed, addBookmark, backstep }
   })
 
   // Playback keys while typing elsewhere (Settings): the same actions as the
@@ -517,11 +608,13 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
           break
         case 'ArrowUp':
           e.preventDefault()
-          a.cycleSpeed(1)
+          if (e.shiftKey) a.fineSpeed(1)
+          else a.cycleSpeed(1)
           break
         case 'ArrowDown':
           e.preventDefault()
-          a.cycleSpeed(-1)
+          if (e.shiftKey) a.fineSpeed(-1)
+          else a.cycleSpeed(-1)
           break
         case '[':
           e.preventDefault()
@@ -549,7 +642,12 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
   useEffect(() => {
     if (activeTrack && audioRef.current) {
       pausedAtRef.current = null
-      restoreRef.current = null
+      // Coming back to the last playlist starts this track, paused, where it was.
+      const resume = resumeRef.current
+      resumeRef.current = null
+      restoreRef.current =
+        resume?.path === activeTrack.path ? { time: resume.time, play: false, pausedAt: null, resumed: true } : null
+      lastTimeRef.current = { path: activeTrack.path, time: restoreRef.current?.time ?? 0 }
       restoreSeekRef.current = null
       mixerRef.current?.resetHeard()
       // Strips belong to one track. When the previous track's strips had
@@ -574,8 +672,47 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTrack?.path])
 
-  // Channel count of the active file, from the same probe Convert uses.
   const activePath = activeTrack?.path ?? null
+
+  // Save the playlist and the selected track whenever they change. Runs after
+  // the effect above, so lastTimeRef already belongs to the selected track.
+  useEffect(() => {
+    if (tracks.length) hadTracksRef.current = true
+    if (!restored || !hadTracksRef.current) return
+    const { path, time } = lastTimeRef.current
+    const position = path === activePath ? time : 0
+    savedTimeRef.current = position
+    try {
+      saveSession(window.localStorage, { tracks, activePath, position })
+    } catch {
+      setStorageError(PLAYER_STORAGE_WARNING)
+    }
+  }, [tracks, activePath, restored])
+  const playlistPaths = JSON.stringify(tracks.map(t => t.path))
+  useEffect(() => {
+    if (!restored || !hadTracksRef.current) return
+    Promise.resolve()
+      .then(() => invoke('player_files_remember_cmd', { paths: JSON.parse(playlistPaths) }))
+      .catch(error => setStorageError(`This playlist can't be saved for next time: ${error}`))
+  }, [playlistPaths, restored])
+
+  const keepPosition = () => {
+    const { path, time } = lastTimeRef.current
+    if (!path) return
+    savedTimeRef.current = time
+    try {
+      savePosition(window.localStorage, path, time)
+    } catch {
+      setStorageError(PLAYER_STORAGE_WARNING)
+    }
+  }
+  const keepPositionRef = useRef(keepPosition)
+  useEffect(() => {
+    keepPositionRef.current = keepPosition
+  })
+  useEffect(() => () => keepPositionRef.current(), [])
+
+  // Channel count of the active file, from the same probe Convert uses.
   useEffect(() => {
     if (!activePath) return undefined
     let current = true
@@ -607,6 +744,42 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
   // Only until the person changes a strip on this track.
   const stripsFromPreviousCleared = stripsResetPath === activePath && mix.path !== activePath
   const setStrips = next => setMix({ path: activePath, strips: next })
+
+  // Channel names: typed ones, then those in the export record beside a file
+  // DepoAudio made. When the web view mixes the file down, a strip is not one
+  // of the file's channels, so it gets no name.
+  const [typed, setTyped] = useState({ path: null, names: [] })
+  const savedNames = useMemo(() => (activePath ? typedNames(browserStorage(), activePath) : []), [activePath])
+  const typedHere = typed.path === activePath ? typed.names : savedNames
+  const [recorded, setRecorded] = useState({ path: null, names: [] })
+  useEffect(() => {
+    if (!activePath) return undefined
+    let current = true
+    Promise.resolve()
+      .then(() => invoke('recorded_channel_names_cmd', { path: activePath }))
+      .then(names => {
+        if (current && Array.isArray(names)) setRecorded({ path: activePath, names })
+      })
+      .catch(() => {
+        // No names from the record: the person can type them.
+      })
+    return () => {
+      current = false
+    }
+  }, [activePath])
+  const recordedHere = recorded.path === activePath ? recorded.names : []
+  const names =
+    mixLayout === fileChannels ? channelNames({ count: mixLayout, typed: typedHere, recorded: recordedHere }) : null
+  const setChannelName = (index, value) => {
+    const next = Array.from({ length: mixLayout }, (_, i) => typedHere[i] ?? null)
+    next[index] = value === '' && !(recordedHere.length === mixLayout && recordedHere[index]) ? null : value
+    setTyped({ path: activePath, names: next })
+    try {
+      saveTypedNames(window.localStorage, activePath, next)
+    } catch {
+      setStorageError(PLAYER_STORAGE_WARNING)
+    }
+  }
 
   const latestRef = useRef({})
   useEffect(() => {
@@ -851,7 +1024,8 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
     )
   }
 
-  const speedOptions = SPEED_STEPS.map(s => ({ value: s, label: `${s}×`, title: `${s}× playback speed` }))
+  // The usual speeds, plus the current one when it is between them.
+  const speedOptions = [...new Set([...SPEED_STEPS, speed])].sort((a, b) => a - b)
 
   const warnGlyph = <AlertTriangle aria-hidden="true" size={14} className="mt-0.5 shrink-0 text-warning" />
   const convertFirstNotice = (convertFirstPaths.length > 0 || playbackError) && (
@@ -917,11 +1091,54 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
     </div>
   )
 
-  const notices = (storageNotice || transcriptStorageNotice || convertFirstNotice) && (
+  const dismiss = (label, onClick) => (
+    <button type="button" aria-label={label} className={iconButton} onClick={onClick}>
+      <X size={16} />
+    </button>
+  )
+  const resumedHere = resumed && resumed.path === activePath ? resumed : null
+  const resumeNotice = resumedHere && (
+    <div role="status" className="notice notice-info flex items-center gap-2">
+      <Info aria-hidden="true" size={14} className="shrink-0" />
+      <span className="min-w-0 flex-1 break-words">
+        Picked up {resumedHere.name} at {fmtTime(resumedHere.time)}.
+      </span>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => {
+          // The recording may still be loading, with the saved place to come.
+          restoreRef.current = null
+          lastTimeRef.current = { path: activePath, time: 0 }
+          seekTo(0)
+          keepPosition()
+          setResumed(null)
+        }}
+      >
+        Start at 0:00
+      </Button>
+      {dismiss('Dismiss picked up message', () => setResumed(null))}
+    </div>
+  )
+  const missingNotice = missing.length > 0 && (
+    <div role="alert" className="notice flex items-center gap-2">
+      {warnGlyph}
+      <span className="min-w-0 flex-1 break-words">
+        Left out of your last playlist: {missing.slice(0, 3).join(', ')}
+        {missing.length > 3 ? ` and ${missing.length - 3} more` : ''}. DepoAudio can&apos;t find or open{' '}
+        {missing.length === 1 ? 'it' : 'them'}.
+      </span>
+      {dismiss('Dismiss missing recordings message', () => setMissing([]))}
+    </div>
+  )
+
+  const notices = (storageNotice || transcriptStorageNotice || convertFirstNotice || missingNotice || resumeNotice) && (
     <div className={cn('flex shrink-0 flex-col gap-2', tracks.length ? 'px-4 pt-3' : 'mb-4')}>
       {storageNotice}
       {transcriptStorageNotice}
       {convertFirstNotice}
+      {missingNotice}
+      {resumeNotice}
     </div>
   )
 
@@ -1043,6 +1260,8 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
         onToggleMix={toggleMix}
         strips={strips}
         onStrips={setStrips}
+        names={names}
+        onName={setChannelName}
         heardChannels={heardChannels}
         probeAvailable={probeAvailable}
         probed={probe.path === activePath}
@@ -1061,9 +1280,18 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
           <h3 className={paneTitle}>Playlist</h3>
           {paneToggle('left')}
         </div>
-        <div className="px-4 pt-1 pb-2">
-          <Button size="sm" className="w-full" onClick={browseFiles}>
+        <div className="flex items-center gap-1 px-4 pt-1 pb-2">
+          <Button size="sm" className="flex-1" onClick={browseFiles}>
             <Plus size={15} /> Add
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="px-2"
+            aria-label="Clear playlist"
+            onClick={() => setConfirmClear(true)}
+          >
+            Clear
           </Button>
         </div>
         <div className="px-2 pb-2">
@@ -1296,6 +1524,15 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
   // One element tree for both layouts; only the containers' styles change.
   return (
     <>
+      <ConfirmDialog
+        open={confirmClear}
+        onOpenChange={setConfirmClear}
+        title="Clear the playlist"
+        description="This takes every recording off the playlist, with the track names you typed. The recordings, their bookmarks, transcripts and flags are kept, and come back when you add a recording again."
+        confirmLabel="Clear playlist"
+        initialFocus="cancel"
+        onConfirm={clearPlaylist}
+      />
       <div
         className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
         data-testid="player-workspace"
@@ -1363,6 +1600,10 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
               const restore = restoreRef.current
               restoreRef.current = null
               if (restore) {
+                if (restore.resumed) {
+                  restore.time = resumeTime(restore.time, e.target.duration)
+                  setCurrentTime(restore.time)
+                }
                 if (restore.time > 0) {
                   restoreSeekRef.current = restore.play ? null : restore.pausedAt
                   e.target.currentTime = Math.min(restore.time, e.target.duration || restore.time)
@@ -1376,6 +1617,7 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
             }}
             onPlay={e => {
               setPlaying(true)
+              setResumed(null)
               const mixer = mixerRef.current
               if (!mixer) return
               mixer.setPlaying(true)
@@ -1397,6 +1639,10 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
               mixerRef.current?.setPlaying(false)
               // A pause at the end of the track is not a resume point
               pausedAtRef.current = e.target.ended ? null : e.target.currentTime
+              if (!restoreRef.current && lastTimeRef.current.path === activePath) {
+                lastTimeRef.current = { path: activePath, time: e.target.currentTime }
+                keepPosition()
+              }
             }}
             onSeeking={() => {
               pausedAtRef.current = restoreSeekRef.current
@@ -1420,6 +1666,11 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
             onTimeUpdate={e => {
               const t = e.target.currentTime
               setCurrentTime(t)
+              // Until a restore has run, the element's time is not the track's place.
+              if (!restoreRef.current && lastTimeRef.current.path === activePath) {
+                lastTimeRef.current = { path: activePath, time: t }
+                if (Math.abs(t - savedTimeRef.current) >= POSITION_SAVE_SECONDS) keepPosition()
+              }
               if (loopActive && t >= loopB) e.target.currentTime = loopA
             }}
             onEnded={() => {
@@ -1527,14 +1778,47 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
 
             {/* Speed + loop + bookmark */}
             <div className="player-transport-options shrink-0 flex items-center gap-3">
-              <Segmented
-                size="sm"
-                aria-label="Playback speed"
-                options={speedOptions}
-                value={speed}
-                onChange={applySpeed}
-                className="hidden lg:inline-flex"
-              />
+              <div role="group" aria-label="Playback speed" className="flex items-center gap-1">
+                <button
+                  type="button"
+                  className={cn(
+                    iconButton,
+                    'aria-disabled:cursor-default aria-disabled:border aria-disabled:border-dashed aria-disabled:border-input',
+                  )}
+                  aria-label="Slower by 0.05"
+                  title="Slower by 0.05 (Shift+↓)"
+                  aria-disabled={speed <= SPEED_STEPS[0]}
+                  onClick={() => fineSpeed(-1)}
+                >
+                  <Minus size={16} />
+                </button>
+                <select
+                  aria-label="Speed"
+                  title="Speed (↑ and ↓ jump between the usual speeds)"
+                  className="h-11 rounded-md border border-input bg-card px-2 type-time cursor-pointer"
+                  value={speed}
+                  onChange={e => applySpeed(loadSpeed(e.target.value))}
+                >
+                  {speedOptions.map(s => (
+                    <option key={s} value={s}>
+                      {s}×
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className={cn(
+                    iconButton,
+                    'aria-disabled:cursor-default aria-disabled:border aria-disabled:border-dashed aria-disabled:border-input',
+                  )}
+                  aria-label="Faster by 0.05"
+                  title="Faster by 0.05 (Shift+↑)"
+                  aria-disabled={speed >= SPEED_STEPS[SPEED_STEPS.length - 1]}
+                  onClick={() => fineSpeed(1)}
+                >
+                  <Plus size={16} />
+                </button>
+              </div>
               <label className="flex items-center gap-2 type-small text-ink-2" title={BACKSTEP_RULE}>
                 Backstep
                 <span id={backstepRuleId} className="sr-only">

@@ -16,6 +16,7 @@ mod merge;
 mod merge_engine;
 mod models;
 mod persistence;
+mod player_files;
 mod safety;
 mod sgmca;
 mod trm;
@@ -158,6 +159,9 @@ pub fn run() {
             commands::library_delete_session,
             commands::library_import_file,
             commands::library_import_files,
+            player_files::player_files_remember_cmd,
+            player_files::player_files_restore_cmd,
+            player_files::recorded_channel_names_cmd,
             commands::prefs_get,
             commands::prefs_set,
             commands::local_data_info_cmd,

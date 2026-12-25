@@ -378,13 +378,14 @@ describe('flags', () => {
         audioTime: 6,
         timeOfDay: 9 * 3600 + 6,
         note: 'name?',
+        reason: '',
       },
     ])
   })
   it('exports CSV safely and text plainly', () => {
     const rows = flagRows(toggleFlag(toggleFlag(segs, 'a'), 'b'), {})
     const csv = flagsToCsv(rows)
-    expect(csv.split('\r\n')[0]).toBe('Page,Line,Row,Audio time,Time of day,Excerpt,Note')
+    expect(csv.split('\r\n')[0]).toBe('Page,Line,Row,Audio time,Time of day,Excerpt,Note,Reason')
     expect(csv).toContain(',,1,0:00:05,,Q: Where were you?,')
     expect(csv).toContain(`,,2,0:00:09,,"'=SUM(A1) ""quoted"", text",`)
     const text = flagsToText(rows, 'day1.wav')
@@ -395,7 +396,7 @@ describe('flags', () => {
     const cat = '            12\n  1  00:00:05  Q.  First.\n  2  00:00:09  A.  Second.'
     const segs = parseStampedText(cat)
     const rows = flagRows(toggleFlag(segs, segs[1].id), {})
-    expect(flagsToCsv(rows).split('\r\n')[1]).toBe('12,2,2,0:00:09,,A. Second.,')
+    expect(flagsToCsv(rows).split('\r\n')[1]).toBe('12,2,2,0:00:09,,A. Second.,,')
     expect(flagsToText(rows)).toContain('Page 12, line 2 · audio 0:00:09')
   })
   it('uses the same session mapping as the panel', () => {
