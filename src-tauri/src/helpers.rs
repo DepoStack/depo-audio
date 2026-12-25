@@ -1122,7 +1122,13 @@ pub(crate) fn mp3_bitrate_kbps(requested: u32) -> u32 {
     }
 }
 
+/// `output_args_with_depth` with 16-bit WAV, the default.
 pub(crate) fn output_args(format: &str, rate: &str, mp3_bitrate: u32) -> Vec<String> {
+    output_args_with_depth(format, rate, mp3_bitrate, 16)
+}
+
+/// Encoder arguments for one output. `wav_bits` (16 or 24) applies only to WAV.
+pub(crate) fn output_args_with_depth(format: &str, rate: &str, mp3_bitrate: u32, wav_bits: u32) -> Vec<String> {
     let codec: Vec<String> = match format {
         "mp3" => {
             let br = format!("{}k", mp3_bitrate_kbps(mp3_bitrate));
@@ -1176,7 +1182,10 @@ pub(crate) fn output_args(format: &str, rate: &str, mp3_bitrate: u32) -> Vec<Str
             rate.into(),
         ],
         // Plain RIFF. A WAV that may pass 4 GiB also gets `wav_rf64_args`.
-        _ => vec!["-acodec".into(), "pcm_s16le".into(), "-ar".into(), rate.into()],
+        _ => {
+            let codec = if wav_bits == 24 { "pcm_s24le" } else { "pcm_s16le" };
+            vec!["-acodec".into(), codec.into(), "-ar".into(), rate.into()]
+        }
     };
     // Outputs are audio only. Without -vn, FFmpeg maps a video input's picture
     // into an M4A output (the ipod muxer accepts H.264), and the LGPL sidecars
@@ -1190,11 +1199,16 @@ pub(crate) fn output_args(format: &str, rate: &str, mp3_bitrate: u32) -> Vec<Str
 /// (3.5 GiB, so the estimate has room below the 4 GiB RIFF size limit).
 pub(crate) const RF64_ESTIMATE_BYTES: u64 = 3_758_096_384;
 
-/// Estimated size of a 16-bit PCM WAV output: duration × channels × rate × 2.
-/// None when any input is unknown.
-pub(crate) fn wav_estimated_bytes(duration_secs: Option<f64>, channels: Option<u32>, rate: Option<u32>) -> Option<u64> {
+/// Estimated size of a PCM WAV output: duration × channels × rate × bytes per
+/// sample. None when any input is unknown.
+pub(crate) fn wav_estimated_bytes(
+    duration_secs: Option<f64>,
+    channels: Option<u32>,
+    rate: Option<u32>,
+    bits: u32,
+) -> Option<u64> {
     let duration = duration_secs.filter(|duration| duration.is_finite() && *duration > 0.0)?;
-    let bytes = duration * f64::from(channels?) * f64::from(rate?) * 2.0;
+    let bytes = duration * f64::from(channels?) * f64::from(rate?) * f64::from(bits / 8);
     Some(bytes.ceil() as u64)
 }
 
@@ -2284,6 +2298,15 @@ mod tests {
             output_args("wav", "48000", 192),
             vec!["-vn", "-sn", "-acodec", "pcm_s16le", "-ar", "48000"]
         );
+        assert_eq!(
+            output_args_with_depth("wav", "48000", 192, 24),
+            vec!["-vn", "-sn", "-acodec", "pcm_s24le", "-ar", "48000"]
+        );
+        // Depth changes WAV only.
+        assert_eq!(
+            output_args_with_depth("flac", "48000", 192, 24),
+            output_args("flac", "48000", 192)
+        );
         for format in ["wav", "mp3", "flac", "opus", "m4a"] {
             assert!(
                 !output_args(format, "48000", 192).contains(&"-rf64".to_string()),
@@ -2291,22 +2314,28 @@ mod tests {
             );
         }
         // A one-hour stereo 48 kHz WAV is about 0.6 GiB: plain RIFF.
-        let hour_stereo = wav_estimated_bytes(Some(3600.0), Some(2), Some(48_000));
+        // 24-bit is three bytes a sample, so it reaches RF64 sooner.
+        assert_eq!(
+            wav_estimated_bytes(Some(60.0), Some(2), Some(48_000), 24),
+            Some(60 * 2 * 48_000 * 3)
+        );
+        assert!(!wav_rf64_args(wav_estimated_bytes(Some(40.0 * 60.0), Some(16), Some(48_000), 24)).is_empty());
+        let hour_stereo = wav_estimated_bytes(Some(3600.0), Some(2), Some(48_000), 16);
         assert_eq!(hour_stereo, Some(691_200_000));
         assert!(wav_rf64_args(hour_stereo).is_empty());
         // 16 channels at 48 kHz pass 3.5 GiB after about 41 minutes.
-        assert!(wav_rf64_args(wav_estimated_bytes(Some(40.0 * 60.0), Some(16), Some(48_000))).is_empty());
+        assert!(wav_rf64_args(wav_estimated_bytes(Some(40.0 * 60.0), Some(16), Some(48_000), 16)).is_empty());
         assert_eq!(
-            wav_rf64_args(wav_estimated_bytes(Some(46.0 * 60.0), Some(16), Some(48_000))),
+            wav_rf64_args(wav_estimated_bytes(Some(46.0 * 60.0), Some(16), Some(48_000), 16)),
             vec!["-rf64", "auto"]
         );
         assert_eq!(wav_rf64_args(Some(RF64_ESTIMATE_BYTES - 1)), Vec::<String>::new());
         assert_eq!(wav_rf64_args(Some(RF64_ESTIMATE_BYTES)), vec!["-rf64", "auto"]);
         // A size that cannot be estimated keeps the 4 GiB safety.
         for unknown in [
-            wav_estimated_bytes(None, Some(2), Some(48_000)),
-            wav_estimated_bytes(Some(60.0), None, Some(48_000)),
-            wav_estimated_bytes(Some(f64::NAN), Some(2), Some(48_000)),
+            wav_estimated_bytes(None, Some(2), Some(48_000), 16),
+            wav_estimated_bytes(Some(60.0), None, Some(48_000), 16),
+            wav_estimated_bytes(Some(f64::NAN), Some(2), Some(48_000), 16),
         ] {
             assert_eq!(unknown, None);
             assert_eq!(wav_rf64_args(unknown), vec!["-rf64", "auto"]);

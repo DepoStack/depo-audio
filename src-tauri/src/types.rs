@@ -30,10 +30,15 @@ pub struct ConvertJob {
     pub out_dir: String,
     pub mode: String,
     pub format: String,
+    /// Output sample rate in Hz, or "source" (WAV and FLAC only) for the
+    /// recording's own rate.
     pub rate: String,
     /// MP3 encoding bitrate in kbps (128, 192, or 320). Ignored for non-MP3 output.
     #[serde(default = "default_mp3_bitrate")]
     pub mp3_bitrate: u32,
+    /// WAV bit depth, 16 or 24. Ignored for other formats.
+    #[serde(default = "default_wav_bits")]
+    pub wav_bits: u32,
     pub labels: Vec<String>,
     pub chan_vols: Vec<f64>,
     pub normalize: bool,
@@ -190,6 +195,8 @@ pub struct Prefs {
     pub rate: String,
     #[serde(default = "default_mp3_bitrate")]
     pub mp3_bitrate: u32,
+    #[serde(default = "default_wav_bits")]
+    pub wav_bits: u32,
     pub out_dir: String,
     pub labels: Vec<String>,
     pub chan_vols: Vec<f64>,
@@ -262,6 +269,7 @@ impl Default for Prefs {
             format: "wav".into(),
             rate: "48000".into(),
             mp3_bitrate: 192,
+            wav_bits: default_wav_bits(),
             out_dir: "".into(),
             labels: vec![
                 "Microphone 1".into(),
@@ -302,6 +310,10 @@ fn default_denoise_quality() -> String {
 /// Default MP3 bitrate (kbps). Matches the historical fixed 192 kbps output.
 fn default_mp3_bitrate() -> u32 {
     192
+}
+/// Default WAV bit depth: what every earlier version wrote.
+fn default_wav_bits() -> u32 {
+    16
 }
 fn default_hpf_cutoff() -> f64 {
     80.0
@@ -404,6 +416,7 @@ mod tests {
         .expect("minimal job deserializes");
         assert_eq!(j.cancel_generation, 0);
         assert_eq!(j.mp3_bitrate, 192);
+        assert_eq!(j.wav_bits, 16);
         assert_eq!(j.denoise_quality, "fast");
         assert!(!j.denoise && !j.auto_level && !j.declip && !j.enhance && !j.dereverb);
         assert_eq!(j.hpf_cutoff, 80.0);
@@ -422,6 +435,7 @@ mod tests {
         assert_eq!(p.format, "wav");
         assert_eq!(p.rate, "48000");
         assert_eq!(p.mp3_bitrate, 192);
+        assert_eq!(p.wav_bits, 16);
         assert_eq!(
             p.labels,
             vec!["Microphone 1", "Microphone 2", "Microphone 3", "Microphone 4"]

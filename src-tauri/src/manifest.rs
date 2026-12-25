@@ -169,6 +169,16 @@ fn stream_sample_rate(stream: &serde_json::Value) -> Option<u32> {
         .filter(|rate| *rate > 0)
 }
 
+/// ffprobe gives FLAC and ALAC depth as the text `bits_per_raw_sample`, and
+/// PCM depth as the number `bits_per_sample` (0 for coded audio).
+fn stream_bits(stream: &serde_json::Value) -> Option<u32> {
+    stream["bits_per_raw_sample"]
+        .as_str()
+        .and_then(|bits| bits.trim().parse::<u32>().ok())
+        .filter(|bits| *bits > 0)
+        .or_else(|| positive_u32(&stream["bits_per_sample"]))
+}
+
 /// Number of audio streams in a `-select_streams a` document. An empty or
 /// missing list is None: nothing was read, so nothing is claimed.
 fn audio_stream_count(probe: &serde_json::Value) -> Option<u32> {
@@ -252,6 +262,9 @@ const MAX_STREAM_TAG_CHARS: usize = 80;
 pub struct AudioStreamSummary {
     pub channels: Option<u32>,
     pub sample_rate: Option<u32>,
+    /// Bits per sample of a lossless stream; None for a coded one (AAC, MP3,
+    /// Opus), which has no fixed depth.
+    pub bits_per_sample: Option<u32>,
     /// The stream's `language` tag; FFmpeg's "und" (undetermined) is None.
     pub language: Option<String>,
     /// The stream's `title` tag (often a track or room name).
@@ -330,6 +343,7 @@ pub(crate) fn trm_audio_streams(route: crate::trm::TrmRoute) -> AudioStreamsInfo
         streams: vec![AudioStreamSummary {
             channels: Some(u32::from(route.info.channels)),
             sample_rate: route.info.sample_rate,
+            bits_per_sample: None,
             language: None,
             title: None,
         }],
@@ -356,6 +370,7 @@ pub(crate) fn sgmca_audio_streams(info: &crate::sgmca::SgmcaInfo) -> AudioStream
             channels: Some(u32::from(info.head.channels)),
             // Opus always decodes at 48 kHz.
             sample_rate: Some(48_000),
+            bits_per_sample: None,
             language: None,
             title: None,
         }],
@@ -431,6 +446,7 @@ pub(crate) fn parse_audio_streams(probe: &serde_json::Value) -> AudioStreamsInfo
                 .map(|stream| AudioStreamSummary {
                     channels: positive_u32(&stream["channels"]),
                     sample_rate: stream_sample_rate(stream),
+                    bits_per_sample: stream_bits(stream),
                     language: bounded_tag(&stream["tags"], "language")
                         .filter(|language| !language.eq_ignore_ascii_case("und")),
                     title: bounded_tag(&stream["tags"], "title"),
@@ -1955,12 +1971,14 @@ pub(crate) mod tests {
                 AudioStreamSummary {
                     channels: Some(1),
                     sample_rate: Some(48_000),
+                    bits_per_sample: None,
                     language: Some("eng".into()),
                     title: Some("Floor".into()),
                 },
                 AudioStreamSummary {
                     channels: Some(4),
                     sample_rate: Some(44_100),
+                    bits_per_sample: None,
                     language: None,
                     title: None,
                 },
@@ -2478,5 +2496,18 @@ pub(crate) mod tests {
         encode(&source, None, &forced, &rf64);
         assert_eq!(wav_header_kind(&rf64), Ok("rf64"));
         assert_eq!(parse_probe(&probe_json(&rf64)).timing, carried.timing);
+    }
+
+    #[test]
+    fn stream_depth_is_read_for_pcm_and_flac_and_left_out_for_coded_audio() {
+        let bits = |stream: serde_json::Value| {
+            parse_audio_streams(&serde_json::json!({ "streams": [stream] })).streams[0].bits_per_sample
+        };
+        assert_eq!(bits(serde_json::json!({ "bits_per_sample": 24 })), Some(24));
+        assert_eq!(
+            bits(serde_json::json!({ "bits_per_sample": 0, "bits_per_raw_sample": "24" })),
+            Some(24)
+        );
+        assert_eq!(bits(serde_json::json!({ "bits_per_sample": 0 })), None);
     }
 }

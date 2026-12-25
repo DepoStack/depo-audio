@@ -5,6 +5,9 @@
 ### Added
 
 - **Add a recording from a link.** On Convert, paste a direct https:// link to one audio or video file. DepoAudio downloads it (up to 2 GB), checks that it can read it, saves it in your Downloads folder or one you choose, and adds it to the queue. YouTube, pages that need a sign-in, and networks that need a proxy are not supported.
+- **Keep a recording's own sample rate.** WAV and FLAC have a new **Same as source** choice, and each file in a batch keeps its own rate. If DepoAudio can't read a recording's rate, it stops and says so instead of resampling.
+- **24-bit WAV.** Choose 16-bit or 24-bit next to the sample rate. 16-bit is still the default, and every WAV preset uses it. Convert tells you when a 16-bit WAV would cut down a deeper recording.
+- **A preset for CATalyst with separate microphones.** It makes one WAV that keeps each microphone on its own channel. It has not been tested in CATalyst.
 
 ### Changed
 
@@ -16,6 +19,7 @@
 
 ### Fixed
 
+- **The Archive preset no longer resamples.** It converted every recording to your sample rate setting, 48,000 Hz unless you had changed it. It now uses Same as source.
 - The button that removes a recording from Merge is always visible, and large enough to click.
 
 ## [1.2.1] - 2026-12-19

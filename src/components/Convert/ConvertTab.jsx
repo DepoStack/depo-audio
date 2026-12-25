@@ -7,6 +7,8 @@ import {
   MP3_BITRATES,
   CH_COLORS,
   FIXED_OUTPUT_RATES,
+  SOURCE_RATE,
+  SOURCE_RATE_FORMATS,
   KEEP_STEREO_ONLY_FORMATS,
   KEEP_STEREO_ONLY_NOTE,
   effectiveOutputRate,
@@ -34,7 +36,7 @@ import ProcessingToggle from './ProcessingToggle'
 import FormatTable from './FormatTable'
 import FileRow from './FileRow'
 import LinkDialog from './LinkDialog'
-import { wavSizeEstimateText } from '../../lib/outputSize'
+import { wavDepthNoticeText, wavSizeEstimateText } from '../../lib/outputSize'
 import { trmSessionNotices } from '../../lib/queue'
 import { SCAN_SAMPLE_NOTE, aggregateAnalysisResults } from '../../lib/analysis'
 
@@ -102,6 +104,8 @@ export default function ConvertTab({
     setRate,
     mp3Bitrate,
     setMp3Bitrate,
+    wavBits,
+    setWavBits,
     normalize,
     setNormalize,
     trim,
@@ -126,6 +130,7 @@ export default function ConvertTab({
     format: formatOut,
     rate,
     mp3Bitrate,
+    wavBits,
     normalize,
     trim,
     fade,
@@ -152,9 +157,11 @@ export default function ConvertTab({
     declip,
   })
   const quoted = presets => presets.map(p => `\u201c${p.name}\u201d`).join(' and ')
-  const legacyNote = presetState.legacy
-    ? ` These are the settings of the earlier \u201c${presetState.legacy.name}\u201d preset; its processing stays on until you turn it off.`
-    : ''
+  const legacyNote = !presetState.legacy
+    ? ''
+    : presetState.processing.length > 0
+      ? ` These are the settings of the earlier \u201c${presetState.legacy.name}\u201d preset; its processing stays on until you turn it off.`
+      : ` These are the settings of the earlier \u201c${presetState.legacy.name}\u201d preset, which converts to ${Number(rate).toLocaleString('en-US')} Hz.`
   const presetStatus = presetInUse
     ? `Using: ${presetInUse.name}. ${processingLine}.`
     : presetState.kind === 'preset'
@@ -186,8 +193,9 @@ export default function ConvertTab({
   const turnProcessingOff = options => {
     for (const option of options) processingSetters[option.id](false)
   }
-  // A preset sets only the channel mode, the format and the MP3 bitrate. It
-  // never touches processing or the sample rate on its own. A preset whose
+  // A preset sets the channel mode, the format, and an MP3 bitrate, WAV bit
+  // depth or sample rate where it names one. It never touches processing. A
+  // preset whose
   // name promises the recording unchanged (Archive) asks first when
   // processing is on: the person keeps it, turns it off, or cancels.
   const [processingQuestion, setProcessingQuestion] = useState(null)
@@ -200,6 +208,8 @@ export default function ConvertTab({
     handleModeChange(s.mode)
     setFormatOut(s.format)
     if (s.format === 'mp3') setMp3Bitrate(s.mp3Bitrate ?? 192)
+    if (s.wavBits) setWavBits(s.wavBits)
+    if (s.rate) setRate(s.rate)
   }
   const applyPreset = preset => {
     const inUse = processingFor(preset.settings.mode)
@@ -482,7 +492,8 @@ export default function ConvertTab({
   const stepDone = n => n < step || (n === 3 && queueSettled)
   const procCount = [autoLevelEffective, declip, hpf, normalize, trimEffective, fade].filter(Boolean).length
   const formatLabel = FORMATS_OUT.find(f => f.id === formatOut)?.label || formatOut
-  const wavEstimate = formatOut === 'wav' ? wavSizeEstimateText(files, audioStreams, { mode, rate }) : ''
+  const wavEstimate = formatOut === 'wav' ? wavSizeEstimateText(files, audioStreams, { mode, rate, wavBits }) : ''
+  const wavDepthNotice = formatOut === 'wav' ? wavDepthNoticeText(files, audioStreams, wavBits) : ''
   const sessionNotices = trmSessionNotices(files, audioStreams)
   const chosenFormat = FORMATS_OUT.find(f => f.id === formatOut) || FORMATS_OUT[0]
   const presetNoted = notedPreset || presetInUse
@@ -794,8 +805,8 @@ export default function ConvertTab({
                     </button>
                   </span>
                 ))}
-                . A preset sets only the mode, format and MP3 bitrate. It does not turn processing on or off or change
-                the sample rate.
+                . A preset sets the mode and format, with the MP3 bitrate or 16-bit WAV where those apply. Only Archive
+                changes the sample rate, to Same as source. No preset turns processing on or off.
               </p>
               {sourceLinkError && (
                 <p role="alert" className="notice notice-error">
@@ -854,11 +865,26 @@ export default function ConvertTab({
                     }
                     onChange={e => setRate(e.target.value)}
                   >
+                    {SOURCE_RATE_FORMATS.includes(formatOut) && <option value={SOURCE_RATE}>Same as source</option>}
                     <option value="22050">22,050 Hz</option>
                     <option value="44100">44,100 Hz</option>
                     <option value="48000">48,000 Hz</option>
                   </select>
                 </div>
+                {formatOut === 'wav' && (
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="wav-bits">Bit depth</Label>
+                    <select
+                      id="wav-bits"
+                      className="h-11 rounded-md border border-input bg-card px-3 cursor-pointer"
+                      value={wavBits}
+                      onChange={e => setWavBits(Number(e.target.value))}
+                    >
+                      <option value={16}>16-bit</option>
+                      <option value={24}>24-bit</option>
+                    </select>
+                  </div>
+                )}
                 {formatOut === 'mp3' && (
                   <div className="flex items-center gap-2">
                     <Label>MP3 bitrate</Label>
@@ -920,6 +946,12 @@ export default function ConvertTab({
                 <p data-testid="keep-stereo-only-note" className="notice flex items-start gap-2">
                   {warnGlyph}
                   {KEEP_STEREO_ONLY_NOTE}
+                </p>
+              )}
+              {wavDepthNotice && (
+                <p data-testid="wav-depth-note" className="notice flex items-start gap-2">
+                  {warnGlyph}
+                  {wavDepthNotice}
                 </p>
               )}
               {wavEstimate && <p className="type-small text-ink-2">{wavEstimate}</p>}

@@ -31,8 +31,14 @@ export const KEEP_STEREO_ONLY_NOTE =
 // Output formats whose sample rate is fixed by the format itself.
 export const FIXED_OUTPUT_RATES = { opus: '48000', sgmca: '48000' }
 
-/// The sample rate a conversion to `format` will really use.
+// "Same as source": each recording keeps its own sample rate. Lossless
+// formats only; a lossy encoder accepts a short list of rates.
+export const SOURCE_RATE = 'source'
+export const SOURCE_RATE_FORMATS = ['wav', 'flac']
+
+/// The sample rate a conversion to `format` will really use, or SOURCE_RATE.
 export function effectiveOutputRate(format, rate) {
+  if (rate === SOURCE_RATE && !SOURCE_RATE_FORMATS.includes(format)) return FIXED_OUTPUT_RATES[format] ?? '48000'
   return FIXED_OUTPUT_RATES[format] ?? rate
 }
 

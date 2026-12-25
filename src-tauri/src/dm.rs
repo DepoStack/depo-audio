@@ -773,6 +773,8 @@ pub(crate) fn streams_info(path: &Path) -> Option<crate::manifest::AudioStreamsI
         streams: vec![crate::manifest::AudioStreamSummary {
             channels: Some(u32::from(wave.channels)),
             sample_rate: Some(wave.samples_per_sec),
+            bits_per_sample: matches!(wave.format_tag, WAVE_FORMAT_PCM | WAVE_FORMAT_IEEE_FLOAT)
+                .then(|| u32::from(wave.bits_per_sample)),
             language: None,
             title: None,
         }],

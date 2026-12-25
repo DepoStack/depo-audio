@@ -46,6 +46,17 @@ describe('FORMATS_OUT', () => {
     expect(effectiveOutputRate('sgmca', '44100')).toBe('48000')
     expect(effectiveOutputRate('wav', '44100')).toBe('44100')
   })
+
+  it('keeps "Same as source" for WAV and FLAC and uses 48 kHz for every other format', () => {
+    expect(FORMATS_OUT.map(f => [f.id, effectiveOutputRate(f.id, 'source')])).toEqual([
+      ['wav', 'source'],
+      ['mp3', '48000'],
+      ['flac', 'source'],
+      ['opus', '48000'],
+      ['m4a', '48000'],
+      ['sgmca', '48000'],
+    ])
+  })
 })
 
 describe('CH_COLORS', () => {

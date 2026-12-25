@@ -32,6 +32,8 @@ function preferences() {
     setRate: vi.fn(),
     mp3Bitrate: 192,
     setMp3Bitrate: vi.fn(),
+    wavBits: 16,
+    setWavBits: vi.fn(),
     normalize: false,
     setNormalize: vi.fn(),
     trim: false,
@@ -497,9 +499,9 @@ describe('ConvertTab preset picker', () => {
     expect(screen.getByRole('button', { name: 'Smallest file (Opus)' })).toHaveAccessibleDescription(
       /Opus plays only in CATalyst 20 or newer.*Opus is always 48 kHz\. No processing Not tested in CAT software$/,
     )
-    expect(picker.textContent.match(/Not tested in CAT software/g)).toHaveLength(6)
+    expect(picker.textContent.match(/Not tested in CAT software/g)).toHaveLength(7)
     expect(screen.getAllByTestId('preset-processing').map(line => line.textContent)).toEqual(
-      Array(6).fill('No processing'),
+      Array(7).fill('No processing'),
     )
   })
 
@@ -544,6 +546,55 @@ describe('ConvertTab preset picker', () => {
     )
   })
 
+  it('keeps each recording\u2019s rate with Archive, and offers that only for WAV and FLAC', () => {
+    const prefs = preferences()
+    preferencesContext.current = prefs
+    const { rerender } = render(<ConvertTab {...props()} />)
+    fireEvent.click(screen.getByRole('button', { name: /^Archive/ }))
+    expect(prefs.setRate).toHaveBeenCalledWith('source')
+
+    const options = () => [...screen.getByLabelText('Sample rate').options].map(option => option.text)
+    expect(options()[0]).toBe('Same as source')
+    preferencesContext.current = { ...prefs, formatOut: 'mp3', rate: 'source' }
+    rerender(<ConvertTab {...props()} />)
+    expect(options()).toEqual(['22,050 Hz', '44,100 Hz', '48,000 Hz'])
+    expect(screen.getByLabelText('Sample rate')).toHaveValue('48000')
+  })
+
+  it('offers 24-bit for WAV only, and a CAT preset goes back to 16-bit', () => {
+    const prefs = { ...preferences(), wavBits: 24 }
+    preferencesContext.current = prefs
+    const { rerender } = render(<ConvertTab {...props()} />)
+    expect(screen.getByLabelText('Bit depth')).toHaveValue('24')
+    fireEvent.change(screen.getByLabelText('Bit depth'), { target: { value: '16' } })
+    expect(prefs.setWavBits).toHaveBeenLastCalledWith(16)
+    prefs.setWavBits.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'For CATalyst, separate microphones (WAV)' }))
+    expect(prefs.setWavBits).toHaveBeenCalledWith(16)
+    expect(prefs.setMode).toHaveBeenCalledWith('keep')
+
+    preferencesContext.current = { ...prefs, formatOut: 'flac' }
+    rerender(<ConvertTab {...props()} />)
+    expect(screen.queryByLabelText('Bit depth')).toBeNull()
+  })
+
+  it('says when a 16-bit WAV would cut a deeper recording down', () => {
+    preferencesContext.current = preferences()
+    const audioStreams = {
+      [firstFile.path]: { convertedIndex: 0, streams: [{ channels: 2, bitsPerSample: 24 }], durationSecs: 10 },
+    }
+    render(<ConvertTab {...props()} audioStreams={audioStreams} />)
+    expect(screen.getByTestId('wav-depth-note')).toHaveTextContent(/^first\.trm has more than 16 bits per sample/)
+  })
+
+  it('describes the earlier Archive settings without saying processing is on', () => {
+    preferencesContext.current = { ...preferences(), mode: 'keep', formatOut: 'flac' }
+    render(<ConvertTab {...props()} />)
+    expect(screen.getByTestId('preset-status')).toHaveTextContent(
+      'Custom settings. No processing. These are the settings of the earlier “Archive” preset, which converts to 48,000 Hz.',
+    )
+  })
+
   it('applies a preset only when pressed', () => {
     const prefs = preferences()
     preferencesContext.current = prefs
@@ -554,7 +605,7 @@ describe('ConvertTab preset picker', () => {
     expect(prefs.setFormatOut).toHaveBeenCalledWith('mp3')
     expect(prefs.setMp3Bitrate).toHaveBeenCalledWith(192)
     expect(prefs.setMode).toHaveBeenCalledWith('stereo')
-    // A preset never touches processing or the sample rate.
+    // No preset touches processing, and this one leaves the sample rate.
     for (const setter of [
       'setRate',
       'setNormalize',
@@ -575,7 +626,7 @@ describe('ConvertTab preset picker', () => {
     render(<ConvertTab {...props()} />)
 
     expect(screen.getAllByTestId('preset-processing').map(line => line.textContent)).toEqual(
-      Array(6).fill('Processing on: High-Pass Filter, Normalize Volume'),
+      Array(7).fill('Processing on: High-Pass Filter, Normalize Volume'),
     )
     expect(screen.getByTestId('preset-status')).toHaveTextContent(
       'Custom: the format of “For CATalyst audio sync (WAV)” and “For other or older CAT software (WAV)”. Processing on: High-Pass Filter, Normalize Volume.',

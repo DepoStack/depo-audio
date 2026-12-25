@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RIFF_LIMIT_BYTES, estimateWavOutput, wavSizeEstimateText } from '../lib/outputSize'
+import { RIFF_LIMIT_BYTES, estimateWavOutput, wavDepthNoticeText, wavSizeEstimateText } from '../lib/outputSize'
 
 const probe = (channels, durationSecs) => ({ convertedIndex: 0, streams: [{ channels }], durationSecs })
 
@@ -28,10 +28,42 @@ describe('estimateWavOutput', () => {
     expect(estimateWavOutput(twoTracks, { mode: 'keep', rate: '48000' }).perFileBytes).toBe(960_000)
   })
 
+  it('counts three bytes a sample at 24-bit', () => {
+    expect(estimateWavOutput(probe(2, 60), { mode: 'keep', rate: '48000', wavBits: 24 }).perFileBytes).toBe(17_280_000)
+    expect(
+      wavSizeEstimateText([{ path: '/a' }], { '/a': probe(2, 60) }, { mode: 'keep', rate: '48000', wavBits: 24 }),
+    ).toContain('sample rate × 3 bytes')
+  })
+
+  it("uses each file's own rate for Same as source", () => {
+    const at = sampleRate => ({ convertedIndex: 0, streams: [{ channels: 1, sampleRate }], durationSecs: 10 })
+    expect(estimateWavOutput(at(16000), { mode: 'keep', rate: 'source' }).perFileBytes).toBe(320_000)
+    expect(estimateWavOutput(at(44100), { mode: 'keep', rate: 'source' }).perFileBytes).toBe(882_000)
+    expect(estimateWavOutput(at(null), { mode: 'keep', rate: 'source' })).toBeNull()
+  })
+
   it('gives no estimate without a duration or channel count', () => {
     expect(estimateWavOutput(undefined, { mode: 'keep', rate: '48000' })).toBeNull()
     expect(estimateWavOutput(probe(2, null), { mode: 'keep', rate: '48000' })).toBeNull()
     expect(estimateWavOutput(probe(null, 60), { mode: 'keep', rate: '48000' })).toBeNull()
+  })
+})
+
+describe('wavDepthNoticeText', () => {
+  const files = [
+    { path: '/a.wav', name: 'a.wav' },
+    { path: '/b.wav', name: 'b.wav' },
+  ]
+  const at = bitsPerSample => ({ convertedIndex: 0, streams: [{ channels: 1, bitsPerSample }], durationSecs: 10 })
+
+  it('warns only when a 16-bit WAV would cut a deeper recording down', () => {
+    expect(wavDepthNoticeText(files, { '/a.wav': at(24), '/b.wav': at(16) }, 16)).toMatch(
+      /^a\.wav has more than 16 bits per sample\. A 16-bit WAV keeps only 16\. Choose 24-bit/,
+    )
+    expect(wavDepthNoticeText(files, { '/a.wav': at(24), '/b.wav': at(32) }, 16)).toMatch(/^2 of these recordings/)
+    expect(wavDepthNoticeText(files, { '/a.wav': at(24) }, 24)).toBe('')
+    expect(wavDepthNoticeText(files, { '/a.wav': at(16), '/b.wav': at(null) }, 16)).toBe('')
+    expect(wavDepthNoticeText(files, {}, 16)).toBe('')
   })
 })
 

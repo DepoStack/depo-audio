@@ -184,7 +184,8 @@ to its next stop yourself. The Convert presets are named for those stops.
 - **Three output modes**: mix to stereo, keep original, or split by channel.
 - **Per-channel** labels and volume.
 - **Batch** the whole session at once.
-- **Presets** named for where the file is going (CATalyst audio sync, other CAT software, scopist, one file per microphone, archive, smallest file), each with the reason for its format. A preset sets only the channel mode and format, never processing.
+- **Presets** named for where the file is going (CATalyst audio sync, CATalyst with separate microphones, other CAT software, scopist, one file per microphone, archive, smallest file), each with the reason for its format. A preset sets the channel mode and format, never processing. Archive also keeps each recording's own sample rate.
+- **Same as source** sample rate for WAV and FLAC, and 16- or 24-bit WAV.
 - **Compare with original**: switch between a converted file and its source at the same position.
 
 ### Signal cleanup (local, non-learned)
