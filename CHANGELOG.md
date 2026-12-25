@@ -8,6 +8,11 @@
 - **Keep a recording's own sample rate.** WAV and FLAC have a new **Same as source** choice, and each file in a batch keeps its own rate. If DepoAudio can't read a recording's rate, it stops and says so instead of resampling.
 - **24-bit WAV.** Choose 16-bit or 24-bit next to the sample rate. 16-bit is still the default, and every WAV preset uses it. Convert tells you when a 16-bit WAV would cut down a deeper recording.
 - **A preset for CATalyst with separate microphones.** It makes one WAV that keeps each microphone on its own channel. It has not been tested in CATalyst.
+- **The Player picks up where you left off.** Your playlist, the selected recording and your place in it come back when you open DepoAudio again, or after you open another tab. Nothing starts playing by itself. **Clear** empties the playlist and keeps your bookmarks and transcripts.
+- **Finer playback speeds.** Go from 0.5× to 2× in steps of 0.05 with the − and + buttons, or Shift with the up and down arrows. The arrows alone still jump between the usual speeds.
+- **Find in the transcript.** Press Ctrl+F (Cmd+F on a Mac) to find a word, a speaker, or a page and line such as `12:4`.
+- **Reasons on flags.** Give a flag a reason: overlapping speakers, background noise, fast speech, away from microphone, or check spelling. Exported flags have a Reason column at the end.
+- **Channel names in the Player.** With Separate channels on, name each channel. Recordings made with Keep Original use the names in their export record.
 
 ### Changed
 

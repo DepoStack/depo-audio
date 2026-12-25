@@ -26,8 +26,8 @@ describe('loadSpeed', () => {
     expect(loadSpeed('1.5')).toBe(1.5)
     expect(loadSpeed('0.5')).toBe(0.5)
   })
-  it('falls back to 1× for anything off the menu', () => {
-    expect(loadSpeed('1.3')).toBe(1)
+  it('falls back to 1× for anything that is not a 0.05 step', () => {
+    expect(loadSpeed('1.33')).toBe(1)
     expect(loadSpeed(null)).toBe(1)
     expect(loadSpeed('garbage')).toBe(1)
   })
@@ -121,7 +121,7 @@ describe('constants', () => {
       'dcr',
     ])
   })
-  it('locks the speed menu', () => {
+  it('locks the usual speeds', () => {
     expect(SPEED_STEPS).toEqual([0.5, 0.75, 1, 1.25, 1.5, 2])
   })
 })

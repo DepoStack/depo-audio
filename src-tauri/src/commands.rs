@@ -625,6 +625,8 @@ fn unreferenced_paths(library: &Library, candidates: Vec<String>) -> Vec<String>
 }
 
 fn revoke_library_assets(app: &AppHandle, paths: &[String]) -> Option<String> {
+    // Otherwise the next launch would allow these files again.
+    let forgotten = crate::player_files::forget(app, paths);
     let scope = app.asset_protocol_scope();
     let mut failures = 0usize;
     let mut first_error = None;
@@ -633,6 +635,11 @@ fn revoke_library_assets(app: &AppHandle, paths: &[String]) -> Option<String> {
             failures += 1;
             first_error.get_or_insert_with(|| error.to_string());
         }
+    }
+    if let Err(error) = forgotten {
+        return Some(format!(
+            "The Library entry was removed, but its files could not be taken off the Player's saved playlist: {error}"
+        ));
     }
     (failures > 0).then(|| {
         format!(

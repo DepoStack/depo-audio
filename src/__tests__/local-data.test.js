@@ -126,6 +126,8 @@ describe('clearing web data', () => {
       'player-backstep',
       'player-volume',
       'player-layout',
+      'player-session',
+      'player-channel-names',
       'depoaudio-theme',
     ])
     expect(clearWebData(storage)).toEqual({ removed: 9, failed: 0 })

@@ -29,7 +29,7 @@ pub(crate) fn prefs_path(app: &AppHandle) -> Result<PathBuf, String> {
 const MAX_LIBRARY_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_PREFS_BYTES: u64 = 1024 * 1024;
 
-fn read_json_or_default<T>(path: &Path, label: &str, max_bytes: u64) -> Result<T, String>
+pub(crate) fn read_json_or_default<T>(path: &Path, label: &str, max_bytes: u64) -> Result<T, String>
 where
     T: serde::de::DeserializeOwned + Default,
 {

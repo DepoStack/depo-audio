@@ -3,11 +3,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PlayerTab from '../components/Player/PlayerTab'
 import { installFakeAudio } from './helpers/fakeAudioContext'
 
-const channelsByPath = { '/out/four.wav': 4, '/out/six.wav': 6, '/out/stereo.wav': 2, '/out/mono.wav': 1 }
+const channelsByPath = {
+  '/out/named.wav': 4,
+  '/out/four.wav': 4,
+  '/out/six.wav': 6,
+  '/out/stereo.wav': 2,
+  '/out/mono.wav': 1,
+}
 
 vi.mock('@tauri-apps/api/core', () => ({
   convertFileSrc: path => `asset://${path}`,
   invoke: vi.fn((command, { path }) => {
+    if (command === 'recorded_channel_names_cmd' && path === '/out/named.wav') {
+      return Promise.resolve(['Judge', '', 'Witness', ''])
+    }
     if (command !== 'probe_audio_streams_cmd') return Promise.resolve(null)
     if (path === '/out/unprobed.wav') return Promise.reject(new Error('ffprobe failed'))
     return Promise.resolve({ convertedIndex: 0, streams: [{ channels: channelsByPath[path] }] })
@@ -83,6 +92,24 @@ describe('Player listening mix', () => {
   afterEach(() => {
     cleanup()
     fake.restore()
+  })
+
+  it('names strips from the export record, and a typed name wins, stays and is saved', async () => {
+    const { audio } = await renderPlayer(['/out/named.wav'])
+    fireEvent.click(screen.getByRole('button', { name: 'Separate channels' }))
+    await settle()
+    fakeElement(audio())
+    expect(screen.getByRole('button', { name: 'Mute Judge (Ch 1)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Solo Ch 2' })).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name for Ch 1' }), { target: { value: 'Clerk' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Mute Clerk (Ch 1)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Reset channels' }))
+    expect(screen.getByRole('textbox', { name: 'Name for Ch 1' })).toHaveValue('Clerk')
+    const saved = () => JSON.parse(window.localStorage.getItem('player-channel-names'))
+    expect(saved()).toEqual({ '/out/named.wav': ['Clerk', null, null, null] })
+    // Emptying the field hides the recorded name too.
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name for Ch 1' }), { target: { value: '' } })
+    expect(screen.getByRole('button', { name: 'Mute Ch 1' })).toBeInTheDocument()
   })
 
   it('has a master volume that sets the element volume and is saved', async () => {

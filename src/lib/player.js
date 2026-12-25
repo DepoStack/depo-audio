@@ -31,20 +31,35 @@ export const AUDIO_EXTS = [
 // that DepoAudio reads out during conversion; a Liberty / BIS DCR keeps its
 // channels in its own block layout.
 export const CONVERSION_REQUIRED_EXTS = new Set(['sgmca', 'trm', 'ftr', 'tll', 'dm', 'dcr'])
+// The usual speeds: the speed menu, the ↑/↓ keys and the playback keys. Any
+// speed between the first and the last in steps of 0.05 can be chosen too.
 export const SPEED_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2]
+const FINE_STEPS_PER_UNIT = 20
+const MIN_SPEED = SPEED_STEPS[0]
+const MAX_SPEED = SPEED_STEPS[SPEED_STEPS.length - 1]
 
-// Parse the persisted playback speed; anything off the menu falls back to 1×
+const fineSpeed = v => Math.round(v * FINE_STEPS_PER_UNIT) / FINE_STEPS_PER_UNIT
+
+// Parse the persisted playback speed; anything that is not a 0.05 step in
+// range falls back to 1×
 export function loadSpeed(raw) {
   const v = parseFloat(raw)
-  return SPEED_STEPS.includes(v) ? v : 1
+  return v >= MIN_SPEED && v <= MAX_SPEED && Math.abs(fineSpeed(v) - v) < 1e-9 ? fineSpeed(v) : 1
 }
 
-// Step the speed up/down the menu, clamped to the ends. An unknown current
-// speed is treated as 1× (index 2) before stepping.
+// Move the speed by one 0.05 step, clamped to the ends. Counted in whole
+// steps so repeated moves never drift.
+export function nudgeSpeed(speed, dir) {
+  const next = (Math.round(loadSpeed(speed) * FINE_STEPS_PER_UNIT) + dir) / FINE_STEPS_PER_UNIT
+  return Math.max(MIN_SPEED, Math.min(MAX_SPEED, next))
+}
+
+// The next usual speed up or down from any speed, clamped to the ends. An
+// unknown current speed is treated as 1×.
 export function cycleSpeedStep(speed, dir) {
-  const idx = SPEED_STEPS.indexOf(speed)
-  const next = Math.max(0, Math.min(SPEED_STEPS.length - 1, (idx < 0 ? 2 : idx) + dir))
-  return SPEED_STEPS[next]
+  const from = loadSpeed(speed)
+  if (dir > 0) return SPEED_STEPS.find(step => step > from) ?? MAX_SPEED
+  return SPEED_STEPS.filter(step => step < from).pop() ?? MIN_SPEED
 }
 
 // Auto-backstep: when playback resumes after a pause, rewind this many
