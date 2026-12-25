@@ -5,7 +5,7 @@
 //! that the file and the record agree.
 
 use std::fs;
-use std::io::Read;
+use std::io::{ErrorKind, Read};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -148,28 +148,36 @@ fn parse_record(bytes: &[u8]) -> Result<Record, CheckOutcome> {
     Ok(record)
 }
 
-fn read_record(path: &Path) -> Result<Record, CheckOutcome> {
-    use CheckOutcome::DamagedRecord;
-    let info = fs::metadata(path).map_err(|error| match error.kind() {
-        std::io::ErrorKind::NotFound => CheckOutcome::NoRecord,
-        _ => DamagedRecord,
-    })?;
+/// The outer error is a record that exists but could not be read, which says
+/// nothing about whether it is damaged.
+fn read_record(path: &Path) -> Result<Result<Record, CheckOutcome>, String> {
+    use CheckOutcome::{DamagedRecord, NoRecord};
+    let unreadable = |error: std::io::Error| format!("The export record could not be read: {error}");
+    let info = match fs::metadata(path) {
+        Ok(info) => info,
+        // A long file name plus the record's ending can pass the system's
+        // limit, so no such record can exist.
+        Err(error) if matches!(error.kind(), ErrorKind::NotFound | ErrorKind::InvalidFilename) => {
+            return Ok(Err(NoRecord))
+        }
+        Err(error) => return Err(unreadable(error)),
+    };
     // Checked before opening: opening a pipe or a device can wait forever.
     if !info.is_file() || info.len() > MAX_RECORD_BYTES {
-        return Err(DamagedRecord);
+        return Ok(Err(DamagedRecord));
     }
     let mut bytes = Vec::new();
     fs::File::open(path)
         .and_then(|file| file.take(MAX_RECORD_BYTES + 1).read_to_end(&mut bytes))
-        .map_err(|_| DamagedRecord)?;
+        .map_err(unreadable)?;
     if bytes.len() as u64 > MAX_RECORD_BYTES {
-        return Err(DamagedRecord);
+        return Ok(Err(DamagedRecord));
     }
-    parse_record(&bytes)
+    Ok(parse_record(&bytes))
 }
 
 /// Compare `path` with its export record: `record`, or the one beside it.
-/// Err is for a file that cannot be read and for a cancel.
+/// Err is for a file or a record that cannot be read, and for a cancel.
 pub(crate) fn check_file(
     path: &Path,
     record: Option<PathBuf>,
@@ -188,7 +196,7 @@ pub(crate) fn check_file(
         recorded_name: None,
         output_name: None,
     };
-    let record = match read_record(&record_path) {
+    let record = match read_record(&record_path)? {
         Ok(record) => record,
         Err(outcome) => {
             result.outcome = outcome;
@@ -360,6 +368,24 @@ mod tests {
         fs::File::create(&huge).unwrap().set_len(MAX_RECORD_BYTES + 1).unwrap();
         assert_eq!(check(&output, Some(&huge)).outcome, CheckOutcome::DamagedRecord);
         assert_eq!(check(&output, Some(&dir.0)).outcome, CheckOutcome::DamagedRecord);
+    }
+
+    #[test]
+    fn a_record_that_cannot_be_read_is_not_called_damaged() {
+        let dir = Dir::new();
+        let (_, output, _) = converted(&dir);
+        // The name fits, but not with the record's ending added.
+        let long = dir.write(&format!("{}.wav", "a".repeat(246)), b"audio");
+        assert_eq!(check(&long, None).outcome, CheckOutcome::NoRecord);
+
+        // A path through a file fails with an error other than "not found".
+        #[cfg(unix)]
+        {
+            let error = check_file(&output, Some(output.join("record.json")), &|| false, &mut |_| {}).unwrap_err();
+            assert!(error.starts_with("The export record could not be read"), "{error}");
+        }
+        #[cfg(not(unix))]
+        let _ = output;
     }
 
     #[test]
