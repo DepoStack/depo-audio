@@ -1032,8 +1032,8 @@ expect(
     javascriptNoticeComponents.componentCount === 57 &&
     javascriptNoticeComponents.javascriptComponentCount === 55 &&
     javascriptNoticeComponents.generatedCssComponentCount === 2 &&
-    javascriptNoticeComponents.bundledFontCount === 4 &&
-    ['Archivo', 'Figtree', 'Fragment Mono', 'Montserrat'].every(family =>
+    javascriptNoticeComponents.bundledFontCount === 3 &&
+    ['Fragment Mono', 'Inter', 'Source Serif 4'].every(family =>
       javascriptNoticeComponents.bundledFonts?.some(font => font.family === family && font.license === 'OFL-1.1'),
     ) &&
     javascriptNoticeHtml.includes('DepoAudio JavaScript and generated-CSS third-party notices') &&
@@ -1216,7 +1216,7 @@ const releaseGateEvidenceBindings = {
   'bundled-fonts-ofl-ledger':
     thirdPartyInventory.includes('## Bundled fonts') &&
     thirdPartyInventory.includes('SIL Open Font License 1.1') &&
-    ['archivo-OFL.txt', 'figtree-OFL.txt', 'fragment-mono-OFL.txt', 'montserrat-OFL.txt'].every(name =>
+    ['fragment-mono-OFL.txt', 'inter-OFL.txt', 'source-serif-4-OFL.txt'].every(name =>
       existsSync(new URL(`../public/fonts/${name}`, import.meta.url)),
     ) &&
     releaseCandidate.includes('Figtree, Montserrat, Fragment Mono and Archivo'),

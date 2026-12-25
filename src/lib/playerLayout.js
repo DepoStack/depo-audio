@@ -18,7 +18,7 @@ export const PANE_LIMITS = {
 }
 // Width of a collapsed side pane (its expand button) and of a splitter. The
 // splitter's pointer target reaches a few pixels past each side of it.
-export const COLLAPSED_WIDTH = 40
+export const COLLAPSED_WIDTH = 44
 export const SPLITTER_WIDTH = 6
 // The centre gets at least 60% of the workspace (as long as the side panes
 // are above their minimum), so the transcript has most of the room.

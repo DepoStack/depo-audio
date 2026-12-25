@@ -2,8 +2,8 @@
 // scripts/build-tokens.mjs and the brand token tests.
 //
 // Three tiers:
-//   ref      canonical DepoStack primitives (exact hex from depo-stack
-//            tokens/dist/depostack.tokens.json)
+//   ref      DepoAudio's own palette (exact hex, shared with its
+//            website)
 //   base     mode-independent roles (font stacks, type roles) → :root as --ds-*
 //   semantic the app's role names per theme (dark → :root, light → .light)
 //
@@ -27,7 +27,7 @@
 //   - `color-*` tokens stay full paint values: hex, or rgba() with an alpha.
 //   - fontFamily arrays become a CSS font-family list.
 //   - shadows become a box-shadow list with #RRGGBBAA layer colors, written
-//     as Stone writes them (0 2px 4px #25252A0D, ...).
+//     as (0 2px 4px #25252A0D, ...).
 
 export const EXT = 'com.depoaudio'
 

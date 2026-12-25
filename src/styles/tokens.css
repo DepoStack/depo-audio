@@ -3,11 +3,9 @@
 
 @layer base {
   :root {
-    --ds-font-sans: Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --ds-font-name: Montserrat, Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --ds-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    --ds-font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
     --ds-font-mono: "Fragment Mono", "Fragment Mono Fallback", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    /* The DepoStack wordmark in the credit, drawn as depo-stack/BRAND.md still describes it. */
-    --ds-font-lockup: Archivo, "Archivo Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
     --ds-radius-inner: 0.25rem;
     --ds-radius-element: 0.5rem;
     --ds-radius-container: 0.75rem;
@@ -18,51 +16,51 @@
     --ds-shadow-high: 0 4px 6px #25252A1A, 0 12px 24px #25252A26;
     --ds-focus-width: 3px;
     --ds-focus-offset: 3px;
-    --ds-type-h3-family: Montserrat, Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --ds-type-h3-size: 1.375rem;
-    --ds-type-h3-weight: 700;
-    --ds-type-h3-leading: 1.18;
-    --ds-type-lead-size: 1.1875rem;
-    --ds-type-lead-weight: 400;
-    --ds-type-lead-leading: 1.45;
-    --ds-type-body-size: 0.875rem;
+    --ds-type-title-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --ds-type-title-size: 1.75rem;
+    --ds-type-title-weight: 400;
+    --ds-type-title-leading: 1.15;
+    --ds-type-heading-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --ds-type-heading-size: 1.1875rem;
+    --ds-type-heading-weight: 400;
+    --ds-type-heading-leading: 1.3;
+    --ds-type-reading-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --ds-type-reading-size: 1.0625rem;
+    --ds-type-reading-weight: 400;
+    --ds-type-reading-leading: 1.5;
+    --ds-type-body-size: 0.9375rem;
     --ds-type-body-weight: 400;
-    --ds-type-body-leading: 1.55;
-    --ds-type-small-size: 0.8125rem;
+    --ds-type-body-leading: 1.5;
+    --ds-type-small-size: 0.875rem;
     --ds-type-small-weight: 400;
     --ds-type-small-leading: 1.45;
-    --ds-type-label-size: 0.75rem;
+    --ds-type-label-size: 0.8125rem;
     --ds-type-label-weight: 600;
     --ds-type-label-leading: 1.25;
-    --ds-type-button-family: Montserrat, Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --ds-type-button-size: 0.875rem;
-    --ds-type-button-weight: 700;
+    --ds-type-button-size: 0.9375rem;
+    --ds-type-button-weight: 600;
     --ds-type-button-leading: 1;
-    --ds-type-wordmark-family: Montserrat, Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --ds-type-wordmark-size: 1rem;
-    --ds-type-wordmark-weight: 700;
-    --ds-type-wordmark-leading: 1;
     --ds-type-code-size: 0.8125rem;
     --ds-type-code-weight: 400;
     --ds-type-code-leading: 1.5;
   }
 
   :root {
-    /* sys.surface.board: Stone's body, the ground. */
+    /* The page. */
     --background: 240 20% 7.8%;
     /* sys.text.primary (ink). */
     --foreground: 270 23.5% 93.3%;
-    /* sys.surface.sheet: Stone's surface for panels, the sidebar and cards. */
+    /* Cards. */
     --card: 240 10% 11.8%;
     --card-foreground: 270 23.5% 93.3%;
-    /* sys.surface.paper: Stone's card, for dialogs, menus and popovers. */
+    /* Dialogs, menus and popovers. */
     --popover: 240 6.3% 15.5%;
     --popover-foreground: 270 23.5% 93.3%;
     /* sys.action.primary.fill: the one primary action per view. A fill, never text. */
     --primary: 36.2 79.1% 56.9%;
     /* sys.action.primary.ink: plum-black on gold in both themes. */
     --primary-foreground: 266.7 27.3% 12.9%;
-    /* Quiet fill: sys.surface.paper-shade, Stone's muted fill. */
+    /* The quiet fill: hovers, tracks and the selected row. */
     --secondary: 240 7.4% 21.2%;
     --secondary-foreground: 270 23.5% 93.3%;
     /* Quiet fill (same step as secondary). Every text ink clears 7:1 on it; redline does not, so error text never sits on it. */
@@ -74,10 +72,10 @@
     /* sys.status.error (redline): errors only, as text and as a fill. */
     --destructive: 7.1 100% 78.4%;
     --destructive-foreground: 240 20% 7.8%;
-    /* sys.line.hair: card outlines and decorative rules, never a control boundary. Pale ink at 10.2% (Stone's dark border), composited on the board. */
-    --border: 240 9.3% 16.9%;
-    /* sys.line.rule: Stone's control line, the 1px boundary of every control. 3:1 on the board, sheet and paper. */
-    --input: 240 2.1% 47.6%;
+    /* Hairlines: card outlines and row rules, never a control's boundary. */
+    --border: 240 6.9% 22.7%;
+    /* The 1px outline of every control: 3:1 on the page, surface, cards and menus. */
+    --input: 240 3.1% 55.9%;
     /* sys.focus.color: the focus ring is ink, never gold. */
     --ring: 270 23.5% 93.3%;
     /* ref.color.gold.400, constant in both themes. A fill or mark, never text. */
@@ -86,18 +84,18 @@
     --gold-hi: 36.6 83.7% 63.9%;
     /* sys.action.primary.press (gold.500); only under large bold button text. */
     --gold-press: 35.9 67.7% 50.2%;
-    /* App-local (not in the canonical palette): success text, AAA on every surface; always paired with a glyph or word. */
+    /* App only: success text, AAA on every surface; always paired with a glyph or word. */
     --success: 166.3 50.9% 68%;
-    /* App-local (not in the canonical palette): warning text, AAA on every surface; always paired with a glyph or word. */
+    /* App only: warning text, AAA on every surface; always paired with a glyph or word. */
     --warning: 35.8 83.2% 72%;
     /* Inset well inside a sheet (settings sections, the settings rail): the board. */
-    --surface: 240 20% 7.8%;
+    --surface: 240 10% 11.8%;
     --panel2: 240 7.4% 21.2%;
     /* Hint text: sys.text.secondary (ink 2). */
     --sub: 266.7 17% 79.2%;
     /* Secondary text: sys.text.secondary (ink 2). The brand has two text inks. */
     --text2: 266.7 17% 79.2%;
-    /* App-local info/scan hue (not a canonical status color), AAA on every surface. */
+    /* App only: the info and scan hue, AAA on every surface. */
     --blue: 226 49.4% 82.9%;
     /* Full paint value of the ink, for SVG. */
     --color-ink: #EEEAF2;
@@ -117,7 +115,7 @@
     --color-mark-bottom: #CBBFDB;
     --topbar-h: 50px;
     --bottom-h: 56px;
-    /* Track/channel mark 1: the canonical mark bottom layer (never a near-gold). */
+    /* Track/channel mark 1: the bottom layer of DepoStack's mark (never near amber). */
     --speaker-1: 265.7 28% 80.4%;
     /* Track/channel mark 2 (app-local hue, a mark not text). */
     --speaker-2: 212 61.8% 66.1%;
@@ -128,21 +126,21 @@
   }
 
   .light {
-    /* sys.surface.board: Stone's body, the ground. */
-    --background: 240 30.4% 95.5%;
+    /* The page. */
+    --background: 0 0% 100%;
     /* sys.text.primary (ink). */
     --foreground: 266.7 27.3% 12.9%;
-    /* sys.surface.sheet: Stone's surface for panels, the sidebar and cards. */
+    /* Cards. */
     --card: 0 0% 100%;
     --card-foreground: 266.7 27.3% 12.9%;
-    /* sys.surface.paper: Stone's card, for dialogs, menus and popovers. */
+    /* Dialogs, menus and popovers. */
     --popover: 0 0% 100%;
     --popover-foreground: 266.7 27.3% 12.9%;
     /* sys.action.primary.fill: the one primary action per view. A fill, never text. */
     --primary: 36.2 79.1% 56.9%;
     /* sys.action.primary.ink: plum-black on gold in both themes. */
     --primary-foreground: 266.7 27.3% 12.9%;
-    /* Quiet fill: sys.surface.paper-shade, Stone's muted fill. */
+    /* The quiet fill: hovers, tracks and the selected row. */
     --secondary: 240 11.5% 89.8%;
     --secondary-foreground: 266.7 27.3% 12.9%;
     /* Quiet fill (same step as secondary). Every text ink clears 7:1 on it; redline does not, so error text never sits on it. */
@@ -154,9 +152,9 @@
     /* sys.status.error (redline): errors only, as text and as a fill. */
     --destructive: 3.5 74.2% 32%;
     --destructive-foreground: 0 0% 100%;
-    /* sys.line.hair: card outlines and decorative rules, never a control boundary (Stone's border). */
+    /* Hairlines: card outlines and row rules, never a control's boundary. */
     --border: 240 11.5% 89.8%;
-    /* sys.line.rule: Stone's control line, the 1px boundary of every control. 3:1 on the board, sheet and paper. */
+    /* The 1px outline of every control: 3:1 on the page, surface, cards and menus. */
     --input: 240 2.1% 52.7%;
     /* sys.focus.color: the focus ring is ink, never gold. */
     --ring: 266.7 27.3% 12.9%;
@@ -166,9 +164,9 @@
     --gold-hi: 36.6 83.7% 63.9%;
     /* sys.action.primary.press (gold.500); only under large bold button text. */
     --gold-press: 35.9 67.7% 50.2%;
-    /* App-local (not in the canonical palette): success text, AAA on every surface; always paired with a glyph or word. */
+    /* App only: success text, AAA on every surface; always paired with a glyph or word. */
     --success: 166.4 53.7% 16.1%;
-    /* App-local (not in the canonical palette): warning text, AAA on every surface; always paired with a glyph or word. */
+    /* App only: warning text, AAA on every surface; always paired with a glyph or word. */
     --warning: 33.9 75.8% 17.8%;
     /* Inset well inside a sheet (settings sections, the settings rail): the board. */
     --surface: 240 30.4% 95.5%;
@@ -177,7 +175,7 @@
     --sub: 267.3 15.7% 27.5%;
     /* Secondary text: sys.text.secondary (ink 2). The brand has two text inks. */
     --text2: 267.3 15.7% 27.5%;
-    /* App-local info/scan hue (not a canonical status color), AAA on every surface. */
+    /* App only: the info and scan hue, AAA on every surface. */
     --blue: 225 33.3% 25.9%;
     /* Full paint value of the ink, for SVG. */
     --color-ink: #20182A;
@@ -195,7 +193,7 @@
     --color-mark-mid: #3E2A4E;
     /* artifact.mark.bottom */
     --color-mark-bottom: #5C3F70;
-    /* Track/channel mark 1: the canonical mark bottom layer (never a near-gold). */
+    /* Track/channel mark 1: the bottom layer of DepoStack's mark (never near amber). */
     --speaker-1: 275.5 28% 34.3%;
     /* Track/channel mark 2 (app-local hue, a mark not text). */
     --speaker-2: 212.2 61.6% 48%;
@@ -203,5 +201,25 @@
     --speaker-3: 149.7 46% 37.1%;
     /* Track/channel mark 4 (app-local hue, a mark not text). */
     --speaker-4: 6 61.6% 52%;
+  }
+
+  @media (prefers-contrast: more) {
+  :root {
+    --text2: 270 23.5% 93.3%;
+    --sub: 270 23.5% 93.3%;
+    --muted-foreground: 270 23.5% 93.3%;
+    --input: 270 23.5% 93.3%;
+    --color-sub: #EEEAF2;
+    --border: 240 3.1% 55.9%;
+  }
+
+  .light {
+    --text2: 266.7 27.3% 12.9%;
+    --sub: 266.7 27.3% 12.9%;
+    --muted-foreground: 266.7 27.3% 12.9%;
+    --input: 266.7 27.3% 12.9%;
+    --color-sub: #20182A;
+    --border: 240 2.1% 52.7%;
+  }
   }
 }

@@ -16,7 +16,7 @@ export default function UpdateBanner({ updater }) {
       role={showError ? 'alert' : undefined}
       aria-live={showError ? 'assertive' : undefined}
       aria-atomic={showError ? 'true' : undefined}
-      className="shrink-0 flex items-center gap-3 px-5 py-2 bg-secondary border-b border-foreground/40 text-[12px]"
+      className="shrink-0 flex items-center gap-3 px-5 py-1.5 bg-secondary border-b border-input type-small"
     >
       {showAvailable && (
         <>
@@ -27,14 +27,14 @@ export default function UpdateBanner({ updater }) {
           </span>
           <div className="ml-auto flex items-center gap-2">
             <Button size="sm" variant="primary" onClick={installUpdate}>
-              <Download size={12} /> Update &amp; restart
+              <Download size={15} /> Update &amp; restart
             </Button>
             <button
               onClick={dismiss}
               aria-label="Dismiss update notice"
-              className="text-[hsl(var(--sub))] hover:text-foreground transition-colors"
+              className="hit inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-card hover:text-foreground transition-colors"
             >
-              <X size={14} />
+              <X size={16} />
             </button>
           </div>
         </>
@@ -94,9 +94,9 @@ export default function UpdateBanner({ updater }) {
           <button
             onClick={dismiss}
             aria-label="Dismiss"
-            className="ml-auto text-[hsl(var(--sub))] hover:text-foreground transition-colors"
+            className="ml-auto hit inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-card hover:text-foreground transition-colors"
           >
-            <X size={14} />
+            <X size={16} />
           </button>
         </>
       )}

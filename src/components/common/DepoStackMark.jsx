@@ -20,15 +20,3 @@ export function DepoStackMark({ size = 24, className }) {
     </svg>
   )
 }
-
-// The DepoStack wordmark: Archivo at 90% width, "Depo" 500 and "Stack" 800, both in ink.
-// "Stack" is set apart by weight, never by color (depo-stack/BRAND.md §2). It names
-// Archivo itself because the app's text face is Figtree; BRAND.md still draws it this way.
-export function DepoStackWordmark({ className }) {
-  return (
-    <span className={className} style={{ fontFamily: 'var(--ds-font-lockup)', fontStretch: '90%' }}>
-      <span className="font-medium">Depo</span>
-      <span className="font-extrabold">Stack</span>
-    </span>
-  )
-}

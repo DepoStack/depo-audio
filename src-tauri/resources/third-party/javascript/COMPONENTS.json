@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generator": "scripts/generate-javascript-notices.mjs",
-  "lockfileSha256": "f96d8e391164fd04a6225cd46fc2e433d94520ab02a4b4ff0145f95daca5e826",
+  "lockfileSha256": "939dec7e1ad83188fcdb895cb04feab1fd021f2ccbab559962a2743489e68c66",
   "componentCount": 57,
   "javascriptComponentCount": 55,
   "generatedCssComponentCount": 2,
@@ -1318,60 +1318,8 @@
       "unresolved": null
     }
   ],
-  "bundledFontCount": 4,
+  "bundledFontCount": 3,
   "bundledFonts": [
-    {
-      "family": "Archivo",
-      "license": "OFL-1.1",
-      "files": [
-        {
-          "path": "public/fonts/archivo-latin-ext-italic.woff2",
-          "sha256": "3f211c700872603c636c2a3fcb4633bbeec5741c76528ed07d0f0ed4e4e2647d"
-        },
-        {
-          "path": "public/fonts/archivo-latin-ext-normal.woff2",
-          "sha256": "f436c2ce7bf1ed4be2a58be6e8c4648c9bf63363dbd04c028349ee65c4bc7539"
-        },
-        {
-          "path": "public/fonts/archivo-latin-italic.woff2",
-          "sha256": "691fac0e3fdaa0f0f04344254761ee8692b7e47df8470ab2ed6c547101748ac1"
-        },
-        {
-          "path": "public/fonts/archivo-latin-normal.woff2",
-          "sha256": "cc4c82625c1bd887b4a69d568ad714fe9395938f1ee3847187d998c356824185"
-        }
-      ],
-      "legalMaterial": {
-        "displayName": "public/fonts/archivo-OFL.txt",
-        "sourceKind": "bundled-font-licence",
-        "sourceSha256": "c3c8402eec0e31dc9a76851235b1c02a0bb821488b2db8e35bcc2ab60ca8fc2b",
-        "contentSha256": "c3c8402eec0e31dc9a76851235b1c02a0bb821488b2db8e35bcc2ab60ca8fc2b"
-      }
-    },
-    {
-      "family": "Figtree",
-      "license": "OFL-1.1",
-      "files": [
-        {
-          "path": "public/fonts/figtree-latin-400-normal.woff2",
-          "sha256": "8f98dd642986f1fa39c45b89665a57372897c235b36028e0e4a136e43dc5f8ab"
-        },
-        {
-          "path": "public/fonts/figtree-latin-600-normal.woff2",
-          "sha256": "367d713287918784702563518f59239989da815c80d3c7337686b9816635a08b"
-        },
-        {
-          "path": "public/fonts/figtree-latin-700-normal.woff2",
-          "sha256": "7ec4f08d09f91d349917dd6592f6aaae66d8fe1bbd58fa24707961e79236616e"
-        }
-      ],
-      "legalMaterial": {
-        "displayName": "public/fonts/figtree-OFL.txt",
-        "sourceKind": "bundled-font-licence",
-        "sourceSha256": "ee23e6c84000126692e112ff067b456470493349f993ceaa8b4d3766dd6fad5d",
-        "contentSha256": "ee23e6c84000126692e112ff067b456470493349f993ceaa8b4d3766dd6fad5d"
-      }
-    },
     {
       "family": "Fragment Mono",
       "license": "OFL-1.1",
@@ -1393,23 +1341,39 @@
       }
     },
     {
-      "family": "Montserrat",
+      "family": "Inter",
       "license": "OFL-1.1",
       "files": [
         {
-          "path": "public/fonts/montserrat-latin-600-normal.woff2",
-          "sha256": "d857325c360f7128b347ca924c1974967aaa886ba47dad22e4042d6c38b26a83"
-        },
-        {
-          "path": "public/fonts/montserrat-latin-700-normal.woff2",
-          "sha256": "f9d9e65b15372cebcafc3acd1e664a564c5c4b23278de4d5760de9a13c530371"
+          "path": "public/fonts/inter-latin.woff2",
+          "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90"
         }
       ],
       "legalMaterial": {
-        "displayName": "public/fonts/montserrat-OFL.txt",
+        "displayName": "public/fonts/inter-OFL.txt",
         "sourceKind": "bundled-font-licence",
-        "sourceSha256": "f429f739351287574c0c3175a9222bb3e49c7cad3f568a04f2c08d74c107724e",
-        "contentSha256": "f429f739351287574c0c3175a9222bb3e49c7cad3f568a04f2c08d74c107724e"
+        "sourceSha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+        "contentSha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+      }
+    },
+    {
+      "family": "Source Serif 4",
+      "license": "OFL-1.1",
+      "files": [
+        {
+          "path": "public/fonts/source-serif-4-latin-ext.woff2",
+          "sha256": "155f6e701097cc269cf8d5d7ac86795f263f1afbeb47c14d1d747108c9335389"
+        },
+        {
+          "path": "public/fonts/source-serif-4-latin.woff2",
+          "sha256": "f2ea9c12d2fe9bd3a9589b02ad2c0909da88f30938c91adc838c4f4098f9f9e0"
+        }
+      ],
+      "legalMaterial": {
+        "displayName": "public/fonts/source-serif-4-OFL.txt",
+        "sourceKind": "bundled-font-licence",
+        "sourceSha256": "13a4ea41561d588ddc7ac721337056646748b691dbc417ba8fb7ddabc8dcf182",
+        "contentSha256": "13a4ea41561d588ddc7ac721337056646748b691dbc417ba8fb7ddabc8dcf182"
       }
     }
   ]

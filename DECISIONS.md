@@ -79,3 +79,13 @@
 - A selected item keeps the ink border on the quiet fill. Stone marks selection with a 2px inset frame in its own grey; the ink frame is the same shape and stays AAA in both themes, so the two do not conflict.
 - Known shortfalls, named in the brand-tokens test: redline text on the quiet fill is 6.99:1 by day and 6.38:1 at night, so error text stays off it; the control line on the quiet fill is about 2.9:1, so no control relies on its line alone there; the button label on the pressed gold is 6.5:1 (AA, only while the button is held), as on the site.
 - Release follow-up: the generated JavaScript notices and `scripts/release-contract-check.mjs`'s bundled-font contract (two families, Archivo and Fragment Mono) need updating for four families in the first release after 1.2.0.
+
+## 2026-12-23 DepoAudio gets its own design system (owner)
+- The owner approved the DepoAudio design plan: the app and depoaudio.com share one palette and type system, and neither follows depostack.com's Stone look any more. This replaces the 2026-12-12 "Apps follow the site" decision and the 2026-12-15 Stone decision. The website and the app each have their own draft PR.
+- `design/tokens.json` is DepoAudio's own file. Nothing is copied from or checked against depo-stack.
+- Source Serif 4 sets titles and transcript lines, the computer's interface font sets controls (Inter where there is none), and Fragment Mono sets times. Figtree, Montserrat and Archivo are no longer bundled (owner approved the deletions). The DepoAudio and DepoStack names keep their shapes as drawn outlines.
+- The fonts are bundled exactly as published. Source Serif's licence reserves the name "Source" for unmodified copies, so a trimmed file would have to be renamed.
+- The app will not move to Astryx. Its controls stay shadcn/ui components in `src/components/ui`, with Lucide icons. This closes the Astryx question left open on 2026-12-12.
+- The "powered by DepoStack" credit stays in the sidebar and in Settings > About.
+- This work is not part of 1.2.1.
+- The reasons for each design choice are in `DESIGN.md`.

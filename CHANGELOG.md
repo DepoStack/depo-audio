@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **DepoAudio has its own look.** Titles and transcript lines are set in a serif typeface made for reading, and buttons and lists use your computer's own interface font. The page is white by day, and the sidebar, side panes and bottom bars share one quiet grey.
+- **Buttons, fields and rows are easier to hit.** Every control answers across at least 44 by 44 points. The dividers between Player panes stay thin; the arrow keys and the hide buttons do the same job.
+- **Transcript lines are larger.** They are 17 points with more space between them, so fewer fit on screen at once. The Player's scrubber has its own full-width line.
+- **DepoAudio follows your computer's Increase contrast setting.** Secondary text and outlines get darker by day and lighter at night.
+- **Times stay in line.** Timecodes, durations and file sizes use the fixed-width font everywhere.
+
+### Fixed
+
+- The button that removes a recording from Merge is always visible, and large enough to click.
+
 ## [1.2.1] - 2026-12-19
 
 ### What this release includes

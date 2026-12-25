@@ -294,22 +294,26 @@ evidence; removing it from a new installer does not rewrite that history.
 
 ## Bundled fonts
 
-The frontend bundles four DepoStack brand typefaces as web fonts: Figtree and
-Montserrat (Stone's text and heading faces), Fragment Mono, and Archivo for the
-DepoStack wordmark in the credit. Vite copies `public/fonts/` into the frontend
-build unchanged, and the Tauri build embeds it, licence texts included, in the
-application binary, so nothing is fetched from the network at runtime. The
-bundled third-party notices
+The frontend bundles three typefaces as web fonts: Source Serif 4 (titles and
+transcript text), Inter (the interface, on computers without the system font)
+and Fragment Mono (times and code). Vite copies `public/fonts/` into the
+frontend build unchanged, and the Tauri build embeds it, licence texts
+included, in the application binary, so nothing is fetched from the network at
+runtime. The bundled third-party notices
 (`src-tauri/resources/third-party/javascript/THIRD-PARTY-NOTICES.html` and
 `COMPONENTS.json`) also list every family with its copyright line and full OFL
 text.
 
-| Font                                                              | Files                                                                                                                                       | Source                                                                                              | License                                                         |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Archivo (variable, weight 400-800, width 62-100%; italic 400-700) | `public/fonts/archivo-latin-normal.woff2`, `archivo-latin-ext-normal.woff2`, `archivo-latin-italic.woff2`, `archivo-latin-ext-italic.woff2` | The Archivo Project Authors (Omnibus-Type), as subset for depostack.com (`depo-stack/public/fonts`) | SIL Open Font License 1.1, `public/fonts/archivo-OFL.txt`       |
-| Figtree 400, 600, 700 (latin) | `public/fonts/figtree-latin-400-normal.woff2`, `figtree-latin-600-normal.woff2`, `figtree-latin-700-normal.woff2` | The Figtree Project Authors, the latin subset Astryx's Stone theme ships, as copied for depostack.com (`depo-stack/public/fonts/astryx`) | SIL Open Font License 1.1, `public/fonts/figtree-OFL.txt` |
-| Fragment Mono 400                                                 | `public/fonts/fragment-mono-latin-400.woff2`, `fragment-mono-latin-ext-400.woff2`                                                           | The Fragment-Mono Project Authors, as subset for depostack.com (`depo-stack/public/fonts`)          | SIL Open Font License 1.1, `public/fonts/fragment-mono-OFL.txt` |
-| Montserrat 600, 700 (latin) | `public/fonts/montserrat-latin-600-normal.woff2`, `montserrat-latin-700-normal.woff2` | The Montserrat Project Authors, the latin subset Astryx's Stone theme ships, as copied for depostack.com (`depo-stack/public/fonts/astryx`) | SIL Open Font License 1.1, `public/fonts/montserrat-OFL.txt` |
+| Font | Files | Source | License |
+| --- | --- | --- | --- |
+| Fragment Mono 400 | `public/fonts/fragment-mono-latin-400.woff2`, `fragment-mono-latin-ext-400.woff2` | The Fragment-Mono Project Authors, latin and latin-ext subsets | SIL Open Font License 1.1, `public/fonts/fragment-mono-OFL.txt` |
+| Inter (variable, weight 100-900) | `public/fonts/inter-latin.woff2` | The Inter Project Authors, from `@fontsource-variable/inter` 5.3.2, unmodified | SIL Open Font License 1.1, `public/fonts/inter-OFL.txt` |
+| Source Serif 4 (variable, weight 200-900, optical size) | `public/fonts/source-serif-4-latin.woff2`, `source-serif-4-latin-ext.woff2` | Adobe, from `@fontsource-variable/source-serif-4` 5.3.2, unmodified | SIL Open Font License 1.1, Reserved Font Name "Source", `public/fonts/source-serif-4-OFL.txt` |
+
+The DepoAudio and DepoStack names in the app and its Windows installer are
+drawn outlines, not text, so Montserrat and Archivo are no longer bundled.
+Source Serif's reserved name covers modified copies too: keep these files as
+published, or rename any copy that is subset or converted.
 
 The OFL permits bundling and redistribution with software provided each copy
 keeps the copyright notice and licence; the licence files above are embedded

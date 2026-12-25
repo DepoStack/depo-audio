@@ -1,139 +1,152 @@
 ---
 name: DepoAudio
-description: The desktop app for converting, playing, merging and organizing court recordings. It follows depostack.com's Astryx Stone look, at workspace density.
-source: DESIGN.md in the depostack.com repository (DepoStack/depo-stack)
+description: The desktop app for converting, playing, merging and organizing court recordings.
 tokens: design/tokens.json (generated to src/styles/tokens.css with npm run tokens)
 ---
 
 # Design System: DepoAudio
 
-## Overview
+DepoAudio is a small desktop tool that someone keeps open beside a transcript: a sidebar, four tabs, and a list or a player in the middle. This file is its whole design system. The app and depoaudio.com share the palette and typefaces, and each repository keeps its own copy.
 
-DepoAudio follows the site: depostack.com's Astryx Stone look with DepoStack's ink and gold. The rules live in `DESIGN.md` in the depostack.com repository (DepoStack/depo-stack), and this file does not restate them: Stone's cool grey and near-black surfaces, Figtree, Montserrat and Fragment Mono, the AAA text rule, Stone's corner scale and soft shadows, focus rings, and the gold primary's hover and press.
+The structure and spacing follow Apple's Human Interface Guidelines. The controls are shadcn/ui components on Tailwind. The colors and typefaces are DepoAudio's.
 
-The colors come from `design/tokens.json`. Its `ref.color` values are copied exactly from depo-stack's canonical tokens, and `src/__tests__/brand-tokens.test.js` checks that they still match. To change a color, change depo-stack's tokens first, then copy it here and run `npm run tokens`. Never edit `src/styles/tokens.css` by hand.
+## Where things live
 
-What this file adds is how that system works in a small desktop tool that someone keeps open beside a transcript: a narrow sidebar, four tabs, and a file list or a player in the middle.
-
-**Key characteristics:**
-- Workspace density: 14px body text, 12px floor.
-- Stone's surfaces: a cool grey board with white sheet and paper by day, a near-black board with lifted greys at night. Text stays ink and ink 2; Stone's grey is never text.
-- One gold action per view. Gold is a fill or a mark, never text.
-- Rounded on Stone's scale: pill buttons, badges, chips and toggles; 8px inputs and small controls; 12px cards, panels, dialogs and menus. Status dots and stepper numbers are round.
-- A 1px hairline outlines cards and splits rows; a 1px control line bounds every control. Cards, menus and dialogs lift on Stone's soft shadows.
-- A selected item gets an ink border on the quiet fill, not a gold tint.
-- DepoAudio is its own brand (see Brand below).
+| What | Where |
+|---|---|
+| Colors, type sizes, corners, shadows, focus ring | `design/tokens.json`. Run `npm run tokens` after a change. |
+| Generated CSS | `src/styles/tokens.css`. Never edit it by hand; CI fails if it differs. |
+| Type and layout classes | `src/globals.css` |
+| Controls | `src/components/ui`. Add new shadcn/ui parts there. No other component library. |
+| Icons | `lucide-react`. The app's own mark is in `src/components/common/Icons.jsx`. |
+| Product names as outlines | `src/components/common/Wordmark.jsx` |
+| Checks on all of this | `src/__tests__/brand-tokens.test.js` |
 
 ## Direction and dials (Antislop)
 
-Direction is depostack.com's Stone look at workspace density. The three Antislop dials are set for a utility that people use while they work on something else:
+People open DepoAudio to get a file converted or to listen to one, usually while working on something else. The three dials are set for that.
 
 | Dial | Setting | Reason |
 |---|---|---|
-| ENERGY | 1 of 3 (calm) | People open DepoAudio to get a file converted or to listen to one. The file list and the player are the work, and nothing around them should pull the eye. |
-| RHYTHM | 1 of 3 (calm) | Lists, settings rows and the player read best on one steady spacing scale and ruled rows. |
-| MOTION | 1 of 3 (calm) | Only work in progress and playback move: the spinning status icon, progress, the waveform's playback line and the clock. The interface itself stays still, and `prefers-reduced-motion` stops the loops. |
+| ENERGY | 1 of 3 (calm) | The file list and the player are the work. Nothing around them should pull the eye. |
+| RHYTHM | 1 of 3 (calm) | Lists, settings and the player read best on one spacing scale with ruled rows. |
+| MOTION | 1 of 3 (calm) | Only work in progress and playback move. |
 
-## Colors
+## Color
 
-Role names are in `design/tokens.json` under `semantic.light` and `semantic.dark`.
+Role names are under `semantic.light` and `semantic.dark` in the tokens.
 
-- **Gold** (`primary`, `gold`, `gold-hi`, `gold-press`): the one main action per view (such as Convert or Play) and the top plate of the mark. The text on gold is plum-black (`primary-foreground`) in both themes.
-- **Board, card, popover**: Stone's body, surface and card. Board is the page, card is the sidebar and panels, popover is menus and dialogs. By day the card and popover are both white and the board is cool grey (#F0F0F7); at night they step up from a near-black board (#101018, #1B1B21, #25252A).
-- **Quiet fill** (`secondary`, `muted`, `accent`, `panel2`): Stone's muted fill (#E2E2E8, #32323A at night), for hovers, tracks and the selected item. Redline text and a control's only boundary stay off it, because the canonical redline (6.99:1 by day, 6.38:1 at night) and control line (about 2.9:1) fall short there; the brand-tokens test names both.
-- **Border and input**: `border` is Stone's hairline for card outlines and row rules (#E2E2E8, pale ink at 10.2% at night); `input` is Stone's control line (#848489, #77777C at night), the 1px boundary of every control.
-- **Ink and ink 2** (`foreground`, `text2`): text, every drawn line and every icon. Ink 2 is for secondary lines such as file details and hints.
-- **Destructive**: errors and delete actions only.
-- **Success, warning, blue**: status chips and the engine banner. These three are app-local colors (`ref.local`) that depo-stack does not define, each checked for contrast in both themes.
-- **Speaker 1 to 4**: waveform and channel colors in the player and Merge. Never gold or red.
+| Role | Day | Night | Use |
+|---|---|---|---|
+| `background` | #FFFFFF | #101018 | The page |
+| `surface` | #F0F0F7 | #1B1B21 | Sidebar, side panes, bottom bars, the drop zone |
+| `card`, `popover` | #FFFFFF | #1B1B21, #25252A | Cards; menus and dialogs |
+| `secondary`, `muted`, `accent` | #E2E2E8 | #32323A | The quiet fill: hovers, tracks, the selected row |
+| `border` | #E2E2E8 | #36363E | Hairlines |
+| `input` | #848489 | #8B8B92 | The outline of every control |
+| `foreground` | #20182A | #EEEAF2 | Text, icons and drawn lines |
+| `text2` (`text-ink-2`) | #453B51 | #C9C1D3 | Secondary text |
+| `primary` | #E8A33A | #E8A33A | The one main action in a view |
+| `destructive` | #8E1C15 | #FF9E91 | Errors and delete |
 
-### Shared names
-depostack.com names its colours `--ds-*`. DepoAudio keeps its own role names until after the 1.2.0 release, then renames them to the site's names on their own draft PR. Every value matches the site's Stone values in both themes. The one difference in form is the dark hairline: the site paints pale ink at 10.2%, and DepoAudio composites it onto the board as one opaque colour so Tailwind's opacity modifiers still work on it. Radii and shadows already use the site's names (`--ds-radius-*`, `--ds-shadow-low`, `-med`, `-high`).
+`success`, `warning` and `blue` mark status, always beside a word. Four speaker colors mark channels in the Player and Merge.
 
-| DepoAudio role | Site name |
-|---|---|
-| `background` | `--ds-board` |
-| `card` | `--ds-sheet` |
-| `popover` | `--ds-paper` |
-| `secondary`, `muted` | `--ds-paper-shade` |
-| `foreground` | `--ds-ink` |
-| `text2`, `muted-foreground` | `--ds-ink-2` |
-| `input` | `--ds-rule` |
-| `border` | `--ds-hair` |
-| `ring` | `--ds-focus` |
-| `primary`, `gold` | `--ds-gold` |
-| `gold-hi` | `--ds-gold-hover` |
-| `gold-press` | `--ds-gold-press` |
-| `primary-foreground` | `--ds-on-gold` |
-| `destructive` | `--ds-red` |
-| `success`, `warning`, `blue`, speakers | app-only, no site name |
+- **Amber is a fill, never text.** It is too light to read on white. Text on amber is ink plum. One amber action per view.
+- **Selected means an ink mark on the quiet fill**: a bar at the left of a row, or an outline on a pill or tile. Color alone never says it.
+- **Text reaches 7:1 (WCAG AAA) and outlines reach 3:1.** The exceptions are named in the test with their measured ratios: error red on the quiet fill, the outline on the quiet fill by day, and the label on amber while the button is held (6.5:1). Error text and lone outlines stay off the quiet fill.
+- **Increased contrast.** When the computer asks for it (`prefers-contrast: more`), secondary text and control outlines take the full ink and hairlines rise to 3:1. The `contrast` group in the tokens holds these.
 
-### Named rules
-**The Gold Is Not Text Rule.** Gold never carries words. Text that sits on gold is plum-black.
+## Type
 
-**The AAA Rule.** Every text pair reaches 7:1. Two fall short and are named in the brand-tokens test: redline on the quiet fill (so errors never sit on it) and the button label on the pressed gold (6.5:1, AA, only while the button is held). The brand-tokens test checks the rest.
+| Class | Face | Size | Use |
+|---|---|---|---|
+| `type-title` | Source Serif 4, 400 | 28px | A screen's or dialog's title |
+| `type-heading` | Source Serif 4, 400 | 19px | Cards, panes, sections |
+| `type-reading` | Source Serif 4, 400 | 17px | Transcript lines and the notes on them |
+| body (default) | Interface font | 15px | Everything else |
+| `type-small` | Interface font | 14px | Details and hints |
+| `type-label` | Interface font, 600 | 13px | Field labels |
+| `type-button` | Interface font, 600 | 15px | Buttons |
+| `type-time`, `type-code` | Fragment Mono | 13px | Times, durations, sizes, paths, hashes |
 
-## Typography
-
-**Text:** Figtree 400, 600 and 700. **Titles, buttons and product names:** Montserrat 600 and 700 (the h3, button and wordmark roles). **Mono:** Fragment Mono for timecodes, durations, file sizes, sample rates, hashes and diagnostics. All are bundled in `public/fonts`. Neither Figtree nor Montserrat has a width axis, so no role sets one. No serif face.
-
-Archivo stays bundled for one thing: the DepoStack wordmark in the credit, drawn as depo-stack's `BRAND.md` still describes it (Archivo at 90% width). It moves when depo-stack redraws the wordmark.
-
-Type roles come from depo-stack's `DESIGN.md` at workspace density (`base.type` in the tokens): h3 22px 700, lead 19px, body 14px, small 13px, label 12px 600, button 14px 700, code 13px.
-
-### Named rules
-**The Numbers Are Mono Rule.** Timecodes, durations, sizes and other figures someone might compare are mono with tabular figures. Prose about them is Figtree.
+- The interface font is the computer's own: San Francisco on a Mac, Segoe UI on Windows. Inter is bundled for computers with neither.
+- 13px is the smallest size.
+- Times are always in the fixed-width font, so digits line up from row to row.
+- Transcript lines keep the line breaks and wording of the file. A certified transcript page, if DepoAudio ever shows one, keeps its own fixed-width layout and line numbers.
 
 ## Layout
 
-**Shell:** a sidebar on the left (56px wide with icons only on narrow windows, 192px with labels from Tailwind's `sm` breakpoint up), holding the four tabs (Convert, Player, Library, Merge), the credit and Settings. The work area fills the rest. The top bar is 50px and the bottom bar 56px (`topbar-h`, `bottom-h`).
+- **Sidebar:** 64px with icons on a narrow window, 208px with labels. It holds the four tabs, the credit, Settings and the theme.
+- **Player bar:** the seek bar shares a line with the name and time. In a window 760px wide or less it takes its own line, so it stays long enough to aim at.
+- **200% scaling:** the smallest window is then 360 by 300. The sidebar closes up and the Player's controls wrap, so no button is cut off.
+- **Spacing:** steps of 8px, with 4px inside a control. Page edges are 16, 24 or 32px by window width. Sections sit 24px apart.
+- **Rows are ruled, not boxed.** A card holds content with a shape of its own: a settings section, the case list, a dialog.
+- **The smallest window is 720 by 600.** Every screen has to work there. The Player's side panes become drawers.
 
-**Rhythm:** Tailwind's 4px scale. Rows are split by hairlines, not boxed. Content with its own shape (a settings section, a dialog, a menu) is a card.
+## Targets
 
-**Narrow windows:** the sidebar drops to icons. Player and Settings controls keep 44px targets (WCAG 2.5.5).
+Every control answers across at least 44 by 44px. A button that looks smaller carries the `hit` class, which widens the clickable area without changing its size. Leave room between neighbors so the areas don't overlap. `hit` sets `position: relative`, so it can't go on an absolutely positioned element.
 
-## Elevation and depth
+Two exceptions:
 
-Stone's three soft shadows and no others (`shadow-low`, `shadow-med`, `shadow-high`, from `base.shadow`): low on cards, medium on menus and popovers, high on dialogs. Tailwind's own shadow steps are switched off, so nothing else can lift. Buttons, rows, notices, settings sections (an inset well on the board) and unavailable or planned work stay flat. Depth is otherwise the board, card and popover steps plus hairlines.
+- **The dividers between Player panes** are thin. The arrow keys resize them, and each pane has a hide button.
+- **Links inside a sentence** are as tall as their line.
 
-## Shapes
+## Shape, depth and motion
 
-Stone's corner scale (`base.radius`, mapped onto Tailwind's steps in `src/globals.css`): `rounded-sm` is inner (4px, parts inside a control such as menu items and key caps), `rounded-md` and `rounded-lg` are element (8px, inputs, selects, tiles, rows and notices), `rounded-xl` is container (12px, cards, panels, dialogs, menus, the drop zone) and `rounded-2xl` is page (24px). `rounded-full` makes pills: buttons, icon buttons, badges, chips, switches, tab lists and segmented controls. Status dots, stepper numbers and the slider thumb are round. One view never mixes square and rounded corners.
+- Corners: 4px inside a control, 8px for inputs, tiles and rows, 12px for cards and dialogs. Buttons, badges and segmented controls are pills.
+- Three soft shadows: `shadow-low`, `shadow-med` for menus, `shadow-high` for dialogs. Cards are flat.
+- Transitions run 150 to 250ms. `prefers-reduced-motion` stops them, and stops the loops.
+- Focus is a 3px ring, 3px outside the control, or just inside it where the edge would clip it.
+- In Windows' forced-colors modes, selected items and controls keep a real border.
 
 ## Components
 
-Controls are the local set in `src/components/ui` (button, badge, card, dialog, confirm dialog, input, label, segmented control, select, switch, tabs, tooltip) styled by the tokens. Shared pieces in `src/components/common` include the status chip, the waveform, the workspace header and the DepoStack mark.
-
-**Astryx:** the DepoStack default UI system is Astryx. DepoAudio does not use it yet. Moving the controls to Astryx would be its own change, after the 1.2.0 release, and only with the owner's yes.
-
-### Buttons
-Pills in Montserrat 700. One gold primary per view: gold fill and border, plum-black label, gold hover, then gold press while held. The secondary (default) button is ink on the sheet with the control line; ghost buttons are ink 2 with no fill until hover. Unavailable is drawn in ink 2 with a hidden line, not as faded gold (see the comment in `src/components/ui/button.jsx`). Workspace heights stay (32px default, 44px where the Player and Settings need the target size).
-
-### Status chips
-A word, an icon and a color, never a color alone: Waiting, Queued, Processing, Done, Failed, Cancelled.
-
-### Waveform and player
-Speaker colors on the board: played bars at full strength, unplayed bars dimmed, and the playback line in the speaker color. Timecodes are mono.
+- **Buttons:** 44px, or 36px with `hit` in a header or row. Amber for the main action, outlined for the rest, no outline for quiet actions. Unavailable is a dashed outline in secondary text, not a faded button.
+- **Notices:** a 3px rule at the left: amber-brown for a warning, red for an error, ink for information.
+- **Status chips:** an icon and a word.
+- **Sliders:** a 10px outlined track in a 44px band, so an empty track still shows.
+- **Dialogs:** serif title, close button at the top right, the main action at the bottom right.
 
 ## Brand
 
-DepoAudio is a separate brand from DepoStack (`DECISIONS.md`, 2026-11-24). It shares DepoStack's colors and type so the products feel related. The app and its windows are named DepoAudio.
+DepoAudio is its own brand. The app and its windows are named DepoAudio.
 
-The DepoStack mark is drawn only from `DepoStackMark.jsx`: never recolored, rotated, skewed or shadowed, and never smaller than 24px.
+It carries one credit, "Powered by DepoStack", at the foot of the sidebar and in Settings > About, in a smaller size than the name. It links to depostack.com and connects nothing. The DepoStack mark is drawn only by `DepoStackMark.jsx`: never recolored, rotated or shadowed, and never under 24px. The logos don't change without the owner's approval.
 
-The app carries one endorsement: "Powered by DepoStack" with the mark at the foot of the sidebar, and "DepoAudio, powered by DepoStack" in Settings > About. The DepoAudio name leads and the credit follows, smaller and in ink 2. The credit is a link to depostack.com and nothing more: no sign-in and no uploads (`DECISIONS.md`, 2026-12-12).
+## Decisions and reasons
 
-## Do's and Don'ts
+| Decision | Reason |
+|---|---|
+| Working text is 15px; reading text is 17px | At 17px throughout, Convert and Settings no longer fit the smallest window without much more scrolling. The text people read at length is the transcript, and that is 17px. |
+| Transcript rows are 44px | Each row is a button that moves the audio, so it needs the full target. About half as many lines fit on screen as before at the default window size, and fewer than half in the smallest window. |
+| The Player's scrubber has its own line | Beside the buttons it was short. On a full-width line each pixel covers less time, which matters in a long recording. |
+| Side panes and bars share one grey | The transcript is the only white area in the Player, so the eye goes there. |
+| Cards are flat | A hairline on white already separates them. |
+| Fonts are bundled unmodified | Source Serif's licence reserves its name for unaltered copies. They add about 270 KB to an app that also ships FFmpeg. |
+| Product names are outlines | Each name keeps its shape without bundling a typeface for one word. |
+| No San Francisco files or SF Symbols | Apple's licence doesn't let them ship in a Windows app. The Mac supplies its own font. |
 
-### Do:
-- Read depo-stack's `DESIGN.md` before UI work, and this file for what is specific to DepoAudio.
-- Change colors in depo-stack's tokens first, then copy them into `design/tokens.json` and run `npm run tokens`.
-- Put a word next to every status color.
-- Keep timecodes and figures in mono.
+## Redesign later
 
-### Don't:
-- Don't use gold for text or tints. Its only border is the primary button's own edge.
-- Don't write a radius or a shadow by hand: use Stone's steps and the three shadow utilities.
-- Don't put redline text on the quiet fill.
-- Don't add a serif face, a second accent color or decorative motion.
-- Don't edit `src/styles/tokens.css` by hand.
+These need more than a restyle and are left as they were:
+
+- Library, Convert and Merge each open differently: Library has a small line above its title and Merge has no title.
+- Some labels are in title case ("Add Files", "Check Sync") and others are not.
+- The app opens Settings at "Model files", which most people never need.
+- Settings > Playback keys explains every refused key in one long paragraph.
+- The DepoAudio name could be redrawn in the new typeface. That is a logo change, so it needs the owner's approval.
+
+## Rules
+
+Do:
+
+- Put a word beside every status color.
+- Check a change in both themes, at 720 by 600, with increased contrast, and with the keyboard.
+
+Don't:
+
+- Don't use amber for text.
+- Don't write a color, corner or shadow by hand.
+- Don't put error text on the quiet fill.
+- Don't add a second icon set or component library.

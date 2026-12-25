@@ -4,25 +4,25 @@ import { cva } from 'class-variance-authority'
 import { cn } from '../../lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full type-button transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out active:translate-y-px disabled:pointer-events-none disabled:translate-y-0 disabled:opacity-45',
+  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full type-button transition-colors duration-150 disabled:pointer-events-none disabled:opacity-45',
   {
     variants: {
       variant: {
-        // Stone's secondary: sheet fill, ink label, the control line.
+        // Secondary: white fill, ink label, the control line.
         default: 'border border-input bg-card text-foreground hover:bg-secondary',
         primary:
-          // Unavailable is drawn as a hidden line in ink 2 (depo-stack/DESIGN.md Buttons), not faded gold.
-          'border border-primary bg-primary text-primary-foreground hover:border-gold-hi hover:bg-gold-hi active:border-[hsl(var(--gold-press))] active:bg-[hsl(var(--gold-press))] disabled:border-dashed disabled:border-[hsl(var(--sub))] disabled:bg-transparent disabled:text-[hsl(var(--sub))] disabled:opacity-100',
+          // Unavailable is drawn as a hidden line in ink 2, not faded gold.
+          'border border-primary bg-primary text-primary-foreground hover:border-gold-hi hover:bg-gold-hi active:border-[hsl(var(--gold-press))] active:bg-[hsl(var(--gold-press))] disabled:border-dashed disabled:border-ink-2 disabled:bg-transparent disabled:text-ink-2 disabled:opacity-100',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-        outline: 'border border-input bg-transparent hover:bg-accent hover:text-accent-foreground',
-        ghost: 'text-[hsl(var(--sub))] hover:text-foreground hover:bg-secondary/70',
-        scan: 'border border-[hsl(var(--blue))] text-[hsl(var(--blue))] bg-[hsl(var(--blue)/0.08)] hover:bg-[hsl(var(--blue)/0.18)] disabled:opacity-40',
+        outline: 'border border-input bg-transparent text-foreground hover:bg-secondary',
+        ghost: 'text-ink-2 hover:text-foreground hover:bg-secondary',
       },
       size: {
-        default: 'h-8 px-3.5 py-1.5',
-        sm: 'h-7 px-2.5',
-        lg: 'h-10 px-6',
-        icon: 'h-8 w-8',
+        default: 'h-11 px-5',
+        // Drawn at 36px, and takes the pointer over 44px.
+        sm: 'hit h-9 px-3.5',
+        lg: 'h-12 px-7',
+        icon: 'hit h-9 w-9 shrink-0',
       },
     },
     defaultVariants: {
