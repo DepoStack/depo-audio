@@ -15,10 +15,10 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 
 pub(crate) const MANIFEST_SUFFIX: &str = ".depoaudio.json";
-const MANIFEST_KIND: &str = "depoaudio.export-manifest";
-const MANIFEST_VERSION: u32 = 1;
-const MERGE_MANIFEST_KIND: &str = "depoaudio.merge-manifest";
-const MERGE_MANIFEST_VERSION: u32 = 1;
+pub(crate) const MANIFEST_KIND: &str = "depoaudio.export-manifest";
+pub(crate) const MANIFEST_VERSION: u32 = 1;
+pub(crate) const MERGE_MANIFEST_KIND: &str = "depoaudio.merge-manifest";
+pub(crate) const MERGE_MANIFEST_VERSION: u32 = 1;
 const MAX_LABEL_CHARS: usize = 100;
 const HASH_CHUNK_BYTES: usize = 1024 * 1024;
 pub(crate) const HASH_CANCELLED_MESSAGE: &str = "Hashing cancelled";
@@ -33,6 +33,15 @@ pub(crate) fn manifest_path_for(output: &Path) -> PathBuf {
 /// Streamed SHA-256 of a file as lowercase hex. `cancelled` is checked between
 /// chunks so a long hash stops with the conversion.
 pub(crate) fn sha256_file(path: &Path, cancelled: &dyn Fn() -> bool) -> Result<(String, u64), String> {
+    sha256_file_with(path, cancelled, &mut |_| {})
+}
+
+/// The same, calling `progress` with the bytes read so far after each chunk.
+pub(crate) fn sha256_file_with(
+    path: &Path,
+    cancelled: &dyn Fn() -> bool,
+    progress: &mut dyn FnMut(u64),
+) -> Result<(String, u64), String> {
     let mut file =
         fs::File::open(path).map_err(|error| format!("Could not read the file to fingerprint it: {error}"))?;
     let mut hasher = Sha256::new();
@@ -50,6 +59,7 @@ pub(crate) fn sha256_file(path: &Path, cancelled: &dyn Fn() -> bool) -> Result<(
         }
         hasher.update(&buffer[..read]);
         total += read as u64;
+        progress(total);
     }
     Ok((hex(&hasher.finalize()), total))
 }

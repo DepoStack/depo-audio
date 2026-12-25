@@ -362,6 +362,8 @@ pub struct AppState {
     pub waveform: crate::waveform::WaveformState,
     /// The one merge or sync detection that may run, and its cancel flag.
     pub(crate) merge: crate::merge::MergeSlot,
+    /// The newest "Check a file", so it can be cancelled.
+    pub(crate) check: crate::check::CheckSlot,
 }
 
 impl Default for AppState {
@@ -378,6 +380,7 @@ impl Default for AppState {
             active_conversions: std::sync::atomic::AtomicUsize::new(0),
             waveform: crate::waveform::WaveformState::default(),
             merge: crate::merge::MergeSlot::default(),
+            check: crate::check::CheckSlot::default(),
         }
     }
 }

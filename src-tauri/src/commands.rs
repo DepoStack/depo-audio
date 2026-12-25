@@ -410,6 +410,39 @@ pub fn merge_cancel_cmd(state: State<'_, AppState>) -> bool {
     state.merge.cancel()
 }
 
+// ── Check a file ──────────────────────────────────────────────────────────────
+
+/// Compare a file with its export record (`record_path`, or the one beside
+/// it), emitting `check:progress` with a percentage. Only reads. A new check
+/// stops the one before it.
+#[tauri::command]
+pub async fn check_file_cmd(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    path: String,
+    record_path: Option<String>,
+) -> Result<crate::check::CheckResult, String> {
+    let cancel = state.check.start();
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::check::check_file(
+            std::path::Path::new(&path),
+            record_path.map(std::path::PathBuf::from),
+            &|| cancel.load(std::sync::atomic::Ordering::Relaxed),
+            &mut |percent| {
+                // Progress is best effort; the result is what the screen relies on.
+                let _ = app.emit("check:progress", percent);
+            },
+        )
+    })
+    .await
+    .map_err(|error| format!("The file check stopped unexpectedly: {error}"))?
+}
+
+#[tauri::command]
+pub fn check_cancel_cmd(state: State<'_, AppState>) {
+    state.check.cancel();
+}
+
 // ── Library commands ──────────────────────────────────────────────────────────
 
 #[tauri::command]

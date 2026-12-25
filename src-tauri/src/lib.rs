@@ -1,6 +1,7 @@
 mod analysis;
 mod bmf;
 mod catdetect;
+mod check;
 mod clock;
 mod commands;
 mod conversion;
@@ -147,6 +148,8 @@ pub fn run() {
             commands::detect_sync_cmd,
             commands::merge_audio_cmd,
             commands::merge_cancel_cmd,
+            commands::check_file_cmd,
+            commands::check_cancel_cmd,
             commands::show_in_folder,
             commands::library_get,
             commands::library_rename_case,

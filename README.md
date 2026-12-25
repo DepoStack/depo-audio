@@ -222,6 +222,7 @@ to its next stop yourself. The Convert presets are named for those stops.
 
 ### Library and detection
 
+- **Check a file**: compares a file with its export record and says whether it matches, is different or can't be checked. Works on outputs and on the recordings they were made from. The record isn't signed, so a match shows only that the two agree.
 - **Case library**: auto-filed by case, with search, archive, inline play and re-export.
 - **Court-software detection**: Case CATalyst, FTR Gold, Eclipse, DigitalCAT, CourtSmart.
 - **Import jobs** straight from detected directories.
@@ -525,6 +526,7 @@ src-tauri/               # Rust backend (Tauri 2)
 │   ├── ffmpeg.rs        # sidecar + filter chain
 │   ├── waveform.rs      # waveform peaks for Player and Compare, decoded and cached per file
 │   ├── merge.rs merge_engine.rs   # Merge
+│   ├── check.rs         # Check a file: compares a file with its export record
 │   ├── manifest.rs      # <output>.depoaudio.json export record
 │   ├── models.rs        # deletion-only cleanup of model files left by v1.0.2
 │   ├── catdetect.rs     # court-software detection
