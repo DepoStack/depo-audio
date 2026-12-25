@@ -441,6 +441,7 @@ export default function App() {
                   onDragLeave={onDragLeave}
                   onDrop={onDrop}
                   browseFiles={browseFiles}
+                  onAddPaths={addFiles}
                   browseOutDir={browseOutDir}
                   removeFile={removeFile}
                   clearAll={clearAll}

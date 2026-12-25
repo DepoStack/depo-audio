@@ -1,5 +1,14 @@
 # Decisions
 
+## 2026-12-23 Add from a link (#86)
+
+- Scope is the milestone in #86: one direct HTTPS file at a time. YouTube and court portals that need a sign-in stay out.
+- The finished download is saved in the Downloads folder, or one the person picks, not in DepoAudio's own folders. It is the person's original recording, so "Clear all DepoAudio data" must never remove it.
+- Limits: 2 GB (the limit for any file DepoAudio opens), one hour, 30 seconds without data, 5 redirects.
+- Only public internet addresses are reached. Each redirect and each address a name resolves to is checked. System proxies are not used, because a proxy looks names up itself and would skip that check.
+- The link is never stored or logged and is not in the export record, because its query can hold a secret.
+- It downloads and never uploads, so "audio is not uploaded" stays true. The site's privacy page needs a line about it before the release that carries this.
+
 ## 2026-12-18 v1.2.1 is released by owner waiver (owner)
 
 - The owner chose to bypass the `NO-GO` gate and release v1.2.1 without the remaining checks.

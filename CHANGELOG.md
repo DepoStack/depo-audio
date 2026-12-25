@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Add a recording from a link.** On Convert, paste a direct https:// link to one audio or video file. DepoAudio downloads it (up to 2 GB), checks that it can read it, saves it in your Downloads folder or one you choose, and adds it to the queue. YouTube, pages that need a sign-in, and networks that need a proxy are not supported.
+
 ### Changed
 
 - **DepoAudio has its own look.** Titles and transcript lines are set in a serif typeface made for reading, and buttons and lists use your computer's own interface font. The page is white by day, and the sidebar, side panes and bottom bars share one quiet grey.

@@ -41,7 +41,7 @@
 - **Proof and listen in the Player.** Follow an existing transcript against the audio, flag lines for review, rewind a little on resume, and solo or mute single microphones while you listen.
 - **Organizes every conversion into a case library.** Each output is auto-filed by case, and recordings can be pulled straight from installed court software.
 - **An export record beside every output.** `<output>.depoaudio.json` holds SHA-256 hashes of the source and output, the app version and the exact FFmpeg filters and encoder settings. The original recording is never changed.
-- **Recordings stay local.** Conversion, playback, analysis and cleanup run on your machine and audio is not uploaded. Optional update checks may use the network. No account or subscription is required.
+- **Recordings stay local.** Conversion, playback, analysis and cleanup run on your machine and audio is not uploaded. The network is used for optional update checks, and to download a recording when you paste a link to one. No account or subscription is required.
 - **No AI in v1.2.** This version has no learned-model processing and does not install or download model files. Local AI is Planned for v2.
 - **Releases pass a gated, manual path.** The build workflow only fills a private draft. Publication runs from a protected environment after the committed release gate binds the exact draft, assets and commits.
 
@@ -139,7 +139,7 @@ flowchart LR
 
 Everything that touches a recording runs on your computer. The app is a React window on top of a
 Rust backend, and the Rust backend drives bundled FFmpeg and FFprobe programs. Optional update
-checks may use the network; audio is not uploaded.
+checks may use the network, and so does downloading a recording from a link you paste; audio is not uploaded.
 
 ### One recording, from drop to case library
 
