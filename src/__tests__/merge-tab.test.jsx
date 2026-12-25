@@ -115,6 +115,24 @@ describe('MergeTab', () => {
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
   })
 
+  it('says the export record was saved beside the merged file', async () => {
+    render(<MergeTab />)
+    await addFiles(['/a.wav', '/b.wav'])
+    fireEvent.click(screen.getByRole('button', { name: 'Merge' }))
+    await waitFor(() => expect(finishMerge).not.toBeNull())
+    await act(async () =>
+      finishMerge.resolve({
+        outputName: 'merged.wav',
+        recordName: 'merged.wav.depoaudio.json',
+        outputSize: 100,
+        duration: 10,
+        sourcesUsed: 2,
+        syncOffsets: [0, 1.25],
+      }),
+    )
+    expect(await screen.findByText('Export record saved: merged.wav.depoaudio.json')).toBeInTheDocument()
+  })
+
   it('stops between sync checks when Cancel comes before the next one starts', async () => {
     let finishFirst = null
     invoke.mockImplementation(command => {

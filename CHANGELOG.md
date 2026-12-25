@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Merge saves an export record.** Every converted file had one, but a merged file did not. A merged file now gets `<output>.depoaudio.json` with each recording's name, SHA-256 and timing offset, the merge method and the encoder settings. If the record can't be saved, the merge fails and leaves no file behind.
+
 ## [1.2.1] - Unpublished
 
 ### What this release includes

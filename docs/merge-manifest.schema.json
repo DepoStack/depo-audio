@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "depoaudio.merge-manifest.v1",
+  "title": "DepoAudio merge manifest, version 1",
+  "description": "Written by DepoAudio as <output>.depoaudio.json next to each merged file. It records which recordings were merged, where each was placed, by which build, and how. It never contains folder paths. Mirror of src-tauri/src/manifest.rs (MergeManifest); a Rust test checks real merges against this file. A converted file's record has another kind: see export-manifest.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "manifestVersion",
+    "createdAt",
+    "app",
+    "sources",
+    "merge",
+    "output"
+  ],
+  "properties": {
+    "kind": {
+      "const": "depoaudio.merge-manifest"
+    },
+    "manifestVersion": {
+      "const": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "description": "UTC time the record was written (RFC 3339, seconds).",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "DepoAudio"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.-]+)?$"
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "description": "Two to four recordings, in the order they were listed. The first is the reference the others are measured against.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fileName",
+          "sha256",
+          "sizeBytes",
+          "offsetSeconds",
+          "placedAtSample"
+        ],
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "description": "File name only."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "offsetSeconds": {
+            "type": "number",
+            "description": "How much later this recording starts than the first source, measured by comparing their sound; negative when it starts earlier. 0 for the first source."
+          },
+          "placedAtSample": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Where this recording's first sample was placed in the merge, in samples at merge.sampleRate. The earliest recording is at 0."
+          }
+        }
+      }
+    },
+    "merge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "sampleRate",
+        "mergedSamples",
+        "encoderArgs"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "loudest",
+            "mix-all"
+          ],
+          "description": "loudest: the loudest source in each 500 ms, with a 50 ms crossfade. mix-all: the average of the sources."
+        },
+        "sampleRate": {
+          "const": 48000,
+          "description": "Each source was decoded to mono at this rate and merged at it."
+        },
+        "mergedSamples": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The length of the merge in samples at sampleRate, before encoding."
+        },
+        "encoderArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The exact FFmpeg encoder arguments for the output, without file paths."
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fileName",
+        "sha256",
+        "sizeBytes",
+        "format",
+        "sampleRate",
+        "wavHeader"
+      ],
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "description": "File name only; the record sits next to this file."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "format": {
+          "enum": [
+            "wav",
+            "mp3",
+            "flac",
+            "opus",
+            "m4a"
+          ]
+        },
+        "sampleRate": {
+          "type": "integer",
+          "minimum": 8000,
+          "maximum": 192000
+        },
+        "wavHeader": {
+          "enum": [
+            "riff",
+            "rf64",
+            null
+          ],
+          "description": "For a WAV output, the header read from the finished file's first four bytes. Null for other formats."
+        }
+      }
+    }
+  }
+}

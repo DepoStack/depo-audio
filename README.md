@@ -214,7 +214,7 @@ to its next stop yourself. The Convert presets are named for those stops.
 
 ### Safety for legal audio
 
-- **An export record beside every output** (`<output>.depoaudio.json`): source and output names (never folders), SHA-256 of both, the app version, the exact FFmpeg filters and encoder settings, the converted audio track and the recording start time when there is one. Schema: [`docs/export-manifest.schema.json`](docs/export-manifest.schema.json).
+- **An export record beside every output** (`<output>.depoaudio.json`): source and output names (never folders), SHA-256 of both, the app version, the exact FFmpeg filters and encoder settings, the converted audio track and the recording start time when there is one. A merged file's record names every recording that went in and the offset used. Schemas: [converted files](docs/export-manifest.schema.json) and [merged files](docs/merge-manifest.schema.json).
 - **The audio stays in place**: no added delay. Trim stops at the first sample above the threshold and the export record says how many samples it removed. Keep Original refuses MP3, M4A or Opus that would lose channels, and every step names the first audio track. A conversion that would move or drop audio is refused with a message.
 - **The original is never changed.** Temporary copies go in a private per-run work folder that is cleared at every launch.
 - **Your data**: Settings shows where DepoAudio keeps its data, and lets you back up, restore or clear all of it. DepoAudio does not encrypt local data itself, so keep full-disk encryption on ([`docs/LOCAL-DATA.md`](docs/LOCAL-DATA.md)).
