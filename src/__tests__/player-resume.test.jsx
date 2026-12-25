@@ -94,6 +94,16 @@ describe('pick up where you left off', () => {
     expect(screen.queryByText(/Picked up/)).not.toBeInTheDocument()
   })
 
+  it('starts at 0:00 when asked before the recording has loaded', async () => {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+    const view = await openPlayer()
+    const audio = control(view)
+    fireEvent.click(screen.getByRole('button', { name: 'Start at 0:00' }))
+    fireEvent.loadedMetadata(audio)
+    expect(audio.currentTime).toBe(0)
+    expect(saved().position).toBe(0)
+  })
+
   it('saves the position as it plays and when the Player closes', async () => {
     const view = await openPlayer({ openRequest: { paths: ['/c/one.wav'] } })
     const audio = control(view)

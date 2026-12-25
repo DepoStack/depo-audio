@@ -1107,7 +1107,11 @@ export default function PlayerTab({ dropHandlerRef, onConvertFiles, openRequest,
         size="sm"
         variant="outline"
         onClick={() => {
+          // The recording may still be loading, with the saved place to come.
+          restoreRef.current = null
+          lastTimeRef.current = { path: activePath, time: 0 }
           seekTo(0)
+          keepPosition()
           setResumed(null)
         }}
       >
