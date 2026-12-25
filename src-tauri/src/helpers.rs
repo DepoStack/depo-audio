@@ -1182,10 +1182,8 @@ pub(crate) fn output_args_with_depth(format: &str, rate: &str, mp3_bitrate: u32,
             rate.into(),
         ],
         // Plain RIFF. A WAV that may pass 4 GiB also gets `wav_rf64_args`.
-        _ => {
-            let codec = if wav_bits == 24 { "pcm_s24le" } else { "pcm_s16le" };
-            vec!["-acodec".into(), codec.into(), "-ar".into(), rate.into()]
-        }
+        _ if wav_bits == 24 => vec!["-acodec".into(), "pcm_s24le".into(), "-ar".into(), rate.into()],
+        _ => vec!["-acodec".into(), "pcm_s16le".into(), "-ar".into(), rate.into()],
     };
     // Outputs are audio only. Without -vn, FFmpeg maps a video input's picture
     // into an M4A output (the ipod muxer accepts H.264), and the LGPL sidecars

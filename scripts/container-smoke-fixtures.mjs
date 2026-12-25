@@ -87,13 +87,14 @@ export const CONTAINERS = [
 ]
 
 // The output options the app adds for every conversion (helpers.rs
-// output_args at 48 kHz): drop video and subtitle streams, then encode audio.
+// output_args_with_depth at 48 kHz): drop video and subtitle streams, then encode audio.
 // A WAV that may pass 4 GiB also gets `-rf64 auto` (helpers.rs
-// wav_rf64_args), so both WAV forms are run. The self-test checks this list
+// wav_rf64_args), and a WAV can be 16-bit or 24-bit, so each form is run. The self-test checks this list
 // against helpers.rs, so the smoke cannot drift from the app's arguments.
 export const APP_OUTPUTS = [
   { extension: 'wav', args: ['-vn', '-sn', '-acodec', 'pcm_s16le', '-ar', '48000'] },
   { extension: 'wav', variant: 'rf64', args: ['-vn', '-sn', '-acodec', 'pcm_s16le', '-ar', '48000', '-rf64', 'auto'] },
+  { extension: 'wav', variant: '24bit', args: ['-vn', '-sn', '-acodec', 'pcm_s24le', '-ar', '48000'] },
   { extension: 'm4a', args: ['-vn', '-sn', '-c:a', 'aac', '-b:a', '128k', '-ar', '48000'] },
 ]
 
@@ -101,17 +102,18 @@ export const APP_OUTPUTS = [
 // `-vn -sn` prefix, the arm's string literals (`rate` as 48000), and the
 // `-rf64 auto` pair from wav_rf64_args.
 export function appOutputsFromHelpers(helpersSource) {
-  const body = helpersSource.match(/pub\(crate\) fn output_args\([^)]*\)[^{]*\{([\s\S]*?)\n\}\n/u)?.[1]
-  if (!body) throw new Error('helpers.rs has no output_args function')
+  const body = helpersSource.match(/pub\(crate\) fn output_args_with_depth\([^)]*\)[^{]*\{([\s\S]*?)\n\}\n/u)?.[1]
+  if (!body) throw new Error('helpers.rs has no output_args_with_depth function')
   const literals = text =>
     [...text.matchAll(/"([^"]*)"\.into\(\)|\b(rate)\.into\(\)/gu)].map(match => (match[2] ? '48000' : match[1]))
   const arm = pattern => {
     const found = body.match(pattern)?.[1]
-    if (!found) throw new Error(`helpers.rs output_args has no arm matching ${pattern}`)
+    if (!found) throw new Error(`helpers.rs output_args_with_depth has no arm matching ${pattern}`)
     return literals(found)
   }
   const prefix = literals(body.match(/let mut args: Vec<String> = vec!\[([^\]]*)\]/u)?.[1] ?? '')
   const wav = arm(/\n\s*_ => vec!\[([^\]]*)\]/u)
+  const wav24 = arm(/\n\s*_ if wav_bits == 24 => vec!\[([^\]]*)\]/u)
   const m4a = arm(/"m4a" => vec!\[([^\]]*)\]/u)
   const rf64Body = helpersSource.match(/pub\(crate\) fn wav_rf64_args\([^)]*\)[^{]*\{([\s\S]*?)\n\}\n/u)?.[1]
   if (!rf64Body) throw new Error('helpers.rs has no wav_rf64_args function')
@@ -119,6 +121,7 @@ export function appOutputsFromHelpers(helpersSource) {
   return [
     { extension: 'wav', args: [...prefix, ...wav] },
     { extension: 'wav', variant: 'rf64', args: [...prefix, ...wav, ...rf64] },
+    { extension: 'wav', variant: '24bit', args: [...prefix, ...wav24] },
     { extension: 'm4a', args: [...prefix, ...m4a] },
   ]
 }
