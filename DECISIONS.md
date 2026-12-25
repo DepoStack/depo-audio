@@ -91,3 +91,8 @@
 - A merge writes `<output>.depoaudio.json` with `kind` `depoaudio.merge-manifest`, version 1, described in `docs/merge-manifest.schema.json`. The Convert record stays version 1 and unchanged.
 - Why not a version 2 of the Convert record: it has exactly one `source`, one channel map and one start time, and a merge has none of those. A shared version 2 would make those fields optional for everyone and would make every existing reader handle two shapes under one name.
 - Each source is fingerprinted from the file the person selected, not from any temporary copy, as Convert does. The record states the measured offset and also the sample where the recording was placed, because the placement is what the merge really used.
+
+## 2026-12-25 "Check a file" sits in Library (owner, #323)
+- The owner chose Library for it ("Put it in Library"). It is a button beside Import audio that opens a dialog, and it works while the Library is read-only because it uses no Library data.
+- It says Matches, Different or Can't check. It never says authentic, certified or verified: the record is a plain, unsigned file, and anyone who can change both files can make them agree. The dialog says so with every match.
+- The record is treated as untrusted: at most 16 MiB, only the fields needed are read, and names from it lose control and text-direction characters before they are shown.

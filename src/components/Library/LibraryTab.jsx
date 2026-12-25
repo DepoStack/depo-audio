@@ -12,6 +12,7 @@ import {
   Briefcase,
   Loader2,
   FolderSearch,
+  FileCheck,
 } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { useSpeakerColors, speakerColorAt } from '../../lib/speakerColors'
@@ -26,6 +27,7 @@ import { ConfirmDialog } from '../ui/confirm-dialog'
 import WorkspaceHeader from '../common/WorkspaceHeader'
 import LibraryFile from './LibraryFile'
 import ImportModal from './ImportModal'
+import CheckFileModal from './CheckFileModal'
 import { catJobPaths } from '../../lib/queue'
 
 const CAT_JOB_PAGE_SIZE = 20
@@ -48,6 +50,7 @@ export default function LibraryTab({
   const [editingCase, setEditingCase] = useState(null)
   const [editName, setEditName] = useState('')
   const [importModal, setImportModal] = useState(false)
+  const [checkModal, setCheckModal] = useState(false)
   const [catSoftware, setCatSoftware] = useState(null)
   const [catJobs, setCatJobs] = useState([])
   const [visibleCatJobCount, setVisibleCatJobCount] = useState(CAT_JOB_PAGE_SIZE)
@@ -209,7 +212,7 @@ export default function LibraryTab({
       </div>
       {/* Sticky toolbar — search stays put while the list scrolls */}
       <div className="library-toolbar sticky top-0 z-10 flex flex-wrap items-center gap-2.5 px-5 md:px-8 py-3 border-b border-border bg-[hsl(var(--surface))]">
-        <div className="library-search flex-1 min-w-[220px] max-w-[420px] relative flex items-center">
+        <div className="library-search flex-1 min-w-[270px] max-w-[420px] relative flex items-center">
           <Label htmlFor="library-search" className="sr-only">
             Search Library cases and participants
           </Label>
@@ -257,6 +260,15 @@ export default function LibraryTab({
           title={readOnly ? 'Library storage is read-only until repaired' : undefined}
         >
           <Download size={12} aria-hidden="true" className="shrink-0" /> Import audio
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="library-toolbar-action"
+          onClick={() => setCheckModal(true)}
+        >
+          <FileCheck size={13} aria-hidden="true" /> Check a file
         </Button>
         <Button
           type="button"
@@ -671,6 +683,8 @@ export default function LibraryTab({
           onStorageError={onStorageError}
         />
       )}
+
+      {checkModal && <CheckFileModal onClose={() => setCheckModal(false)} />}
 
       <ConfirmDialog
         open={!!confirm}

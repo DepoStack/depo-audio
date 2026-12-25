@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Check a file.** In Library, choose a file to see whether it has changed since DepoAudio saved its export record. It works on converted and merged files and on the recordings they were made from, even if they were renamed. The record isn't signed, so a match shows only that the file and the record agree.
+
 ### Fixed
 
 - **Merge saves an export record.** Every converted file had one, but a merged file did not. A merged file now gets `<output>.depoaudio.json` with each recording's name, SHA-256 and timing offset, the merge method and the encoder settings. If the record can't be saved, the merge fails and leaves no file behind.
