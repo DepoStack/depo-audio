@@ -10,6 +10,7 @@ export default function usePreferences() {
   const [outDir, setOutDir] = useState('')
   const [rate, setRate] = useState('48000')
   const [mp3Bitrate, setMp3Bitrate] = useState(192)
+  const [wavBits, setWavBits] = useState(16)
   const [normalize, setNormalize] = useState(false)
   const [trim, setTrim] = useState(false)
   const [fade, setFade] = useState(false)
@@ -74,6 +75,7 @@ export default function usePreferences() {
         setThemePref(storedTheme)
         if (p.rate) setRate(p.rate)
         if (p.mp3Bitrate != null) setMp3Bitrate(p.mp3Bitrate)
+        setWavBits(p.wavBits === 24 ? 24 : 16)
         if (p.outDir !== undefined) setOutDir(p.outDir)
         if (p.labels?.length) setLabels(p.labels)
         if (p.chanVols?.length) setChanVols(p.chanVols)
@@ -116,6 +118,7 @@ export default function usePreferences() {
           format: formatOut,
           rate,
           mp3Bitrate,
+          wavBits,
           outDir,
           labels,
           chanVols,
@@ -151,6 +154,7 @@ export default function usePreferences() {
     formatOut,
     rate,
     mp3Bitrate,
+    wavBits,
     outDir,
     labels,
     chanVols,
@@ -192,6 +196,8 @@ export default function usePreferences() {
     setRate,
     mp3Bitrate,
     setMp3Bitrate,
+    wavBits,
+    setWavBits,
     normalize,
     setNormalize,
     trim,

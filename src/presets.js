@@ -8,14 +8,18 @@
 // software, and the picker says so.
 //
 // A preset sets only what the destination needs: the channel mode, the
-// format and, for MP3, the bitrate. It never turns processing on or off and
-// never changes the sample rate (no destination here needs one; Opus is
-// always 48 kHz). Processing is the person's own choice, made below the
+// format and, for MP3, the bitrate. The WAV presets use 16-bit, which is what
+// CAT software is sent. Archive also sets the sample rate to "Same as source",
+// because an archive copy should not be resampled; no other preset changes
+// the rate. No preset turns processing on or off.
+// Processing is the person's own choice, made below the
 // presets, and each preset card says "No processing" or lists what they
 // turned on.
 //
 // Presets are not stored anywhere. The picker compares the current settings
 // with each preset; when none matches, it shows "Custom" and changes nothing.
+
+import { SOURCE_RATE } from './constants'
 
 export const STENOGRAPH_ASSOCIATE_AUDIO = 'https://solutioncenter.stenograph.com/associateaudio'
 export const STENOGRAPH_SINGLE_CHANNEL = 'https://solutioncenter.stenograph.com/singlechannelaudio'
@@ -37,6 +41,7 @@ export const OPUS_CATALYST_NOTE =
 
 // What a preset does with the sample rate, ending its basis line.
 export const KEEPS_RATE_NOTE = 'Keeps your sample rate setting.'
+export const SOURCE_RATE_NOTE = "Keeps each recording's own sample rate."
 export const OPUS_RATE_NOTE = 'Opus is always 48 kHz.'
 
 // Fields of the learned-model processing removed in 1.2.0. Presets never set
@@ -128,7 +133,15 @@ export const PRESETS = [
     desc: 'One mixed WAV. The audio starts where the recording starts unless you turn on Trim.',
     basis: `Stenograph lists WAV for audio association and says to convert MP3 to WAV for CATalyst 21 or older. ${KEEPS_RATE_NOTE}`,
     source: STENOGRAPH_ASSOCIATE_AUDIO,
-    settings: { mode: 'stereo', format: 'wav' },
+    settings: { mode: 'stereo', format: 'wav', wavBits: 16 },
+  },
+  {
+    id: 'catalyst-separate-wav',
+    name: 'For CATalyst, separate microphones (WAV)',
+    desc: 'One WAV that keeps every microphone on its own channel.',
+    basis: `Stenograph says CATalyst keeps each channel for playback. Choose this to hear one microphone at a time, or audio sync for one mix. ${KEEPS_RATE_NOTE}`,
+    source: STENOGRAPH_ASSOCIATE_AUDIO,
+    settings: { mode: 'keep', format: 'wav', wavBits: 16 },
   },
   {
     id: 'other-cat-wav',
@@ -136,7 +149,7 @@ export const PRESETS = [
     desc: 'One mixed 16-bit WAV.',
     basis: `Plain WAV. We have no vendor source for other CAT programs, so check what yours accepts. ${KEEPS_RATE_NOTE}`,
     source: null,
-    settings: { mode: 'stereo', format: 'wav' },
+    settings: { mode: 'stereo', format: 'wav', wavBits: 16 },
   },
   {
     id: 'scopist-mp3',
@@ -152,15 +165,15 @@ export const PRESETS = [
     desc: 'Splits the microphone channels into separate WAV files, named from the channel labels.',
     basis: `Separate WAV files for listening to one microphone at a time. Stenograph lists WAV for audio association. ${KEEPS_RATE_NOTE}`,
     source: STENOGRAPH_ASSOCIATE_AUDIO,
-    settings: { mode: 'split', format: 'wav' },
+    settings: { mode: 'split', format: 'wav', wavBits: 16 },
   },
   {
     id: 'archive-flac',
     name: 'Archive — lossless (FLAC)',
     desc: 'Keeps the original channels in lossless FLAC.',
-    basis: `FLAC is not on Stenograph's list of formats CATalyst can associate. Keep it as the archive copy. ${KEEPS_RATE_NOTE}`,
+    basis: `FLAC is not on Stenograph's list of formats CATalyst can associate. Keep it as the archive copy. ${SOURCE_RATE_NOTE}`,
     source: STENOGRAPH_ASSOCIATE_AUDIO,
-    settings: { mode: 'keep', format: 'flac' },
+    settings: { mode: 'keep', format: 'flac', rate: SOURCE_RATE },
     // Its name promises the recording unchanged, so choosing it while
     // processing is on asks first (keep processing, or turn it off).
     asksAboutProcessing: true,
@@ -176,7 +189,7 @@ export const PRESETS = [
 ]
 
 // The settings a preset sets, and nothing else: applying one copies these.
-export const PRESET_FIELDS = ['mode', 'format', 'mp3Bitrate']
+export const PRESET_FIELDS = ['mode', 'format', 'mp3Bitrate', 'wavBits', 'rate']
 
 // The presets shipped in 1.0.x (the latest published release is 1.0.2;
 // 1.1.0 was never published and kept the same presets), kept only so the
@@ -272,13 +285,15 @@ export const LEGACY_PRESETS = [
   },
 ]
 
-// True when the current settings give the format, channel mode and bitrate
-// the preset sets. Processing and the sample rate are not part of a preset,
-// so they are not compared; the MP3 bitrate is compared only for MP3.
+// True when the current settings give everything the preset sets. Processing
+// is never part of a preset, so it is not compared, and the sample rate is
+// compared only for a preset that sets one.
 export function settingsMatchPreset(current, presetSettings) {
   return (
     current.mode === presetSettings.mode &&
     current.format === presetSettings.format &&
+    (presetSettings.rate === undefined || current.rate === presetSettings.rate) &&
+    (presetSettings.wavBits === undefined || (current.wavBits ?? 16) === presetSettings.wavBits) &&
     (presetSettings.format !== 'mp3' || current.mp3Bitrate === (presetSettings.mp3Bitrate ?? 192))
   )
 }
@@ -307,8 +322,8 @@ export function settingsMatchLegacyPreset(current, legacySettings) {
 }
 
 // Describe the current settings for the picker without changing them:
-// - `matches`: every built-in preset whose format, mode and bitrate the
-//   settings have (several destinations can share one format);
+// - `matches`: every built-in preset whose own settings these are (several
+//   destinations can share one format);
 // - `processing`: the names of the processing options that will run;
 // - `legacy`: the earlier preset the settings are still exactly (or null),
 //   so the picker can say where the processing came from.

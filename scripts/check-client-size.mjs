@@ -22,7 +22,11 @@ const budgets = {
   // Raised to 642 KiB when Merge returned to the sidebar for v1.2.0 (#231):
   // the Merge tab's chunk took the measured total to 628.7 KiB, and 642 is
   // ceil(628.7 * 1.02), the same 2% headroom.
-  javascript: 642 * 1024,
+  //
+  // Raised to 657 KiB for the source-rate, WAV bit depth and separate
+  // microphone choices on Convert (#320 to #322). Adding from a link and those
+  // choices took the measured total to 643.2 KiB; 657 is ceil(643.2 * 1.02).
+  javascript: 657 * 1024,
   // Raised from 64 KiB with the DepoStack brand foundation: the bundled
   // Archivo and Fragment Mono @font-face rules with their size-adjusted fallbacks
   // (src/styles/fonts.css) and the type-role utilities add ~2 KiB over main

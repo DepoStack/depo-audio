@@ -24,6 +24,7 @@ function conversionOptions(files, overrides = {}) {
     formatOut: 'wav',
     rate: '48000',
     mp3Bitrate: 192,
+    wavBits: 24,
     labels: [],
     chanVols: [],
     normalize: false,
@@ -438,6 +439,9 @@ describe('conversion results', () => {
       result.current.startConversion(conversionOptions([file], { mode, autoLevel: true }))
     })
     await waitFor(() => expect(invoke.mock.calls.some(([command]) => command === 'convert')).toBe(true))
-    expect(invoke.mock.calls.find(([command]) => command === 'convert')[1].job.autoLevel).toBe(sent)
+    expect(invoke.mock.calls.find(([command]) => command === 'convert')[1].job).toMatchObject({
+      autoLevel: sent,
+      wavBits: 24,
+    })
   })
 })

@@ -8,6 +8,7 @@ import {
   PRESETS,
   PRESET_FIELDS,
   PROCESSING_OPTIONS,
+  SOURCE_RATE_NOTE,
   STENOGRAPH_ASSOCIATE_AUDIO,
   STENOGRAPH_SINGLE_CHANNEL,
   STENOGRAPH_SOURCES,
@@ -26,6 +27,7 @@ const DEFAULTS = {
   format: 'wav',
   rate: '48000',
   mp3Bitrate: 192,
+  wavBits: 16,
   normalize: false,
   trim: false,
   fade: false,
@@ -35,12 +37,13 @@ const DEFAULTS = {
   declip: false,
 }
 const current = (extra = {}) => ({ ...DEFAULTS, ...extra })
-const PROCESSING_KEYS = ['normalize', 'trim', 'fade', 'fadeDur', 'hpf', 'autoLevel', 'declip', 'rate']
+const PROCESSING_KEYS = ['normalize', 'trim', 'fade', 'fadeDur', 'hpf', 'autoLevel', 'declip']
 
 describe('destination-named presets', () => {
   it('names each preset for where the file is going and states its basis', () => {
     expect(PRESETS.map(p => p.name)).toEqual([
       'For CATalyst audio sync (WAV)',
+      'For CATalyst, separate microphones (WAV)',
       'For other or older CAT software (WAV)',
       'Send to scopist — small (MP3 192k)',
       'One file per microphone (WAV)',
@@ -82,7 +85,7 @@ describe('destination-named presets', () => {
     expect(OPUS_CATALYST_NOTE).not.toMatch(/associat\w* (?:needs|requires) CATalyst 20/)
   })
 
-  it('sets only the format, channel mode and MP3 bitrate the destination needs', () => {
+  it('sets only what the destination needs, and never processing', () => {
     for (const p of PRESETS) {
       expect(
         Object.keys(p.settings).every(key => PRESET_FIELDS.includes(key)),
@@ -90,19 +93,30 @@ describe('destination-named presets', () => {
       ).toBe(true)
       for (const key of PROCESSING_KEYS) expect(p.settings, p.id).not.toHaveProperty(key)
     }
-    expect(byId('catalyst-wav').settings).toEqual({ mode: 'stereo', format: 'wav' })
-    expect(byId('other-cat-wav').settings).toEqual({ mode: 'stereo', format: 'wav' })
+    expect(byId('catalyst-wav').settings).toEqual({ mode: 'stereo', format: 'wav', wavBits: 16 })
+    expect(byId('catalyst-separate-wav').settings).toEqual({ mode: 'keep', format: 'wav', wavBits: 16 })
+    expect(byId('other-cat-wav').settings).toEqual({ mode: 'stereo', format: 'wav', wavBits: 16 })
     expect(byId('scopist-mp3').settings).toEqual({ mode: 'stereo', format: 'mp3', mp3Bitrate: 192 })
-    expect(byId('split-wav').settings).toEqual({ mode: 'split', format: 'wav' })
-    expect(byId('archive-flac').settings).toEqual({ mode: 'keep', format: 'flac' })
+    expect(byId('split-wav').settings).toEqual({ mode: 'split', format: 'wav', wavBits: 16 })
+    expect(byId('archive-flac').settings).toEqual({ mode: 'keep', format: 'flac', rate: 'source' })
+    // Archive is the one preset that sets a sample rate.
+    expect(PRESETS.filter(p => 'rate' in p.settings).map(p => p.id)).toEqual(['archive-flac'])
     expect(byId('small-opus').settings).toEqual({ mode: 'stereo', format: 'opus' })
   })
 
   it('says in each basis line what it does with the sample rate', () => {
     for (const p of PRESETS) {
-      const rateNote = p.settings.format === 'opus' ? OPUS_RATE_NOTE : KEEPS_RATE_NOTE
+      const rateNote =
+        p.settings.format === 'opus' ? OPUS_RATE_NOTE : p.settings.rate ? SOURCE_RATE_NOTE : KEEPS_RATE_NOTE
       expect(p.basis.endsWith(rateNote), p.id).toBe(true)
     }
+  })
+
+  it('says when to choose separate microphones and when to choose the mix', () => {
+    const separate = byId('catalyst-separate-wav')
+    expect(separate.source).toBe(STENOGRAPH_ASSOCIATE_AUDIO)
+    expect(separate.basis).toMatch(/^Stenograph says CATalyst keeps each channel for playback/)
+    expect(separate.basis).toMatch(/one microphone at a time, or audio sync for one mix/)
   })
 
   it('claims no processing in any preset copy', () => {
@@ -158,11 +172,16 @@ describe('matching the current settings', () => {
     expect(describeSettings(DEFAULTS).matches.map(p => p.id)).toEqual(['catalyst-wav', 'other-cat-wav'])
   })
 
-  it('ignores the sample rate and processing, which no preset sets', () => {
+  it('ignores processing, and the sample rate where the preset sets none', () => {
     const wav = byId('catalyst-wav').settings
     expect(settingsMatchPreset(current({ ...wav, rate: '22050' }), wav)).toBe(true)
     expect(settingsMatchPreset(current({ ...wav, normalize: true }), wav)).toBe(true)
     expect(settingsMatchPreset(current({ ...wav, mp3Bitrate: 320 }), wav)).toBe(true)
+    // 24-bit is not what a CAT preset makes, and a fixed rate is not Archive.
+    expect(settingsMatchPreset(current({ ...wav, wavBits: 24 }), wav)).toBe(false)
+    const archive = byId('archive-flac').settings
+    expect(settingsMatchPreset(current(archive), archive)).toBe(true)
+    expect(settingsMatchPreset(current({ ...archive, rate: '48000' }), archive)).toBe(false)
     const mp3 = byId('scopist-mp3').settings
     expect(settingsMatchPreset(current({ ...mp3, mp3Bitrate: 320 }), mp3)).toBe(false)
   })
@@ -176,7 +195,11 @@ describe('matching the current settings', () => {
   })
 
   it('shows Custom when no preset has the format', () => {
-    for (const extra of [{ format: 'm4a' }, { mode: 'keep', format: 'wav' }, { format: 'mp3', mp3Bitrate: 128 }]) {
+    for (const extra of [
+      { format: 'm4a' },
+      { mode: 'keep', format: 'wav', wavBits: 24 },
+      { format: 'mp3', mp3Bitrate: 128 },
+    ]) {
       const state = describeSettings(current(extra))
       expect(state.kind).toBe('custom')
       expect(state.matches).toEqual([])
@@ -221,10 +244,10 @@ describe('settings saved by earlier versions', () => {
     expect(state.processing).toEqual(['Balance Microphone Levels', 'Normalize Volume'])
   })
 
-  it('keeps the 1.0.x Archive settings, which had no processing, as that format', () => {
+  it('describes the 1.0.x Archive settings, which resample, as that earlier preset and not the current one', () => {
     const archive = LEGACY_PRESETS.find(p => p.id === 'archive')
     const state = describeSettings(current(archive.settings))
-    expect(state.kind).toBe('preset')
-    expect(state.preset.id).toBe('archive-flac')
+    expect(state).toMatchObject({ kind: 'custom', matches: [], processing: [] })
+    expect(state.legacy.id).toBe('archive')
   })
 })

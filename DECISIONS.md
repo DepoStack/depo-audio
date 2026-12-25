@@ -98,3 +98,10 @@
 - The "powered by DepoStack" credit stays in the sidebar and in Settings > About.
 - This work is not part of 1.2.1.
 - The reasons for each design choice are in `DESIGN.md`.
+
+## 2026-12-25 Keep the recording's own rate and depth (#320, #321, #322)
+- Archive is the one preset that sets a sample rate, to "Same as source". An archive copy that has been resampled is not the recording, so Archive is the exception to the rule that a preset leaves the rate alone. This narrows that rule; it still holds for every other preset, and no preset touches processing.
+- "Same as source" is offered for WAV and FLAC only. MP3, M4A, Opus and SGMCA encoders accept fixed lists of rates, so they would sometimes have to resample without saying so. The backend refuses the combination, and refuses a recording whose rate it cannot read.
+- The out-of-box rate stays 48,000 Hz and WAV stays 16-bit, so nobody's output changes until they choose it. Saved settings are not rewritten: a person whose settings are the earlier Archive preset sees them described that way.
+- Every WAV preset sets 16-bit, "One file per microphone" included, because each one is for a file that may go into CAT software.
+- "For CATalyst, separate microphones" is an extra preset and does not replace the mix, because the mix is what most people expect to hear. Its claim comes from Stenograph's Associate Audio File page. Nobody has tested it in CATalyst yet, and the app says so.

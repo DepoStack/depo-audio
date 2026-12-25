@@ -2511,6 +2511,8 @@ pub(crate) fn queue_streams_info(path: &Path) -> crate::manifest::AudioStreamsIn
                 vec![crate::manifest::AudioStreamSummary {
                     channels: Some(info.channels),
                     sample_rate: Some(info.sample_rate),
+                    bits_per_sample: (info.layout.format.codec() == Codec::Pcm)
+                        .then(|| u32::from(info.layout.format.bits_per_sample)),
                     language: None,
                     title: None,
                 }]
@@ -2899,6 +2901,7 @@ pub(crate) fn prepare_feed(src: &Path, cancelled: &dyn Fn() -> bool) -> Result<D
         Some(info.output_duration_secs),
         Some(info.channels),
         Some(info.sample_rate),
+        16,
     );
     let paths: Vec<PathBuf> = inputs.iter().map(|input| input.path.clone()).collect();
     let args = merge_args(&paths, &output, estimate);

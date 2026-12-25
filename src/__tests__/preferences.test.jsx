@@ -154,6 +154,7 @@ describe('saved processing from earlier presets', () => {
       format: 'mp3',
       rate: '44100',
       mp3Bitrate: 192,
+      wavBits: 24,
       normalize: true,
       trim: true,
       fade: true,
@@ -174,6 +175,7 @@ describe('saved processing from earlier presets', () => {
       autoLevel: true,
       declip: true,
       rate: '44100',
+      wavBits: 24,
       formatOut: 'mp3',
     })
     await waitFor(() => expect(invoke.mock.calls.some(([command]) => command === 'prefs_set')).toBe(true), {

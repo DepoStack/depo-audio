@@ -11,8 +11,8 @@ use crate::ffmpeg::{
     probe_manifest_source_cancellable, run_ffmpeg_with_timeout,
 };
 use crate::helpers::{
-    basename, output_args, output_ext, prepare_audio_feed_with_cancel, safe_ffmpeg_input_prelude, safe_label,
-    wav_estimated_bytes, wav_rf64_args, AudioFeed, FeedOptions,
+    basename, output_args_with_depth, output_ext, prepare_audio_feed_with_cancel, safe_ffmpeg_input_prelude,
+    safe_label, wav_estimated_bytes, wav_rf64_args, AudioFeed, FeedOptions,
 };
 use crate::manifest::{self, FileRecord, ManifestInput, OutputFacts};
 use crate::safety::TempFile;
@@ -327,6 +327,23 @@ fn validate_finite_range(label: &str, value: f64, min: f64, max: f64) -> Result<
     Ok(())
 }
 
+/// `ConvertJob::rate` for the recording's own sample rate.
+const SOURCE_RATE: &str = "source";
+
+/// The rate to encode at. "Same as source" uses the converted stream's own
+/// rate; without one the conversion stops, so it never resamples unasked.
+fn resolve_output_rate(requested: &str, source_rate: Option<u32>) -> Result<String, String> {
+    if requested != SOURCE_RATE {
+        return Ok(requested.to_string());
+    }
+    let rate = source_rate.ok_or(
+        "DepoAudio could not read this recording's sample rate, so it cannot keep it. Choose a sample rate and try again. Nothing was converted.",
+    )?;
+    crate::safety::validate_rate(&rate.to_string())
+        .map_err(|error| format!("{error}. Choose a sample rate and try again. Nothing was converted."))?;
+    Ok(rate.to_string())
+}
+
 fn validate_convert_request(job: &ConvertJob) -> Result<(), String> {
     if job.denoise || job.enhance || job.dereverb {
         return Err(format!(
@@ -351,6 +368,16 @@ fn validate_convert_request(job: &ConvertJob) -> Result<(), String> {
         .any(|volume| !volume.is_finite() || !(0.0..=2.0).contains(volume))
     {
         return Err("Channel volumes must be finite values from 0 to 2.".into());
+    }
+    if job.rate == SOURCE_RATE {
+        if !matches!(job.format.as_str(), "wav" | "flac") {
+            return Err("\"Same as source\" is available for WAV and FLAC only. Choose a sample rate.".into());
+        }
+    } else {
+        crate::safety::validate_rate(&job.rate)?;
+    }
+    if !matches!(job.wav_bits, 16 | 24) {
+        return Err("WAV bit depth must be 16 or 24.".into());
     }
     if job.mode == "keep" && job.auto_level {
         return Err(
@@ -377,7 +404,6 @@ pub(crate) async fn do_convert(
     if job.fade {
         crate::safety::validate_fade_dur(job.fade_dur)?;
     }
-    crate::safety::validate_rate(&job.rate)?;
     cancel.check()?;
 
     let fmt = crate::helpers::detect_format_blocking(job.src_path.clone())
@@ -625,7 +651,8 @@ fn plan_conversion(
     };
 
     let ext = output_ext(&job.format);
-    let mut out_codec = output_args(&job.format, &job.rate, job.mp3_bitrate);
+    let rate = resolve_output_rate(&job.rate, probes.probed.sample_rate)?;
+    let mut out_codec = output_args_with_depth(&job.format, &rate, job.mp3_bitrate, job.wav_bits);
     if job.format == "wav" {
         // RF64 only for a WAV that may pass 4 GiB (see `wav_rf64_args`).
         let channels_per_output = match job.mode.as_str() {
@@ -637,6 +664,7 @@ fn plan_conversion(
             probes.duration_secs,
             channels_per_output,
             manifest::output_sample_rate(&out_codec),
+            job.wav_bits,
         );
         out_codec.extend(wav_rf64_args(estimate));
     }
@@ -7873,6 +7901,164 @@ mod tests {
         #[test]
         fn the_stereo_peak_limiter_compensates_its_lookahead() {
             assert!(STEREO_PEAK_LIMITER.split(':').any(|option| option == "latency=1"));
+        }
+    }
+
+    // ── Same as source (#320) and WAV bit depth (#321) ─────────────────────
+
+    /// A noise recording, so every sample value is exercised.
+    fn noise_wav(path: &Path, rate: u32, channels: u32, codec: &str) {
+        let layout = (0..channels)
+            .map(|c| format!("c{c}=c{c}"))
+            .collect::<Vec<_>>()
+            .join("|");
+        let sources = (0..channels)
+            .map(|c| format!("anoisesrc=r={rate}:a=0.4:d=1:seed={}[n{c}]", c + 1))
+            .collect::<Vec<_>>()
+            .join(";");
+        let inputs = (0..channels).map(|c| format!("[n{c}]")).collect::<String>();
+        run_ffmpeg(&[
+            "-filter_complex".into(),
+            format!("{sources};{inputs}amerge=inputs={channels},pan={channels}c|{layout}[out]"),
+            "-map".into(),
+            "[out]".into(),
+            "-c:a".into(),
+            codec.into(),
+            "-y".into(),
+            path.to_string_lossy().to_string(),
+        ]);
+    }
+
+    /// Every sample of `path` at its own rate, as 32-bit integers.
+    fn all_samples(path: &Path) -> Vec<u8> {
+        let output = std::process::Command::new("ffmpeg")
+            .args(["-nostdin", "-hide_banner", "-loglevel", "error", "-i"])
+            .arg(path)
+            .args(["-map", "0:a:0", "-f", "s32le", "-c:a", "pcm_s32le", "-"])
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        assert!(!output.stdout.is_empty());
+        output.stdout
+    }
+
+    fn probed_stream(path: &Path) -> serde_json::Value {
+        ffprobe_json(path, &["-show_streams", "-select_streams", "a:0"])["streams"][0].clone()
+    }
+
+    fn export_record(output: &OutputFile) -> serde_json::Value {
+        let path = manifest::manifest_path_for(Path::new(&output.path));
+        let record: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        let errors = manifest::tests::schema_errors_for_value(&record);
+        assert!(errors.is_empty(), "{errors:#?}");
+        record
+    }
+
+    #[test]
+    fn same_as_source_keeps_each_recordings_rate_and_every_sample() {
+        if !dm_fixture_tools_available() {
+            return;
+        }
+        let dir = ConversionTestDir::new();
+        // As one batch: the same settings, each recording at its own rate.
+        for (rate, channels) in [(16_000, 1), (44_100, 2), (48_000, 4)] {
+            let source = dir.0.join(format!("source_{rate}.wav"));
+            noise_wav(&source, rate, channels, "pcm_s16le");
+            for format in ["flac", "wav"] {
+                let out = dir.0.join(format!("{format}_{rate}"));
+                fs::create_dir(&out).unwrap();
+                let mut job = court_job(&source, &out, "keep", format);
+                job.rate = "source".into();
+                let output = convert_with_system_ffmpeg(&job, None).unwrap().files.remove(0);
+                let path = Path::new(&output.path);
+                assert_eq!(probed_stream(path)["sample_rate"], rate.to_string(), "{format}");
+                assert!(
+                    all_samples(path) == all_samples(&source),
+                    "{format} {rate}: samples changed"
+                );
+                assert_eq!(export_record(&output)["output"]["sampleRate"], rate, "{format}");
+            }
+        }
+    }
+
+    #[test]
+    fn same_as_source_never_resamples_when_the_rate_is_unknown_or_the_format_sets_its_own() {
+        assert_eq!(resolve_output_rate("48000", None).unwrap(), "48000");
+        assert_eq!(resolve_output_rate("source", Some(11_025)).unwrap(), "11025");
+        assert!(resolve_output_rate("source", None)
+            .unwrap_err()
+            .contains("could not read this recording's sample rate"));
+        assert!(resolve_output_rate("source", Some(384_000))
+            .unwrap_err()
+            .contains("Nothing was converted"));
+        for format in ["mp3", "m4a", "opus", "sgmca"] {
+            let mut job = valid_job();
+            job.format = format.into();
+            job.rate = "source".into();
+            assert!(validate_convert_request(&job)
+                .unwrap_err()
+                .contains("WAV and FLAC only"));
+        }
+    }
+
+    #[test]
+    fn wav_bit_depth_accepts_only_16_or_24() {
+        for (bits, allowed) in [(16, true), (24, true), (0, false), (8, false), (32, false)] {
+            let mut job = valid_job();
+            job.wav_bits = bits;
+            assert_eq!(validate_convert_request(&job).is_ok(), allowed, "{bits}");
+        }
+    }
+
+    #[test]
+    fn twenty_four_bit_wav_and_flac_keep_every_24_bit_sample() {
+        if !dm_fixture_tools_available() {
+            return;
+        }
+        let dir = ConversionTestDir::new();
+        let source = dir.0.join("source24.wav");
+        noise_wav(&source, 48_000, 2, "pcm_s24le");
+        // The 16-bit run proves the comparison can fail.
+        for (format, bits, kept, encoder) in [
+            ("wav", 24, true, Some("pcm_s24le")),
+            ("wav", 16, false, Some("pcm_s16le")),
+            ("flac", 16, true, None),
+        ] {
+            let out = dir.0.join(format!("{format}{bits}"));
+            fs::create_dir(&out).unwrap();
+            let mut job = court_job(&source, &out, "keep", format);
+            job.wav_bits = bits;
+            let output = convert_with_system_ffmpeg(&job, None).unwrap().files.remove(0);
+            let same = all_samples(Path::new(&output.path)) == all_samples(&source);
+            assert_eq!(same, kept, "{format} {bits}");
+            if let Some(encoder) = encoder {
+                let args = export_record(&output)["processing"]["encoderArgs"].clone();
+                assert!(args.as_array().unwrap().iter().any(|arg| arg == encoder), "{args}");
+            }
+        }
+    }
+
+    // ── For CATalyst, separate microphones (#322) ───────────────────────────
+
+    #[test]
+    fn keep_original_wav_holds_every_microphone_in_order_in_one_file() {
+        if !dm_fixture_tools_available() {
+            return;
+        }
+        let dir = ConversionTestDir::new();
+        for channels in [4, 1] {
+            let source = dir.0.join(format!("mics{channels}.wav"));
+            noise_wav(&source, 48_000, channels, "pcm_s16le");
+            let out = dir.0.join(format!("out{channels}"));
+            fs::create_dir(&out).unwrap();
+            let files = convert_with_system_ffmpeg(&court_job(&source, &out, "keep", "wav"), None)
+                .unwrap()
+                .files;
+            assert_eq!(files.len(), 1);
+            let path = Path::new(&files[0].path);
+            assert_eq!(probed_stream(path)["channels"], channels);
+            // Interleaved samples match, so each microphone kept its place.
+            assert!(all_samples(path) == all_samples(&source), "{channels} channels");
         }
     }
 }
