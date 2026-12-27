@@ -8,7 +8,7 @@ use serde::Serialize;
 use tauri::AppHandle;
 use tokio::sync::oneshot;
 
-use crate::ffmpeg::{probe_duration_cancellable, sidecar_output_cancellable};
+use crate::ffmpeg::{probe_channels_cancellable, probe_duration_cancellable, sidecar_output_cancellable};
 use crate::helpers::{ffmpeg_bin_name, prepare_audio_feed_cancellable};
 
 const MAX_WAVEFORM_SECONDS: f64 = 10.0 * 60.0;
@@ -344,7 +344,7 @@ pub(crate) fn samples_to_peaks(bytes: &[u8], bucket_limit: usize) -> Result<Vec<
 /// file's `0:a:0`, or an FTR recording's channel files joined in order) to
 /// mono 32-bit float PCM on stdout for the peak overview, so the waveform
 /// shows the audio the probes describe and the conversion encodes.
-pub(crate) fn decode_args(feed: &crate::helpers::AudioFeed) -> Vec<String> {
+pub(crate) fn decode_args(feed: &crate::helpers::AudioFeed, channels: u32) -> Vec<String> {
     let mut args: Vec<String> = vec![
         "-nostdin".into(),
         "-hide_banner".into(),
@@ -354,7 +354,7 @@ pub(crate) fn decode_args(feed: &crate::helpers::AudioFeed) -> Vec<String> {
         "file,pipe".into(),
     ];
     args.extend(feed.input_args(&[]));
-    args.extend(feed.source_output_args(None));
+    args.extend(feed.source_output_args(Some(&crate::helpers::mono_fold_filter(channels))));
     args.extend([
         "-vn".into(),
         "-sn".into(),
@@ -459,7 +459,10 @@ async fn run_waveform_decoder(
     feed: &crate::helpers::AudioFeed,
     is_cancelled: &(dyn Fn() -> bool + Sync),
 ) -> Result<Vec<u8>, String> {
-    let args = decode_args(feed);
+    let channels = probe_channels_cancellable(app, feed, Some(is_cancelled))
+        .await
+        .ok_or_else(|| "Could not read how many channels the recording has".to_string())?;
+    let args = decode_args(feed, channels);
 
     let output = sidecar_output_cancellable(app, ffmpeg_bin_name(), args, 120, Some(is_cancelled))
         .await
@@ -517,6 +520,43 @@ pub(crate) async fn request_waveform(
 mod tests {
     use super::*;
     use std::time::{Duration, UNIX_EPOCH};
+
+    /// A six-microphone WAV whose header calls the fourth one a subwoofer:
+    /// speech on that microphone alone still draws a waveform.
+    #[test]
+    fn a_microphone_marked_as_a_subwoofer_still_draws() {
+        if std::process::Command::new("ffmpeg").arg("-version").output().is_err() {
+            assert!(
+                std::env::var_os("DEPOAUDIO_REQUIRE_FFMPEG_TESTS").is_none_or(|value| value != "1"),
+                "DEPOAUDIO_REQUIRE_FFMPEG_TESTS=1, but ffmpeg is not on PATH"
+            );
+            return;
+        }
+        let path = std::env::temp_dir().join(format!("depoaudio-waveform-mics-{}.wav", std::process::id()));
+        let spec = hound::WavSpec {
+            channels: 6,
+            sample_rate: 8_000,
+            bits_per_sample: 16,
+            sample_format: hound::SampleFormat::Int,
+        };
+        let mut writer = hound::WavWriter::create(&path, spec).unwrap();
+        for i in 0..8_000 {
+            let tone = (16_384.0 * (std::f32::consts::TAU * 100.0 * i as f32 / 8_000.0).sin()) as i16;
+            for channel in 0..6 {
+                writer.write_sample(if channel == 3 { tone } else { 0 }).unwrap();
+            }
+        }
+        writer.finalize().unwrap();
+        let output = std::process::Command::new("ffmpeg")
+            .args(decode_args(&crate::helpers::AudioFeed::plain(path.clone()), 6))
+            .output()
+            .unwrap();
+        let _ = std::fs::remove_file(&path);
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        let peaks = samples_to_peaks(&output.stdout, 50).unwrap();
+        let loudest = peaks.iter().map(|peak| peak.max).fold(0.0, f32::max);
+        assert!((loudest - 0.5 / 6f32.sqrt()).abs() < 0.02, "drew {loudest}");
+    }
 
     fn pcm(samples: &[f32]) -> Vec<u8> {
         samples.iter().flat_map(|sample| sample.to_le_bytes()).collect()
