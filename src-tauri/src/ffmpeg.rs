@@ -347,6 +347,15 @@ pub(crate) fn manifest_probe_args(feed: &Path) -> Vec<String> {
     args
 }
 
+/// The container FFmpeg finds in a file's bytes (ffprobe's `format_name`),
+/// for a download whose name does not say. None when it finds none.
+pub(crate) async fn probe_container(app: &AppHandle, file: &Path) -> Option<String> {
+    let args = manifest_probe_args(file);
+    let out = sidecar_output_opt(app, ffprobe_bin_name(), args, 30).await?;
+    let probe = serde_json::from_slice::<serde_json::Value>(&out.stdout).ok()?;
+    probe["format"]["format_name"].as_str().map(str::to_string)
+}
+
 /// Audio streams of a queued file for the Convert queue's notice (the same
 /// ffprobe document the export record reads). None when ffprobe fails.
 pub(crate) async fn probe_audio_streams(app: &AppHandle, feed: &Path) -> Option<crate::manifest::AudioStreamsInfo> {

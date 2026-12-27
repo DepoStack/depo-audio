@@ -33,6 +33,7 @@ import WorkspaceHeader from '../common/WorkspaceHeader'
 import ProcessingToggle from './ProcessingToggle'
 import FormatTable from './FormatTable'
 import FileRow from './FileRow'
+import LinkDialog from './LinkDialog'
 import { wavSizeEstimateText } from '../../lib/outputSize'
 import { trmSessionNotices } from '../../lib/queue'
 import { SCAN_SAMPLE_NOTE, aggregateAnalysisResults } from '../../lib/analysis'
@@ -68,6 +69,7 @@ export default function ConvertTab({
   onDragLeave,
   onDrop,
   browseFiles,
+  onAddPaths,
   browseOutDir,
   removeFile,
   clearAll,
@@ -115,6 +117,7 @@ export default function ConvertTab({
     declip,
     setDeclip,
   } = usePreferencesContext()
+  const [linkOpen, setLinkOpen] = useState(false)
   const trimEffective = trim && mode !== 'split'
   const autoLevelEffective = autoLevel && mode !== 'keep'
   const anyProcessing = normalize || trimEffective || fade || hpf || autoLevelEffective || declip
@@ -589,17 +592,29 @@ export default function ConvertTab({
                   : 'Drop files here, or browse for WAV, MP3, FLAC, SGMCA, TRM, BWF, and supported video containers.'}
               </p>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full sm:col-start-2 sm:w-auto sm:justify-self-start lg:col-start-3"
-              aria-label="Add audio files: browse for recordings"
-              disabled={queueLocked}
-              onClick={browseFiles}
-            >
-              Browse recordings
-            </Button>
+            <div className="flex flex-wrap gap-2 sm:col-start-2 lg:col-start-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full sm:w-auto"
+                aria-label="Add audio files: browse for recordings"
+                disabled={queueLocked}
+                onClick={browseFiles}
+              >
+                Browse recordings
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full sm:w-auto"
+                disabled={queueLocked}
+                onClick={() => setLinkOpen(true)}
+              >
+                Add from a link
+              </Button>
+            </div>
           </div>
+          <LinkDialog open={linkOpen} onOpenChange={setLinkOpen} onSaved={path => onAddPaths([path])} />
 
           {files.length > 0 && (
             <div className="flex flex-col gap-2">

@@ -20,6 +20,7 @@ mod safety;
 mod sgmca;
 mod trm;
 mod types;
+mod url_import;
 mod waveform;
 mod workdir;
 
@@ -147,6 +148,8 @@ pub fn run() {
             commands::detect_sync_cmd,
             commands::merge_audio_cmd,
             commands::merge_cancel_cmd,
+            commands::url_import_cmd,
+            commands::url_import_cancel_cmd,
             commands::show_in_folder,
             commands::library_get,
             commands::library_rename_case,
