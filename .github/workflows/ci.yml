@@ -246,9 +246,9 @@ jobs:
 
   rust-macos:
     name: Rust (macOS compile)
-    # Tartelet VM on Jarvis: a fresh macOS VM per job, so the toolchain step
+    # Running Man VM on Jarvis: a fresh macOS VM per job, so the toolchain step
     # below installs Rust each run.
-    runs-on: [self-hosted, macOS, ARM64, tartelet]
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
