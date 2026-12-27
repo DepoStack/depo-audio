@@ -154,9 +154,8 @@ export default function Waveform({
 
       // Marker label
       if (marker.label) {
-        // Canvas cannot read CSS variables: the Figtree stack from design/tokens.json
-        ctx.font =
-          '600 12px Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+        // Canvas cannot read CSS variables: the interface font from design/tokens.json
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif'
         ctx.fillStyle = resolveCanvasColor(marker.color, styles, markerColor)
         ctx.fillText(marker.label, x + 2, 12)
       }
@@ -195,10 +194,7 @@ export default function Waveform({
       {peaks ? (
         <canvas ref={canvasRef} className="block" style={{ width: '100%', height }} />
       ) : error ? (
-        <div
-          className="flex items-center justify-center px-3 text-center type-small text-[hsl(var(--sub))]"
-          style={{ height }}
-        >
+        <div className="flex items-center justify-center px-3 text-center type-small text-ink-2" style={{ height }}>
           {error}
         </div>
       ) : (

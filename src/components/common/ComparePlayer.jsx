@@ -122,7 +122,7 @@ export default function ComparePlayer({
       />
 
       {/* A/B toggle */}
-      <div role="group" aria-label="Listen to" className="flex gap-0.5 bg-secondary rounded-full p-0.5 self-center">
+      <div role="group" aria-label="Listen to" className="flex gap-1 bg-secondary rounded-full p-1 self-center">
         <Button
           variant="ghost"
           size="sm"
@@ -155,22 +155,18 @@ export default function ComparePlayer({
 
       {/* Controls */}
       <div className="flex items-center justify-center gap-3">
-        <span className="tabular-nums text-[12px] text-[hsl(var(--sub))] min-w-[40px] text-center">
-          {fmtTime(currentTime)}
-        </span>
+        <span className="type-time text-ink-2 min-w-[40px] text-center">{fmtTime(currentTime)}</span>
         <button
-          className="w-9 h-9 rounded-full bg-secondary border border-foreground/60 text-foreground flex items-center justify-center shrink-0 transition-colors hover:border-foreground"
+          className="w-11 h-11 rounded-full bg-card border border-input text-foreground flex items-center justify-center shrink-0 transition-colors hover:border-foreground"
           aria-label={playing ? 'Pause' : 'Play'}
           onClick={toggle}
         >
-          {playing ? <Pause size={14} /> : <Play size={14} />}
+          {playing ? <Pause size={16} /> : <Play size={16} />}
         </button>
-        <span className="tabular-nums text-[12px] text-[hsl(var(--sub))] min-w-[40px] text-center">
-          {fmtTime(duration)}
-        </span>
+        <span className="type-time text-ink-2 min-w-[40px] text-center">{fmtTime(duration)}</span>
       </div>
 
-      <p className="type-small text-[hsl(var(--sub))] text-center" aria-live="polite">
+      <p className="type-small text-ink-2 text-center" aria-live="polite">
         {activeSource === 'original'
           ? `Listening to the ${originalLabel.toLowerCase()}`
           : `Listening to the ${processedLabel.toLowerCase()}`}
@@ -178,7 +174,7 @@ export default function ComparePlayer({
           ? ' — choose the other button to compare at the same position'
           : ' — choose the other button to switch'}
       </p>
-      {note && <p className="type-small text-[hsl(var(--text2))] text-center">{note}</p>}
+      {note && <p className="type-small text-ink-2 text-center">{note}</p>}
       {failed[activeSource] && (
         <p
           role="alert"

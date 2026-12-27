@@ -18,7 +18,7 @@ export default function MiniPlayer({ out, color, multi }) {
   }
 
   return (
-    <div className="flex items-center gap-2 py-0.5">
+    <div className="flex min-h-11 items-center gap-3">
       {multi && (
         <span className="type-small shrink-0" style={{ color }}>
           ▮
@@ -27,7 +27,7 @@ export default function MiniPlayer({ out, color, multi }) {
       <span className="type-small text-ink-2 flex-1 min-w-0 truncate" title={out.path}>
         {out.name}
       </span>
-      <span className="type-min tabular-nums text-ink-2 shrink-0">{fmtSize(out.size)}</span>
+      <span className="type-time text-ink-2 shrink-0">{fmtSize(out.size)}</span>
       <audio
         ref={audioRef}
         src={src}
@@ -44,14 +44,14 @@ export default function MiniPlayer({ out, color, multi }) {
       />
       <div className="flex items-center gap-2 shrink-0">
         <button
-          className="h-6 w-6 rounded-full border border-input flex items-center justify-center shrink-0 hover:bg-secondary"
+          className="hit h-9 w-9 rounded-full border border-input flex items-center justify-center shrink-0 hover:bg-secondary"
           aria-label={playing ? `Pause ${out.name}` : `Play ${out.name}`}
           onClick={toggle}
         >
-          {playing ? <Pause size={10} fill="currentColor" /> : <Play size={10} fill="currentColor" />}
+          {playing ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" />}
         </button>
         <div
-          className="w-24 h-1 rounded-full bg-border cursor-pointer overflow-hidden shrink-0"
+          className="flex h-11 w-24 shrink-0 cursor-pointer items-center"
           role="slider"
           aria-label={`Seek ${out.name}`}
           aria-valuemin={0}
@@ -75,13 +75,15 @@ export default function MiniPlayer({ out, color, multi }) {
             audioRef.current.currentTime = ((e.clientX - r.left) / r.width) * duration
           }}
         >
-          <div
-            className="h-full bg-foreground transition-[width_0.1s]"
-            style={{ width: duration ? `${(current / duration) * 100}%` : '0%' }}
-          />
+          <div className="h-2.5 w-full overflow-hidden rounded-full border border-input bg-card">
+            <div
+              className="h-full bg-foreground"
+              style={{ width: duration ? `${(current / duration) * 100}%` : '0%' }}
+            />
+          </div>
         </div>
         {duration > 0 && (
-          <span className="type-min tabular-nums text-ink-2 shrink-0 text-right whitespace-nowrap">
+          <span className="type-time text-ink-2 shrink-0 text-right whitespace-nowrap">
             {fmtTime(current)}/{fmtTime(duration)}
           </span>
         )}

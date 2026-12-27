@@ -26,6 +26,7 @@ import { Label } from './ui/label'
 import { Card, CardHeader, CardTitle, CardContent } from './ui/card'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from './ui/select'
 import DiagnosticsCopy from './common/DiagnosticsCopy'
+import { Wordmark } from './common/Wordmark'
 import LocalDataSettings from './LocalDataSettings'
 import PlaybackKeysSettings from './PlaybackKeysSettings'
 import { APP_VERSION, buildDiagnostics } from '../lib/diagnostics'
@@ -106,13 +107,13 @@ function NumberField({ label, hint, unit, value, setValue, min, max, step = 1, d
   }
 
   return (
-    <div className="flex flex-col gap-1">
-      <Label htmlFor={fieldId} className="text-[12px] font-medium text-foreground">
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={fieldId} className="type-small font-medium text-foreground">
         {label}
-        {unit && <span className="ml-1 text-[hsl(var(--sub))] font-normal">({unit})</span>}
+        {unit && <span className="ml-1 text-ink-2 font-normal">({unit})</span>}
       </Label>
       {hint && (
-        <p id={hintId} className="type-small leading-snug text-[hsl(var(--sub))]">
+        <p id={hintId} className="type-small leading-snug text-ink-2">
           {hint}
         </p>
       )}
@@ -121,7 +122,7 @@ function NumberField({ label, hint, unit, value, setValue, min, max, step = 1, d
         type="number"
         aria-label={`${label}${unit ? ` (${unit})` : ''}`}
         aria-describedby={hintId}
-        className="h-8 text-[12px] max-w-[140px]"
+        className="max-w-[140px] tabular-nums"
         value={text}
         min={min}
         max={max}
@@ -140,11 +141,11 @@ function NumberField({ label, hint, unit, value, setValue, min, max, step = 1, d
 
 function SelectField({ label, hint, value, setValue, options }) {
   return (
-    <div className="flex flex-col gap-1">
-      <Label className="text-[12px] font-medium text-foreground">{label}</Label>
-      {hint && <p className="type-small leading-snug text-[hsl(var(--sub))]">{hint}</p>}
+    <div className="flex flex-col gap-1.5">
+      <Label className="type-small font-medium text-foreground">{label}</Label>
+      {hint && <p className="type-small leading-snug text-ink-2">{hint}</p>}
       <Select value={value} onValueChange={setValue}>
-        <SelectTrigger className="h-8 text-[12px] max-w-[260px]" aria-label={label}>
+        <SelectTrigger className="max-w-[260px]" aria-label={label}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -166,8 +167,8 @@ function ResetCard({ title, onReset, children }) {
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         {onReset && (
-          <Button variant="ghost" size="sm" className="h-6 type-small" onClick={onReset} title="Reset to defaults">
-            <RotateCcw size={11} /> Reset
+          <Button variant="ghost" size="sm" onClick={onReset} title="Reset to defaults">
+            <RotateCcw size={15} /> Reset
           </Button>
         )}
       </CardHeader>
@@ -226,12 +227,12 @@ function LegacyModelStorage() {
       <CardHeader>
         <CardTitle>Legacy model files</CardTitle>
         {modelsLoading ? (
-          <span role="status" aria-live="polite" className="tabular-nums text-[12px] text-[hsl(var(--sub))]">
+          <span role="status" aria-live="polite" className="type-time text-ink-2">
             Checking local storage…
           </span>
         ) : (
           !modelLoadError && (
-            <span className="tabular-nums text-[12px] text-[hsl(var(--sub))]">
+            <span className="type-time text-ink-2">
               {legacyModels.length} removable {legacyModels.length === 1 ? 'file' : 'files'} · {legacySize.toFixed(1)}{' '}
               MB
             </span>
@@ -240,32 +241,23 @@ function LegacyModelStorage() {
       </CardHeader>
       <CardContent className="p-4 flex flex-col gap-3">
         {modelLoadError && (
-          <div
-            role="alert"
-            className="flex items-center gap-2 px-3 py-2 rounded-md border-l-[3px] border-l-destructive text-destructive type-small"
-          >
+          <div role="alert" className="notice notice-error flex items-center gap-2">
             <AlertCircle size={13} className="shrink-0" />
             <span className="flex-1">{modelLoadError}</span>
             <Button variant="outline" size="sm" onClick={retryLoadModels} disabled={modelsLoading}>
-              <RefreshCw size={12} /> Retry
+              <RefreshCw size={15} /> Retry
             </Button>
           </div>
         )}
 
         {error && (
-          <div
-            role="alert"
-            className="flex items-center gap-2 px-3 py-2 rounded-md border-l-[3px] border-l-destructive text-destructive type-small"
-          >
+          <div role="alert" className="notice notice-error flex items-center gap-2">
             <AlertCircle size={13} className="shrink-0" /> {error}
           </div>
         )}
 
         {!modelLoadError && legacyModels.length > 0 && (
-          <div
-            role="status"
-            className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 type-small text-foreground"
-          >
+          <div role="status" className="notice flex items-start gap-2">
             <AlertCircle size={13} className="mt-0.5 shrink-0 text-warning" />
             <span>
               These {legacyModels.length} unused {legacyModels.length === 1 ? 'file is' : 'files are'} left from an
@@ -275,10 +267,7 @@ function LegacyModelStorage() {
         )}
 
         {!modelsLoading && !modelLoadError && legacyModels.length === 0 && (
-          <div
-            role="status"
-            className="rounded-md border border-border bg-secondary/30 px-3 py-3 type-small text-foreground"
-          >
+          <div role="status" className="text-foreground">
             No legacy model files were found. This release does not install or download learned-model files.
           </div>
         )}
@@ -286,16 +275,13 @@ function LegacyModelStorage() {
         {!modelLoadError && (
           <div className="flex flex-col gap-3">
             {legacyModels.map(m => (
-              <div
-                key={m.filename}
-                className="flex items-center gap-3 rounded-md border border-warning/30 bg-warning/10 px-2 py-2"
-              >
+              <div key={m.filename} className="flex items-center gap-3 border-t border-border py-2">
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5 text-[12px] font-medium text-foreground">
+                  <div className="flex items-center gap-1.5 type-small font-medium text-foreground">
                     <AlertCircle size={13} className="text-warning shrink-0" />
                     <span className="truncate">{m.displayName}</span>
                   </div>
-                  <div className="type-small text-[hsl(var(--sub))] mt-0.5 ml-[19px]">
+                  <div className="type-small text-ink-2 mt-0.5 ml-[19px]">
                     {m.description} — {m.sizeMb} MB
                   </div>
                 </div>
@@ -304,11 +290,11 @@ function LegacyModelStorage() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 hover:text-destructive"
+                      className="hover:text-destructive"
                       onClick={() => handleDelete(m.filename)}
                       aria-label={`Delete ${m.displayName}`}
                     >
-                      <Trash2 size={12} />
+                      <Trash2 size={16} />
                     </Button>
                   )}
                 </div>
@@ -317,7 +303,7 @@ function LegacyModelStorage() {
           </div>
         )}
 
-        <p className="type-small text-[hsl(var(--sub))] border-t border-border/60 pt-2.5">
+        <p className="type-small text-ink-2 border-t border-border/60 pt-2.5">
           Learned-model processing is not included in this version of DepoAudio. This page only removes unused files
           left by an older build; it never downloads or installs model files.
         </p>
@@ -448,8 +434,8 @@ export default function SettingsPanel({
           if (playbackKeys?.suspended) event.preventDefault()
         }}
       >
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-          <DialogTitle className="type-h3 text-foreground">Settings</DialogTitle>
+        <div className="flex items-center justify-between px-6 py-3 border-b border-border">
+          <DialogTitle className="type-title text-foreground">Settings</DialogTitle>
           <DialogClose />
         </div>
         <DialogDescription className="sr-only">Application settings</DialogDescription>
@@ -458,7 +444,7 @@ export default function SettingsPanel({
           {/* Left rail */}
           <nav
             aria-label="Settings sections"
-            className="w-16 md:w-44 shrink-0 border-r border-border bg-[hsl(var(--surface))] p-2 flex flex-col gap-0.5"
+            className="w-[60px] md:w-48 shrink-0 border-r border-border bg-surface p-2 flex flex-col gap-1"
           >
             {NAV.map(({ id, label, Icon }) => (
               <button
@@ -469,13 +455,13 @@ export default function SettingsPanel({
                 aria-pressed={section === id}
                 aria-current={section === id ? 'true' : undefined}
                 title={label}
-                className={`flex items-center gap-2.5 px-2.5 md:px-3 py-2 rounded-full text-[12.5px] font-medium transition-colors ${
+                className={`relative flex min-h-11 items-center gap-3 px-3 rounded-md type-small font-medium text-left transition-colors ${
                   section === id
-                    ? 'bg-secondary text-foreground ring-1 ring-inset ring-foreground'
-                    : 'text-[hsl(var(--text2))] hover:bg-secondary/60'
+                    ? 'bg-secondary text-foreground before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-foreground'
+                    : 'text-ink-2 hover:bg-secondary/60 hover:text-foreground'
                 }`}
               >
-                <Icon size={15} className="shrink-0" aria-hidden="true" />
+                <Icon size={18} className="shrink-0" aria-hidden="true" />
                 <span className="hidden md:inline">{label}</span>
               </button>
             ))}
@@ -489,7 +475,7 @@ export default function SettingsPanel({
           <div
             ref={contentRef}
             data-testid="settings-content"
-            className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain p-4 md:p-5 flex flex-col gap-3.5 *:shrink-0"
+            className="flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain p-4 md:p-6 flex flex-col gap-6 *:shrink-0"
           >
             {section === 'models' && <LegacyModelStorage />}
 
@@ -501,7 +487,7 @@ export default function SettingsPanel({
                   <CardHeader>
                     <CardTitle>Playback keys while typing elsewhere</CardTitle>
                   </CardHeader>
-                  <CardContent className="p-4 type-small text-[hsl(var(--sub))]">
+                  <CardContent className="p-4 type-small text-ink-2">
                     Playback keys are not available in this window.
                   </CardContent>
                 </Card>
@@ -522,8 +508,8 @@ export default function SettingsPanel({
                     <CardTitle>Quick setup</CardTitle>
                   </CardHeader>
                   <CardContent className="p-4 flex flex-col gap-2">
-                    <p className="type-small text-[hsl(var(--sub))]">Start from a preset, then fine-tune below.</p>
-                    <div className="flex gap-1.5 flex-wrap">
+                    <p className="type-small text-ink-2">Start from a preset, then fine-tune below.</p>
+                    <div className="flex gap-2 flex-wrap pt-1">
                       {SETTINGS_PRESETS.map(p => (
                         <Button key={p.id} variant="outline" size="sm" title={p.desc} onClick={() => applyPreset(p)}>
                           {p.name}
@@ -686,10 +672,10 @@ export default function SettingsPanel({
                   </CardHeader>
                   <CardContent className="p-4 flex items-center justify-between gap-3">
                     <div className="flex flex-col min-w-0">
-                      <span className="text-[12px] font-medium text-foreground">
+                      <span className="type-small font-medium text-foreground">
                         Check for updates from GitHub Releases
                       </span>
-                      <span className="type-small text-[hsl(var(--sub))] mt-0.5">
+                      <span className="type-small text-ink-2 mt-0.5">
                         <span role="status" aria-live="polite" aria-atomic="true">
                           {updateStatus === 'checking' && 'Checking for updates…'}
                           {updateStatus === 'available' && `Version ${update?.version} is available.`}
@@ -715,7 +701,7 @@ export default function SettingsPanel({
                     </div>
                     {updateStatus === 'available' ? (
                       <Button size="sm" variant="primary" className="shrink-0" onClick={() => installUpdate?.()}>
-                        <Download size={12} /> Update &amp; restart
+                        <Download size={15} /> Update &amp; restart
                       </Button>
                     ) : (
                       <Button
@@ -729,11 +715,11 @@ export default function SettingsPanel({
                       >
                         {updateStatus === 'checking' ? (
                           <>
-                            <Loader2 size={12} className="animate-spin" /> Checking…
+                            <Loader2 size={15} className="animate-spin" /> Checking…
                           </>
                         ) : (
                           <>
-                            <RefreshCw size={12} /> Check for updates
+                            <RefreshCw size={15} /> Check for updates
                           </>
                         )}
                       </Button>
@@ -750,13 +736,13 @@ export default function SettingsPanel({
                     <CardTitle>Audio engine</CardTitle>
                   </CardHeader>
                   <CardContent className="p-4 flex flex-col gap-3">
-                    <dl data-testid="engine-checks" className="flex flex-col gap-1.5">
+                    <dl data-testid="engine-checks" className="flex flex-col gap-2">
                       {engineChecks(health, healthError).map(check => (
                         <div key={check.id} className="flex items-center justify-between gap-3">
-                          <dt className="flex items-center gap-2 text-[12px] font-medium text-foreground">
+                          <dt className="flex items-center gap-2 type-small font-medium text-foreground">
                             <span
                               aria-hidden="true"
-                              className={`w-1.5 h-1.5 rounded-full ${
+                              className={`w-2 h-2 rounded-full ${
                                 check.state === 'ok'
                                   ? 'bg-[hsl(var(--success))]'
                                   : check.state === 'failed'
@@ -766,17 +752,17 @@ export default function SettingsPanel({
                             />
                             {check.label}
                           </dt>
-                          <dd className="type-small tabular-nums text-[hsl(var(--text2))]">{check.value}</dd>
+                          <dd className="type-small tabular-nums text-ink-2">{check.value}</dd>
                         </div>
                       ))}
                     </dl>
                     {healthError && (
-                      <p role="alert" className="type-small text-[hsl(var(--text2))] whitespace-pre-wrap break-words">
+                      <p role="alert" className="type-small text-ink-2 whitespace-pre-wrap break-words">
                         {healthError}
                       </p>
                     )}
                     <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-                      <span className="type-small text-[hsl(var(--sub))]">
+                      <span className="type-small text-ink-2">
                         Checked each time DepoAudio opens. The window shows a warning only when a check fails.
                       </span>
                       <Button
@@ -786,7 +772,7 @@ export default function SettingsPanel({
                         disabled={healthChecking || !onRecheckHealth}
                         onClick={() => onRecheckHealth?.()}
                       >
-                        <RefreshCw size={12} aria-hidden="true" /> {healthChecking ? 'Checking…' : 'Re-check'}
+                        <RefreshCw size={15} aria-hidden="true" /> {healthChecking ? 'Checking…' : 'Re-check'}
                       </Button>
                     </div>
                   </CardContent>
@@ -799,11 +785,11 @@ export default function SettingsPanel({
                   <CardContent className="p-4 flex flex-col gap-3">
                     <div className="flex flex-col gap-2">
                       <div className="flex flex-col min-w-0">
-                        <span className="text-[12px] font-medium text-foreground">Version {APP_VERSION}</span>
-                        <span data-testid="about-update-status" className="type-small text-[hsl(var(--text2))] mt-0.5">
+                        <span className="type-small font-medium text-foreground">Version {APP_VERSION}</span>
+                        <span data-testid="about-update-status" className="type-small text-ink-2 mt-0.5">
                           {updateSummary}
                         </span>
-                        <span className="type-small text-[hsl(var(--sub))] mt-0.5">
+                        <span className="type-small text-ink-2 mt-0.5">
                           For a support request, copy the diagnostics: app version, operating system, FFmpeg version and
                           error type. No file names or folders, and nothing is sent.
                         </span>
@@ -819,17 +805,17 @@ export default function SettingsPanel({
 
                     <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
                       <div className="flex items-start gap-3 min-w-0">
-                        {/* DepoAudio keeps its own icon and wordmark; DepoStack is endorsed in text (depo-stack/BRAND.md §8) */}
+                        {/* DepoAudio keeps its own icon and wordmark; DepoStack is endorsed in text */}
                         <span className="shrink-0">
                           <LogoSvg />
                         </span>
                         <div className="flex flex-col min-w-0">
                           {/* DepoAudio, powered by DepoStack: the wordmark leads, the endorsement follows smaller in ink 2 */}
                           <span className="text-foreground">
-                            <span className="type-wordmark">DepoAudio</span>
-                            <span className="type-small text-[hsl(var(--text2))]">, powered by DepoStack</span>
+                            <Wordmark name="DepoAudio" className="text-foreground" />
+                            <span className="type-small text-ink-2">, powered by DepoStack</span>
                           </span>
-                          <span className="type-small text-[hsl(var(--sub))] mt-0.5">
+                          <span className="type-small text-ink-2 mt-0.5">
                             A growing suite of tools built for court reporters. DepoAudio itself stays free and open
                             source.
                           </span>
@@ -841,14 +827,14 @@ export default function SettingsPanel({
                         className="shrink-0"
                         onClick={() => openExternalUrl(DEPOSTACK_URL, 'depostack.com')}
                       >
-                        <ExternalLink size={12} /> depostack.com
+                        <ExternalLink size={15} /> depostack.com
                       </Button>
                     </div>
 
                     <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
                       <div className="flex flex-col min-w-0">
-                        <span className="text-[12px] font-medium text-foreground">FFmpeg and audio codecs</span>
-                        <span className="type-small text-[hsl(var(--sub))] mt-0.5">
+                        <span className="type-small font-medium text-foreground">FFmpeg and audio codecs</span>
+                        <span className="type-small text-ink-2 mt-0.5">
                           DepoAudio uses FFmpeg under LGPL v2.1 or later. License notices and reviewed build/source
                           references are included; corresponding-source delivery is verified before publication.
                         </span>
@@ -860,14 +846,11 @@ export default function SettingsPanel({
                         aria-label="Open DepoAudio releases with FFmpeg source and license evidence"
                         onClick={() => openExternalUrl(DEPOAUDIO_RELEASES_URL, 'DepoAudio release evidence')}
                       >
-                        <ExternalLink size={12} /> Evidence
+                        <ExternalLink size={15} /> Evidence
                       </Button>
                     </div>
                     {externalLinkError && (
-                      <p
-                        role="alert"
-                        className="rounded-md border border-destructive/30 border-l-[3px] border-l-destructive px-3 py-2 type-small text-destructive"
-                      >
+                      <p role="alert" className="notice notice-error">
                         {externalLinkError}
                       </p>
                     )}

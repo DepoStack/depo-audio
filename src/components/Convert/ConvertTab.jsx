@@ -510,12 +510,13 @@ export default function ConvertTab({
         : ''
 
   const warnGlyph = <AlertTriangle aria-hidden="true" size={14} className="mt-0.5 shrink-0 text-warning" />
-  const title = 'type-label text-ink-2'
+  const title = 'type-heading'
+  const subtitle = 'type-label text-ink-2'
 
   return (
     <>
       <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
-        <div className="conversion-workspace w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-3">
+        <div className="conversion-workspace w-full max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
           <WorkspaceHeader
             className="sm:flex-col sm:items-start lg:flex-row lg:items-end"
             title="Convert court recordings"
@@ -535,7 +536,7 @@ export default function ConvertTab({
                     >
                       <span
                         aria-hidden="true"
-                        className={`w-6 h-6 rounded-full grid place-items-center type-label tabular-nums border transition-colors ${
+                        className={`w-7 h-7 rounded-full grid place-items-center type-label tabular-nums border transition-colors ${
                           done
                             ? 'bg-success border-success text-background'
                             : now
@@ -564,12 +565,12 @@ export default function ConvertTab({
             aria-busy={queueLocked}
             // Dashed marks a live drop target only. Locked: a plain hairline,
             // ink 2, and the lock glyph in place of the waveform.
-            className={`recording-intake grid items-center gap-4 rounded-xl border px-4 py-3 transition-colors sm:grid-cols-[auto_minmax(0,1fr)_auto] ${
+            className={`recording-intake grid items-center gap-5 rounded-xl border px-5 py-5 transition-colors sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,1fr)_auto] ${
               queueLocked
                 ? 'border-border text-ink-2'
                 : dragOver
                   ? 'border-dashed border-foreground bg-secondary'
-                  : 'border-dashed border-input bg-card'
+                  : 'border-dashed border-input bg-surface'
             }`}
             onDragOver={queueLocked ? undefined : onDragOver}
             onDragLeave={onDragLeave}
@@ -579,10 +580,10 @@ export default function ConvertTab({
               {queueLocked ? <Lock size={28} strokeWidth={1.6} /> : <WaveformIcon />}
             </span>
             <div className="min-w-0">
-              <p className="font-semibold">
+              <p className="type-heading">
                 {queueLocked ? 'File queue locked during conversion' : 'Add the recording you need to open or convert'}
               </p>
-              <p className="type-small text-ink-2">
+              <p className="mt-1 text-ink-2">
                 {queueLocked
                   ? 'Wait for the current batch to finish before adding or replacing files.'
                   : 'Drop files here, or browse for WAV, MP3, FLAC, SGMCA, TRM, BWF, and supported video containers.'}
@@ -591,7 +592,7 @@ export default function ConvertTab({
             <Button
               type="button"
               variant="outline"
-              className="w-full sm:w-auto"
+              className="w-full sm:col-start-2 sm:w-auto sm:justify-self-start lg:col-start-3"
               aria-label="Add audio files: browse for recordings"
               disabled={queueLocked}
               onClick={browseFiles}
@@ -608,7 +609,7 @@ export default function ConvertTab({
                 </span>
                 {!converting && (
                   <button
-                    className="type-small text-ink-2 hover:text-foreground transition-colors cursor-pointer"
+                    className="hit min-w-11 py-1 type-small font-semibold text-ink-2 hover:text-foreground transition-colors cursor-pointer"
                     onClick={() => clearAll(converting)}
                   >
                     Clear all
@@ -713,7 +714,7 @@ export default function ConvertTab({
                   </div>
                 </div>
               )}
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {PRESETS.map(p => {
                   const active = presetInUse?.id === p.id
                   return (
@@ -794,12 +795,12 @@ export default function ConvertTab({
             <div className="zone-head">
               <h3 className={title}>Output mode</h3>
             </div>
-            <div className="output-mode-grid grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="output-mode-grid grid grid-cols-1 gap-3 sm:grid-cols-3">
               {MODES.map(m => (
                 <button
                   key={m.id}
                   aria-pressed={mode === m.id}
-                  className="choice flex-row items-center gap-3 pr-8"
+                  className="choice flex-row items-center justify-start gap-3 pr-9"
                   onClick={() => handleModeChange(m.id)}
                 >
                   <ModeIcon id={m.id} active={mode === m.id} />
@@ -826,7 +827,7 @@ export default function ConvertTab({
                   <Label htmlFor="sample-rate">Sample rate</Label>
                   <select
                     id="sample-rate"
-                    className="h-8 rounded-md border border-input bg-card px-2 type-small cursor-pointer disabled:border-dashed disabled:text-ink-2"
+                    className="h-11 rounded-md border border-input bg-card px-3 cursor-pointer disabled:border-dashed disabled:text-ink-2"
                     value={effectiveOutputRate(formatOut, rate)}
                     disabled={formatOut in FIXED_OUTPUT_RATES}
                     title={
@@ -846,13 +847,13 @@ export default function ConvertTab({
                 {formatOut === 'mp3' && (
                   <div className="flex items-center gap-2">
                     <Label>MP3 bitrate</Label>
-                    <div className="flex gap-0.5 rounded-full bg-secondary p-0.5">
+                    <div className="flex gap-1 rounded-full bg-secondary p-1">
                       {MP3_BITRATES.map(b => (
                         <button
                           key={b.value}
                           title={b.desc}
                           aria-pressed={mp3Bitrate === b.value}
-                          className={`h-7 rounded-full px-3 type-label cursor-pointer ${mp3Bitrate === b.value ? 'bg-card ring-1 ring-inset ring-foreground' : 'text-ink-2 hover:text-foreground'}`}
+                          className={`hit h-9 min-w-11 rounded-full px-3 type-small font-medium cursor-pointer ${mp3Bitrate === b.value ? 'bg-card ring-1 ring-inset ring-foreground' : 'text-ink-2 hover:text-foreground'}`}
                           onClick={() => setMp3Bitrate(b.value)}
                         >
                           {b.label}
@@ -864,7 +865,7 @@ export default function ConvertTab({
               </div>
             </div>
             <>
-              <div className="format-output-grid grid grid-cols-3 gap-2 lg:grid-cols-6">
+              <div className="format-output-grid grid grid-cols-3 gap-3 lg:grid-cols-6">
                 {FORMATS_OUT.map(f => (
                   <button
                     key={f.id}
@@ -924,16 +925,16 @@ export default function ConvertTab({
                 </span>
               </div>
               <>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-2">
                   {labels.map((l, i) => (
-                    <div key={i} className="channel-row flex items-center gap-2">
+                    <div key={i} className="channel-row flex items-center gap-3">
                       <span
                         className="w-2 h-2 rounded-full shrink-0"
                         style={{ background: CH_COLORS[i % CH_COLORS.length] }}
                       />
-                      <span className="type-min tabular-nums text-ink-2 shrink-0 w-8">CH {i + 1}</span>
+                      <span className="type-time text-ink-2 shrink-0 w-10">CH {i + 1}</span>
                       <Input
-                        className="h-7 type-small w-32 shrink-0"
+                        className="w-40 shrink-0"
                         value={l}
                         maxLength={24}
                         placeholder={`Channel ${i + 1}`}
@@ -948,16 +949,14 @@ export default function ConvertTab({
                             step="0.05"
                             value={autoLevel ? 1.0 : chanVols[i]}
                             aria-label={`Mix volume for channel ${i + 1}`}
-                            className={`mix-range h-7 min-w-0 flex-1 ${autoLevel ? '' : 'cursor-pointer'}`}
+                            className={`mix-range h-11 min-w-0 flex-1 ${autoLevel ? '' : 'cursor-pointer'}`}
                             style={{ '--mix-fill': `${((autoLevel ? 1 : chanVols[i]) / 2) * 100}%` }}
                             disabled={autoLevel}
                             onChange={e =>
                               setChanVols(p => p.map((x, j) => (j === i ? parseFloat(e.target.value) : x)))
                             }
                           />
-                          <span
-                            className={`type-min tabular-nums w-8 text-right shrink-0 ${autoLevel ? '' : 'text-ink-2'}`}
-                          >
+                          <span className={`type-time w-10 text-right shrink-0 ${autoLevel ? '' : 'text-ink-2'}`}>
                             {autoLevel ? 'auto' : chanVols[i] === 0 ? 'mute' : chanVols[i].toFixed(2)}
                           </span>
                         </div>
@@ -973,7 +972,7 @@ export default function ConvertTab({
           <div className="workflow-section zone">
             <div className="zone-head">
               <h3 className={title}>Audio processing</h3>
-              <Button variant="scan" size="sm" onClick={handleScan} disabled={!files.length || scanning || converting}>
+              <Button size="sm" onClick={handleScan} disabled={!files.length || scanning || converting}>
                 {scanning
                   ? `Scanning${files.length > 1 ? ` (${files.length} files)` : ''}…`
                   : `Scan${files.length > 1 ? ` All (${files.length})` : ''}`}
@@ -1037,7 +1036,7 @@ export default function ConvertTab({
                       )}
                     </p>
                     <button
-                      className="type-small text-ink-2 hover:text-foreground transition-colors cursor-pointer shrink-0"
+                      className="hit min-w-11 type-small font-semibold text-ink-2 hover:text-foreground transition-colors cursor-pointer shrink-0"
                       onClick={cancelScan}
                       disabled={scanCancelling}
                     >
@@ -1070,10 +1069,9 @@ export default function ConvertTab({
 
               {/* ── Every processing option, always shown and off until the
                   person turns it on. A scan only marks what it recommends. ── */}
-              <p className={`border-t border-border pt-3 pb-1 ${title}`}>Signal repair</p>
+              <p className={`pt-1 pb-1 ${subtitle}`}>Signal repair</p>
               <div className="processing-grid grid gap-x-8 md:grid-cols-2">
                 <ProcessingToggle
-                  smart
                   name={PROCESSING.autoLevel.name}
                   desc={
                     mode === 'keep'
@@ -1091,7 +1089,6 @@ export default function ConvertTab({
                 />
 
                 <ProcessingToggle
-                  smart
                   name={PROCESSING.declip.name}
                   desc={PROCESSING.declip.reason}
                   checked={declip}
@@ -1099,7 +1096,7 @@ export default function ConvertTab({
                   detected={analysis?.hasClipping ? 'Clipping found' : null}
                 />
               </div>
-              <p className={`pt-3 pb-1 ${title}`}>Fine-tune</p>
+              <p className={`pt-4 pb-1 ${subtitle}`}>Fine-tune</p>
               <div className="processing-grid grid gap-x-8 md:grid-cols-2">
                 <ProcessingToggle
                   name={PROCESSING.hpf.name}
@@ -1136,7 +1133,7 @@ export default function ConvertTab({
                       <span className="inline-flex items-center gap-1" onClick={e => e.preventDefault()}>
                         <input
                           type="number"
-                          className="h-7 w-12 rounded-md bg-transparent border border-input px-1 type-small tabular-nums text-center"
+                          className="h-11 w-16 rounded-md bg-card border border-input px-1 type-time text-center"
                           min="0.1"
                           max="5"
                           step="0.1"
@@ -1151,8 +1148,8 @@ export default function ConvertTab({
               </div>
 
               {/* Processing chain preview */}
-              <div className="flex items-center gap-2 pr-3 py-2 border-b border-border">
-                <span className={`shrink-0 ${title}`}>Chain</span>
+              <div className="flex items-center gap-2 pr-3 py-3">
+                <span className={`shrink-0 ${subtitle}`}>Chain</span>
                 {anyProcessing ? (
                   <div className="flex items-center gap-1 flex-wrap">
                     {/* Leading trim runs first, at the recording's own rate. */}
@@ -1164,7 +1161,7 @@ export default function ConvertTab({
                     )}
                     {declip && (
                       <>
-                        <Badge variant="info">De-clip</Badge>
+                        <Badge variant="default">De-clip</Badge>
                         <span className="type-small text-ink-2">→</span>
                       </>
                     )}
@@ -1176,7 +1173,7 @@ export default function ConvertTab({
                     )}
                     {autoLevelEffective && (
                       <>
-                        <Badge variant="info">Auto-Level</Badge>
+                        <Badge variant="default">Auto-Level</Badge>
                         <span className="type-small text-ink-2">→</span>
                       </>
                     )}
@@ -1201,8 +1198,8 @@ export default function ConvertTab({
               <h3 className={title}>Destination</h3>
             </div>
             <>
-              <div className="flex items-end gap-3 flex-wrap">
-                <div className="flex flex-1 min-w-[200px] flex-col gap-1">
+              <div className="flex items-end gap-4 flex-wrap">
+                <div className="flex flex-1 min-w-[200px] flex-col gap-1.5">
                   <Label htmlFor="case-name">Case name</Label>
                   <Input
                     id="case-name"
@@ -1211,7 +1208,7 @@ export default function ConvertTab({
                     onChange={e => setCaseName(e.target.value)}
                   />
                 </div>
-                <div className="flex flex-1 min-w-[200px] flex-col gap-1">
+                <div className="flex flex-1 min-w-[200px] flex-col gap-1.5">
                   <Label htmlFor="out-dir">Output folder</Label>
                   <div className="flex gap-2">
                     <Input
@@ -1234,7 +1231,7 @@ export default function ConvertTab({
         </div>
       </div>
 
-      <footer className="conversion-footer flex shrink-0 items-center justify-between gap-4 border-t border-border bg-card px-4 py-3 sm:px-6 lg:px-[max(2rem,calc((100%-1100px)/2+2rem))]">
+      <footer className="conversion-footer flex shrink-0 items-center justify-between gap-4 border-t border-border bg-surface px-4 py-3 sm:px-6 lg:px-[max(2rem,calc((100%-1100px)/2+2rem))]">
         <div
           role="status"
           aria-label="Conversion status"
@@ -1298,7 +1295,7 @@ export default function ConvertTab({
             disabled={queueLocked || !files.length || unsupportedFiles.length > 0}
             title={convertDisabledReason || undefined}
           >
-            <Play aria-hidden="true" className="h-3.5 w-3.5 fill-current" />
+            <Play aria-hidden="true" className="h-4 w-4 fill-current" />
             Convert{files.length > 1 ? ` ${files.length} Files` : ''}
           </Button>
         )}

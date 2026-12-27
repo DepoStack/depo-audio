@@ -1,12 +1,12 @@
 import { CH_COLORS } from '../../constants'
 
 export function ModeIcon({ id, active }) {
-  // Icons are drawn in ink, never gold (depo-stack/BRAND.md §12); the selected state is an ink frame on the quiet fill.
+  // Icons are drawn in ink, never amber; the selected state is an ink frame on the quiet fill.
   const color = active ? 'var(--color-ink)' : 'var(--color-sub)'
   if (id === 'stereo')
     return (
       <div
-        className={`w-9 h-9 border flex items-center justify-center shrink-0 transition-colors ${active ? 'bg-secondary border-foreground' : 'bg-card border-border/60'}`}
+        className={`w-10 h-10 rounded-md border flex items-center justify-center shrink-0 transition-colors ${active ? 'bg-secondary border-foreground' : 'bg-card border-border'}`}
       >
         <svg width="22" height="16" viewBox="0 0 22 16" fill="none">
           <rect x="0" y="7" width="3" height="2" rx="1" fill={color} opacity=".4" />
@@ -20,7 +20,7 @@ export function ModeIcon({ id, active }) {
   if (id === 'keep')
     return (
       <div
-        className={`w-9 h-9 border flex items-center justify-center shrink-0 transition-colors ${active ? 'bg-secondary border-foreground' : 'bg-card border-border/60'}`}
+        className={`w-10 h-10 rounded-md border flex items-center justify-center shrink-0 transition-colors ${active ? 'bg-secondary border-foreground' : 'bg-card border-border'}`}
       >
         <svg width="22" height="16" viewBox="0 0 22 16" fill="none">
           <rect x="0" y="3" width="3.5" height="10" rx="1.75" fill={color} opacity=".5" />
@@ -34,7 +34,7 @@ export function ModeIcon({ id, active }) {
   const cs = active ? CH_COLORS : ['var(--color-sub)', 'var(--color-sub)', 'var(--color-sub)', 'var(--color-sub)']
   return (
     <div
-      className={`w-9 h-9 border flex items-center justify-center shrink-0 transition-colors ${active ? 'bg-secondary border-foreground' : 'bg-card border-border/60'}`}
+      className={`w-10 h-10 rounded-md border flex items-center justify-center shrink-0 transition-colors ${active ? 'bg-secondary border-foreground' : 'bg-card border-border'}`}
     >
       <svg width="22" height="16" viewBox="0 0 22 16" fill="none">
         <rect x="0" y="3" width="4" height="10" rx="2" fill={cs[0]} opacity={active ? 1 : 0.5} />
@@ -48,7 +48,7 @@ export function ModeIcon({ id, active }) {
 
 export function WaveformIcon() {
   return (
-    <svg width="52" height="32" viewBox="0 0 52 32" fill="none" className="mb-1">
+    <svg width="52" height="32" viewBox="0 0 52 32" fill="none">
       {[
         [0, 14, 4, 4],
         [5, 10, 4, 12],

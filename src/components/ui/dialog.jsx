@@ -22,12 +22,12 @@ const DialogClose = React.forwardRef(({ className, children, asChild, ...props }
     <DialogPrimitive.Close
       ref={ref}
       className={cn(
-        'rounded-full p-1.5 text-[hsl(var(--sub))] transition-colors hover:text-foreground hover:bg-secondary',
+        'hit inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors hover:text-foreground hover:bg-secondary',
         className,
       )}
       {...props}
     >
-      <X size={15} aria-hidden="true" />
+      <X size={18} aria-hidden="true" />
       <span className="sr-only">Close</span>
     </DialogPrimitive.Close>
   )
@@ -53,7 +53,7 @@ const DialogContent = React.forwardRef(({ className, children, ...props }, ref) 
       ref={ref}
       className={cn(
         'fixed left-[50%] top-[50%] z-50 w-full max-w-[480px] translate-x-[-50%] translate-y-[-50%]',
-        'rounded-xl bg-card border border-border shadow-high max-h-[90vh] overflow-y-auto',
+        'rounded-xl bg-card border border-border shadow-high max-h-[90vh] overflow-y-auto scroll-py-20',
         'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
         className,
       )}
@@ -65,29 +65,35 @@ const DialogContent = React.forwardRef(({ className, children, ...props }, ref) 
 ))
 DialogContent.displayName = 'DialogContent'
 
+// The title and the actions stay in view when a short window makes the dialog scroll.
 const DialogHeader = ({ className, ...props }) => (
   <div
-    className={cn('flex items-center justify-between px-5 pt-4 pb-3 border-b border-border/60', className)}
+    className={cn(
+      'sticky top-0 z-10 flex items-center justify-between min-h-16 bg-card gap-4 px-6 py-3 border-b border-border',
+      className,
+    )}
     {...props}
   />
 )
 
 const DialogTitle = React.forwardRef(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title ref={ref} className={cn('type-h3 text-foreground', className)} {...props} />
+  <DialogPrimitive.Title ref={ref} className={cn('type-title text-foreground', className)} {...props} />
 ))
 DialogTitle.displayName = 'DialogTitle'
 
 const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description
-    ref={ref}
-    className={cn('type-small text-[hsl(var(--sub))] leading-relaxed', className)}
-    {...props}
-  />
+  <DialogPrimitive.Description ref={ref} className={cn('text-ink-2', className)} {...props} />
 ))
 DialogDescription.displayName = 'DialogDescription'
 
 const DialogFooter = ({ className, ...props }) => (
-  <div className={cn('flex justify-end gap-2 px-5 py-4 border-t border-border/60 mt-3.5', className)} {...props} />
+  <div
+    className={cn(
+      'sticky bottom-0 z-10 flex justify-end flex-wrap gap-2 bg-card px-6 py-4 border-t border-border mt-4',
+      className,
+    )}
+    {...props}
+  />
 )
 
 export {

@@ -34,7 +34,7 @@ describe('SettingsPanel release boundaries', () => {
       (_, element) => element?.textContent === 'DepoAudio, powered by DepoStack' && element.children.length === 2,
     )
     expect(name).toBeVisible()
-    expect(within(name).getByText('DepoAudio')).toHaveClass('type-wordmark')
+    expect(within(name).getByText('DepoAudio').parentElement.querySelector('svg')).toBeInTheDocument()
     expect(screen.queryByText(/part of DepoStack/i)).not.toBeInTheDocument()
   })
 

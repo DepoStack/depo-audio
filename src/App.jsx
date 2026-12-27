@@ -19,7 +19,8 @@ import EngineHealthBanner from './components/EngineHealthBanner'
 import { engineProblem } from './lib/engineHealth'
 
 import { LogoSvg } from './components/common/Icons'
-import { DepoStackMark, DepoStackWordmark } from './components/common/DepoStackMark'
+import { DepoStackMark } from './components/common/DepoStackMark'
+import { Wordmark } from './components/common/Wordmark'
 import WorkspaceLoading from './components/common/WorkspaceLoading'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs'
 import { Badge } from './components/ui/badge'
@@ -240,41 +241,36 @@ export default function App() {
     >
       {/* ── Sidebar ── */}
       <aside
-        className="app-sidebar w-14 sm:w-48 shrink-0 flex flex-col bg-card border-r border-border select-none"
+        className="app-sidebar w-16 sm:w-52 shrink-0 flex flex-col bg-surface border-r border-border select-none"
         data-tauri-drag-region
       >
         <div className="app-brand flex items-center gap-2 px-3 pt-4 pb-5">
           <LogoSvg />
           <div className="hidden sm:flex flex-col leading-none">
-            <span className="type-wordmark text-foreground">DepoAudio</span>
-            <span className="mt-1 whitespace-nowrap text-[12px] leading-tight text-[hsl(var(--sub))]">
-              Court-audio workbench
-            </span>
+            <Wordmark name="DepoAudio" className="text-foreground" />
+            <span className="mt-1.5 whitespace-nowrap type-label font-normal text-ink-2">Court-audio workbench</span>
           </div>
         </div>
 
         <TabsList
           aria-label="Main navigation"
-          className="app-navigation flex-col items-stretch gap-1 bg-transparent border-none p-0 px-2 sm:px-3 h-auto"
+          className="app-navigation flex-col items-stretch gap-1 rounded-none bg-transparent border-none p-0 px-2 sm:px-3 h-auto"
         >
           {NAV.map(({ id, label, Icon }, i) => (
             <TabsTrigger
               key={id}
               value={id}
               aria-label={label}
-              className="w-full justify-start gap-2.5 px-2.5 sm:px-3 py-2"
+              className="relative h-11 w-full justify-start gap-3 rounded-lg px-3 data-[state=active]:border-transparent data-[state=active]:before:absolute data-[state=active]:before:inset-y-2.5 data-[state=active]:before:left-0 data-[state=active]:before:w-[3px] data-[state=active]:before:rounded-full data-[state=active]:before:bg-foreground"
             >
-              <Icon size={16} aria-hidden="true" className="shrink-0" />
+              <Icon size={18} aria-hidden="true" className="shrink-0" />
               <span className="hidden sm:inline">{label}</span>
               {id === 'library' && libCount > 0 && (
-                <Badge variant="default" className="hidden sm:inline-flex bg-foreground text-background">
+                <Badge variant="outline" className="hidden border-input sm:inline-flex">
                   {libCount}
                 </Badge>
               )}
-              <kbd
-                aria-hidden="true"
-                className="hidden sm:inline ml-auto type-label tabular-nums px-1.5 py-px rounded-sm border border-border/70 bg-secondary/60 text-[hsl(var(--sub))]"
-              >
+              <kbd aria-hidden="true" className="hidden sm:inline ml-auto type-time text-ink-2">
                 {i + 1}
               </kbd>
             </TabsTrigger>
@@ -292,7 +288,7 @@ export default function App() {
             aria-label="Playback keys status"
             className="hidden sm:block mx-3 mb-2 border-y border-border/70 py-2.5"
           >
-            <div className="py-0.5 type-small text-[hsl(var(--sub))]">{playbackKeysSidebarLabel(playbackKeys)}</div>
+            <div className="type-small text-ink-2">{playbackKeysSidebarLabel(playbackKeys)}</div>
           </div>
         )}
 
@@ -303,21 +299,21 @@ export default function App() {
             openUrl(DEPOSTACK_URL).catch(error => setSystemError(`Could not open DepoStack: ${String(error)}`))
           }
           title="DepoAudio, powered by DepoStack. Opens depostack.com"
-          className="group hidden sm:flex flex-col items-start gap-3 mx-3 mb-1.5 py-1.5 text-left text-[12px] text-[hsl(var(--sub))] hover:text-foreground transition-colors"
+          className="group hidden sm:flex flex-col items-start gap-3 mx-3 mb-2 py-2 text-left type-label font-normal text-ink-2 hover:text-foreground transition-colors"
         >
           <span>Powered by</span>{' '}
           {/* The DepoStack lockup: the mark (24px or larger) and the wordmark, at least ~140px wide
               (depo-stack/BRAND.md §2), with a plate height of clear space above it */}
           <span className="flex items-center gap-2 text-foreground">
             <DepoStackMark size={32} />
-            <DepoStackWordmark className="text-[22px] leading-none" />
-            <span aria-hidden="true" className="text-[12px] text-[hsl(var(--sub))] group-hover:text-foreground">
+            <Wordmark name="DepoStack" className="text-[22px]" />
+            <span aria-hidden="true" className="text-ink-2 group-hover:text-foreground">
               ↗
             </span>
           </span>
         </button>
 
-        <div className="app-sidebar-actions flex sm:justify-start justify-center items-center gap-1 px-2 sm:px-3 pb-3">
+        <div className="app-sidebar-actions flex sm:justify-start justify-center items-center gap-2 px-2 sm:px-3 pb-3">
           <Button
             variant="ghost"
             size="icon"
@@ -326,7 +322,7 @@ export default function App() {
             disabled={!prefsReady || !!prefsError}
             onClick={() => openSettings(undefined)}
           >
-            <Settings size={16} aria-hidden="true" />
+            <Settings size={18} aria-hidden="true" />
           </Button>
           <Button
             variant="ghost"
@@ -338,7 +334,7 @@ export default function App() {
             disabled={!!prefsError}
             onClick={cycleTheme}
           >
-            <ThemeIcon size={16} aria-hidden="true" />
+            <ThemeIcon size={18} aria-hidden="true" />
           </Button>
         </div>
       </aside>
@@ -362,10 +358,10 @@ export default function App() {
               <span className="font-semibold">Storage protection active.</span> {storageSummary || 'Storage'} could not
               be loaded. Changes that could overwrite existing data are disabled.
               <details className="mt-1.5">
-                <summary className="w-fit cursor-pointer font-semibold text-[hsl(var(--text2))]">
+                <summary className="hit w-fit min-w-11 cursor-pointer py-1 font-semibold text-ink-2">
                   Technical details
                 </summary>
-                <p className="mt-1 whitespace-pre-wrap break-words type-small text-[hsl(var(--sub))]">
+                <p className="mt-1 whitespace-pre-wrap break-words type-small text-ink-2">
                   {[prefsError, libraryReadError].filter(Boolean).join(' ')}
                 </p>
               </details>
@@ -379,12 +375,10 @@ export default function App() {
             >
               <span className="font-semibold">Library change not saved.</span> Existing Library data remains unchanged.
               <details className="mt-1.5">
-                <summary className="w-fit cursor-pointer font-semibold text-[hsl(var(--text2))]">
+                <summary className="hit w-fit min-w-11 cursor-pointer py-1 font-semibold text-ink-2">
                   Technical details
                 </summary>
-                <p className="mt-1 whitespace-pre-wrap break-words type-small text-[hsl(var(--sub))]">
-                  {libraryOperationError}
-                </p>
+                <p className="mt-1 whitespace-pre-wrap break-words type-small text-ink-2">{libraryOperationError}</p>
               </details>
             </div>
           )}
@@ -413,21 +407,19 @@ export default function App() {
               <div className="flex-1">
                 <span>{systemErrorSummary}</span>
                 <details className="mt-1.5">
-                  <summary className="w-fit cursor-pointer font-semibold text-[hsl(var(--text2))]">
+                  <summary className="hit w-fit min-w-11 cursor-pointer py-1 font-semibold text-ink-2">
                     Technical details
                   </summary>
-                  <p className="mt-1 whitespace-pre-wrap break-words type-small text-[hsl(var(--sub))]">
-                    {systemError}
-                  </p>
+                  <p className="mt-1 whitespace-pre-wrap break-words type-small text-ink-2">{systemError}</p>
                 </details>
               </div>
               <button
                 type="button"
-                className="rounded-full p-1"
+                className="hit inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-secondary"
                 aria-label="Dismiss system warning"
                 onClick={() => setSystemError('')}
               >
-                <X aria-hidden="true" className="h-3.5 w-3.5" />
+                <X aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
           )}

@@ -206,7 +206,7 @@ export default function LocalDataSettings({
         </CardHeader>
         <CardContent className="p-4 flex flex-col gap-3 type-small">
           {infoError && (
-            <p role="alert" className="rounded-md border-l-[3px] border-l-destructive px-3 py-2 text-destructive">
+            <p role="alert" className="notice notice-error">
               {infoError}
             </p>
           )}
@@ -214,8 +214,8 @@ export default function LocalDataSettings({
             <div className="flex flex-col gap-2">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex flex-col min-w-0">
-                  <span className="text-[12px] font-medium text-foreground">App data folder</span>
-                  <code className="mt-0.5 break-all type-code text-[hsl(var(--text2))]">{info.appDataDir}</code>
+                  <span className="type-small font-medium text-foreground">App data folder</span>
+                  <code className="mt-0.5 break-all type-code text-ink-2">{info.appDataDir}</code>
                 </div>
                 <Button
                   size="sm"
@@ -224,25 +224,20 @@ export default function LocalDataSettings({
                   onClick={showFolder}
                   aria-label="Show the app data folder"
                 >
-                  <FolderOpen size={12} /> Show
+                  <FolderOpen size={15} /> Show
                 </Button>
               </div>
               {info.items.length === 0 ? (
-                <p className="text-[hsl(var(--sub))]">Nothing is saved in this folder yet.</p>
+                <p className="text-ink-2">Nothing is saved in this folder yet.</p>
               ) : (
                 <ul className="flex flex-col gap-1">
                   {info.items.map(item => (
                     <li key={item.name} className="flex items-baseline justify-between gap-3">
                       <span className="min-w-0">
                         <code className="type-code text-foreground">{item.name}</code>
-                        <span className="text-[hsl(var(--sub))]">
-                          {' '}
-                          — {ITEM_DESCRIPTIONS[item.kind] ?? 'DepoAudio file'}
-                        </span>
+                        <span className="text-ink-2"> — {ITEM_DESCRIPTIONS[item.kind] ?? 'DepoAudio file'}</span>
                       </span>
-                      <span className="shrink-0 tabular-nums text-[12px] text-[hsl(var(--sub))]">
-                        {formatBytes(item.bytes)}
-                      </span>
+                      <span className="shrink-0 type-time text-ink-2">{formatBytes(item.bytes)}</span>
                     </li>
                   ))}
                 </ul>
@@ -251,15 +246,15 @@ export default function LocalDataSettings({
           )}
 
           <div className="flex flex-col border-t border-border pt-3">
-            <span className="text-[12px] font-medium text-foreground">App web storage</span>
-            <span className="mt-0.5 text-[hsl(var(--sub))]">
+            <span className="type-small font-medium text-foreground">App web storage</span>
+            <span className="mt-0.5 text-ink-2">
               {plural(web.transcripts, 'track transcript')} kept for proofing in the Player (with their flags),{' '}
               {plural(web.bookmarks, 'bookmark')}, playback speed, backstep, volume, Player pane sizes and theme. The
               system web view keeps them for DepoAudio on this computer.
             </span>
           </div>
 
-          <p className="border-t border-border pt-3 text-[hsl(var(--text2))]">
+          <p className="border-t border-border pt-3 text-ink-2">
             Your recordings, converted files and their export records stay where you saved them; DepoAudio never moves
             or deletes them. Nothing here is uploaded, and no account is needed. DepoAudio does not encrypt these files
             itself: turn on full-disk encryption (FileVault on macOS, BitLocker or Device Encryption on Windows) to
@@ -275,8 +270,8 @@ export default function LocalDataSettings({
         <CardContent className="p-4 flex flex-col gap-3 type-small">
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-col min-w-0">
-              <span className="text-[12px] font-medium text-foreground">Export library and transcripts</span>
-              <span className="mt-0.5 text-[hsl(var(--sub))]">
+              <span className="type-small font-medium text-foreground">Export library and transcripts</span>
+              <span className="mt-0.5 text-ink-2">
                 {libraryReadable
                   ? 'Saves a new .zip with your case library, transcripts and bookmarks. It holds no audio and is not encrypted.'
                   : 'The library could not be loaded, so it cannot be exported. Clearing all DepoAudio data starts a new library.'}
@@ -290,14 +285,14 @@ export default function LocalDataSettings({
               disabled={!!busy || !libraryReadable || !info}
               aria-label="Export library and transcripts"
             >
-              <Download size={12} /> Export…
+              <Download size={15} /> Export…
             </Button>
           </div>
 
           <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
             <div className="flex flex-col min-w-0">
-              <span className="text-[12px] font-medium text-foreground">Import a backup</span>
-              <span className="mt-0.5 text-[hsl(var(--sub))]">
+              <span className="type-small font-medium text-foreground">Import a backup</span>
+              <span className="mt-0.5 text-ink-2">
                 Adds the cases, transcripts and bookmarks from a DepoAudio backup. Nothing you have now is removed or
                 replaced. Transcripts follow the track&apos;s file location, so they appear when the files are in the
                 same place.
@@ -316,30 +311,26 @@ export default function LocalDataSettings({
               disabled={!!busy || conversionActive}
               aria-label="Import a backup"
             >
-              <Upload size={12} /> Import…
+              <Upload size={15} /> Import…
             </Button>
           </div>
 
           {message && (
-            <p role="status" className="rounded-md border border-border bg-secondary/30 px-3 py-2 text-foreground">
+            <p role="status" className="notice notice-info">
               {message}
             </p>
           )}
           {importLines && (
-            <div
-              role="status"
-              aria-label="Import result"
-              className="flex flex-col gap-2 rounded-md border border-border bg-secondary/30 px-3 py-2 text-foreground"
-            >
+            <div role="status" aria-label="Import result" className="notice notice-info flex flex-col gap-2">
               <ul className="flex flex-col gap-0.5">
                 {importLines.map(line => (
                   <li key={line}>{line}</li>
                 ))}
               </ul>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[hsl(var(--sub))]">Reload so every screen shows the imported data.</span>
+                <span className="text-ink-2">Reload so every screen shows the imported data.</span>
                 <Button size="sm" variant="primary" className="shrink-0" onClick={() => reloadApp()}>
-                  <RotateCw size={12} /> Reload DepoAudio
+                  <RotateCw size={15} /> Reload DepoAudio
                 </Button>
               </div>
             </div>
@@ -352,7 +343,7 @@ export default function LocalDataSettings({
           <CardTitle>Clear all DepoAudio data</CardTitle>
         </CardHeader>
         <CardContent className="p-4 flex items-center justify-between gap-3 type-small">
-          <span className="min-w-0 text-[hsl(var(--sub))]">
+          <span className="min-w-0 text-ink-2">
             Removes the case library, settings, transcripts, bookmarks and the other files listed above from this
             computer, and temporary audio copies left by an earlier run. Recordings, converted files, export records and
             backups are not deleted. Export a backup first if you may need this later.
@@ -369,16 +360,13 @@ export default function LocalDataSettings({
             onClick={() => setConfirmClear(true)}
             disabled={!!busy || conversionActive}
           >
-            <Trash2 size={12} /> Clear all DepoAudio data…
+            <Trash2 size={15} /> Clear all DepoAudio data…
           </Button>
         </CardContent>
       </Card>
 
       {error && (
-        <p
-          role="alert"
-          className="flex items-start gap-2 rounded-md border-l-[3px] border-l-destructive px-3 py-2 type-small text-destructive"
-        >
+        <p role="alert" className="notice notice-error flex items-start gap-2">
           <AlertCircle size={13} className="mt-0.5 shrink-0" /> {error}
         </p>
       )}

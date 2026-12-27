@@ -39,25 +39,23 @@ export default class AppErrorBoundary extends Component {
           role="alert"
           tabIndex={-1}
           aria-labelledby="app-error-title"
-          className="w-full max-w-lg border border-foreground bg-card p-6 outline-none"
+          className="w-full max-w-lg rounded-xl border border-border bg-card p-8 outline-none"
         >
-          <p className="mb-2 type-label text-[hsl(var(--sub))]">Interface recovery</p>
-          <h1 id="app-error-title" className="type-h3">
+          <p className="mb-2 type-label text-ink-2">Interface recovery</p>
+          <h1 id="app-error-title" className="type-title">
             DepoAudio needs to reload
           </h1>
-          <p className="mt-1 tabular-nums text-[12px] text-[hsl(var(--sub))]">DepoAudio {APP_VERSION}</p>
-          <p className="mt-3 text-sm leading-6 text-[hsl(var(--text2))]">
+          <p className="mt-1 type-time text-ink-2">DepoAudio {APP_VERSION}</p>
+          <p className="mt-4 text-ink-2">
             The current screen stopped unexpectedly. Reload the interface, then verify any output from a conversion that
             was in progress before trying it again.
           </p>
-          <p className="mt-2 type-small leading-5 text-[hsl(var(--sub))]">
-            No diagnostic information is sent automatically.
-          </p>
+          <p className="mt-2 text-ink-2">No diagnostic information is sent automatically.</p>
           <Button type="button" variant="primary" size="lg" className="mt-5" onClick={this.reload}>
             Reload DepoAudio
           </Button>
           <div className="mt-5 border-t border-border pt-4">
-            <p className="mb-2 type-small leading-5 text-[hsl(var(--text2))]">
+            <p className="mb-3 type-small text-ink-2">
               If this keeps happening, copy the diagnostics into a GitHub issue. They hold the app version, operating
               system, FFmpeg version and error type, with no file names or folders.
             </p>

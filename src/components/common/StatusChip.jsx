@@ -17,7 +17,7 @@ export default function StatusChip({ status }) {
     <Badge variant={variant} className="gap-1">
       <Icon
         aria-hidden="true"
-        className={status === 'converting' ? 'h-3 w-3 animate-spin motion-reduce:animate-none' : 'h-3 w-3'}
+        className={status === 'converting' ? 'h-3.5 w-3.5 animate-spin motion-reduce:animate-none' : 'h-3.5 w-3.5'}
         strokeWidth={1.8}
       />
       {label}

@@ -463,15 +463,17 @@ export default function Transcript({
 
   const pill = on =>
     cn(
-      'inline-flex h-7 items-center gap-1 rounded-full px-2 type-small transition-colors',
-      on ? 'bg-secondary text-foreground ring-1 ring-inset ring-foreground' : 'text-ink-2 hover:text-foreground',
+      'hit inline-flex h-9 min-w-11 items-center gap-1.5 rounded-full px-3 type-small transition-colors',
+      on
+        ? 'bg-secondary text-foreground ring-1 ring-inset ring-foreground'
+        : 'text-ink-2 hover:bg-secondary hover:text-foreground',
     )
-  const gutter = 'w-10 shrink-0 text-right type-min tabular-nums text-ink-2'
+  const gutter = 'w-10 shrink-0 text-right type-time text-ink-2'
   // Unavailable is a hidden (dashed) line in ink 2, never faded; it also drops
   // to regular weight, so it differs from the semibold live buttons in dark too.
   const smallButton =
-    'inline-flex h-7 items-center gap-1 rounded-full border border-input px-2.5 font-semibold tabular-nums hover:bg-secondary disabled:border-dashed disabled:font-normal disabled:text-ink-2 disabled:hover:bg-transparent'
-  const title = 'type-label text-ink-2'
+    'hit inline-flex h-9 min-w-11 items-center justify-center gap-1 rounded-full border border-input bg-card px-3 font-semibold tabular-nums hover:bg-secondary disabled:border-dashed disabled:font-normal disabled:text-ink-2 disabled:hover:bg-transparent'
+  const title = 'type-heading'
 
   const status = copied ? 'Lines and times copied to the clipboard.' : message
 
@@ -483,24 +485,24 @@ export default function Transcript({
       aria-label="Flags for review"
       className={cn('flex flex-col', !inPane && 'shrink-0 border-t border-border px-4 pb-2')}
     >
-      {/* The title holds its own 40px head line, as the Listening mix does; in
+      {/* The title holds its own 48px head line, as the Listening mix does; in
           a narrow pane the action wraps under it, its text on the same edge. */}
-      <div className={cn('flex flex-wrap items-center justify-between gap-x-2', !inPane && 'min-h-10')}>
-        <h3 className={cn('shrink-0', inPane && 'flex min-h-10 items-center', title)}>
+      <div className={cn('flex flex-wrap items-center justify-between gap-x-2', !inPane && 'min-h-12')}>
+        <h3 className={cn('shrink-0', inPane && 'flex min-h-12 items-center', title)}>
           Flags for review{flags.length ? ` (${flags.length})` : ''}
           {!inPane && flags.length > FLAG_ROWS_SHOWN && (
-            <span className="font-normal"> · scroll for {flags.length - FLAG_ROWS_SHOWN} more</span>
+            <span className="font-sans type-small text-ink-2"> · scroll for {flags.length - FLAG_ROWS_SHOWN} more</span>
           )}
         </h3>
         {flags.length > 0 && (
           <Button
             size="sm"
             variant="ghost"
-            className={cn('shrink-0', inPane && '-mx-2.5 mb-1')}
+            className={cn('shrink-0', inPane && '-mx-3.5 mb-1')}
             onClick={exportFlags}
             title="Save flags as CSV or text"
           >
-            <Download size={12} /> Export flags
+            <Download size={15} /> Export flags
           </Button>
         )}
       </div>
@@ -515,13 +517,13 @@ export default function Transcript({
         </p>
       ) : (
         <ul
-          className={cn('flex flex-col', inPane ? 'gap-3' : 'gap-1 overflow-y-auto')}
-          style={inPane ? undefined : { maxHeight: `${FLAG_ROWS_SHOWN * 1.625}rem` }}
+          className={cn('flex flex-col', inPane ? 'gap-4' : 'overflow-y-auto')}
+          style={inPane ? undefined : { maxHeight: `${FLAG_ROWS_SHOWN * 2.75}rem` }}
         >
           {flags.map(f => {
             const jump = (
               <button
-                className="w-14 shrink-0 text-left tabular-nums text-ink-2 hover:text-foreground"
+                className="h-11 min-w-14 shrink-0 text-left type-time text-ink-2 hover:text-foreground"
                 onClick={() => playLine(f.index)}
                 aria-label={`Play from ${f.name}, ${fmtElapsed(f.audioTime)}`}
               >
@@ -537,23 +539,23 @@ export default function Transcript({
             }
             const note = inPane ? (
               <FlagNote
-                className="min-h-6 min-w-0 flex-1 border-b border-input bg-transparent py-0.5 placeholder:italic placeholder:text-ink-2 focus:border-foreground"
+                className="min-h-11 min-w-0 flex-1 border-b border-input bg-transparent py-2.5 type-small placeholder:italic placeholder:text-ink-2 focus:border-foreground"
                 {...noteProps}
               />
             ) : (
               <input
-                className="h-6 min-w-0 flex-1 border-b border-input bg-transparent px-0.5 type-small placeholder:italic placeholder:text-ink-2 focus:border-foreground"
+                className="h-11 min-w-0 flex-1 border-b border-input bg-transparent px-0.5 type-small placeholder:italic placeholder:text-ink-2 focus:border-foreground"
                 {...noteProps}
               />
             )
             const remove = (
               <button
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-secondary hover:text-destructive"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-secondary hover:text-destructive"
                 aria-label={`Remove flag from ${f.name}`}
                 title="Remove flag"
                 onClick={() => flagLine(f.index)}
               >
-                <X size={13} />
+                <X size={16} />
               </button>
             )
             const ref = (
@@ -563,26 +565,26 @@ export default function Transcript({
             )
             return inPane ? (
               // Ref, excerpt and note share one left edge; the excerpt and
-              // note are transcript text, so they keep the 14px body size.
+              // note are transcript text, so they keep the reading size.
               <li key={f.id} className="group flex flex-col gap-1">
-                <div className="flex items-center gap-2 min-w-0 type-min">
-                  <span aria-hidden="true" className="shrink-0 tabular-nums text-ink-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span aria-hidden="true" className="shrink-0 type-time text-ink-2">
                     {lineRef(segments[f.index], f.index)}
                   </span>
                   {jump}
                   <span className="flex-1" />
                   {remove}
                 </div>
-                <span className="line-clamp-2 break-words" title={f.excerpt}>
+                <span className="line-clamp-2 break-words type-reading" title={f.excerpt}>
                   {f.excerpt}
                 </span>
                 <div className="flex">{note}</div>
               </li>
             ) : (
-              <li key={f.id} className="group flex items-center gap-2 type-min">
+              <li key={f.id} className="group flex items-center gap-2">
                 {ref}
                 {jump}
-                <span className="w-2/5 min-w-0 shrink truncate text-foreground" title={f.excerpt}>
+                <span className="w-2/5 min-w-0 shrink truncate type-reading text-foreground" title={f.excerpt}>
                   {f.excerpt}
                 </span>
                 {note}
@@ -602,7 +604,7 @@ export default function Transcript({
         <h2 className={cn('min-w-[5rem] shrink-[4] truncate', title)} title="Transcript proofing">
           Transcript proofing
         </h2>
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-1">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
           {segments.length > 0 && hasTimes && (
             <button
               onClick={held ? goToPlaying : () => setFollow(f => !f)}
@@ -610,7 +612,7 @@ export default function Transcript({
               title={held ? 'Go back to the line playing now (.)' : 'Keep the line playing now in view'}
               className={pill(following)}
             >
-              <Locate size={11} />{' '}
+              <Locate size={15} />{' '}
               {held ? (
                 <span>
                   <span className="@max-[40rem]:sr-only">Follow paused: </span>back to playing line
@@ -624,11 +626,11 @@ export default function Transcript({
             <>
               {/* In a narrow card the labels become icon-only (the name stays for screen readers). */}
               <Button size="sm" variant="ghost" onClick={importFile} title="Open another transcript">
-                <Upload size={12} /> <span className="@max-[34rem]:sr-only">Open another</span>
+                <Upload size={15} /> <span className="@max-[46rem]:sr-only">Open another</span>
               </Button>
               <Button size="sm" variant="ghost" onClick={copyText} title="Copy the lines with their times">
-                {copied ? <Check size={12} /> : <Copy size={12} />}{' '}
-                <span className="@max-[34rem]:sr-only">{copied ? 'Copied' : 'Copy with times'}</span>
+                {copied ? <Check size={15} /> : <Copy size={15} />}{' '}
+                <span className="@max-[46rem]:sr-only">{copied ? 'Copied' : 'Copy with times'}</span>
               </Button>
               <Button
                 size="sm"
@@ -638,7 +640,7 @@ export default function Transcript({
                 title="Remove this transcript from DepoAudio"
                 aria-label="Remove this transcript from DepoAudio"
               >
-                <Trash2 size={12} />
+                <Trash2 size={15} />
               </Button>
             </>
           )}
@@ -681,22 +683,22 @@ export default function Transcript({
       {!hasLines ? (
         <div className="flex min-h-0 flex-1 overflow-y-auto">
           <div className="m-auto flex w-full max-w-[34rem] flex-col items-start gap-4 px-6 py-8">
-            <p className="type-h3 text-foreground">Proof a transcript against this recording</p>
-            <p className="type-small text-ink-2">
+            <p className="type-title text-foreground">Proof a transcript against this recording</p>
+            <p className="type-reading text-ink-2">
               Open the transcript of this recording. The line at the playhead is highlighted as the audio plays, you can
               play from any line, and you can flag lines to check. DepoAudio does not change the transcript; make
               corrections in your CAT software.
             </p>
             {/* Play is the Player's one gold action, so this one is secondary. */}
             <Button onClick={importFile}>
-              <Upload size={14} /> Open transcript
+              <Upload size={16} /> Open transcript
             </Button>
             <div className="w-full">
-              <p className={title}>Formats you can open</p>
+              <p className="type-label text-ink-2">Formats you can open</p>
               <ul className="mt-1.5 flex flex-col gap-1 type-small text-foreground">
                 {SUPPORTED_FORMATS.map(([label, ext]) => (
                   <li key={ext} className="flex items-baseline gap-2">
-                    <span className="w-28 shrink-0 tabular-nums text-ink-2">{ext}</span>
+                    <span className="w-32 shrink-0 type-time text-ink-2">{ext}</span>
                     <span>{label}</span>
                   </li>
                 ))}
@@ -710,7 +712,7 @@ export default function Transcript({
               disclosure. The disclosure stays open while the recording start
               time is still needed, so the lines are never out of step
               without the person seeing why. */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-1 type-small text-ink-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-12 border-b border-border px-4 py-1.5 type-small text-ink-2">
             <span className="min-w-0">
               {detection
                 ? `${detection.name}: ${describeDetection(detection)}`
@@ -729,13 +731,13 @@ export default function Transcript({
             {hasTimes && !timingForced && (
               <button
                 type="button"
-                className={pill(timingShown)}
+                className={cn(pill(timingShown), !timingShown && '-ml-3')}
                 aria-expanded={timingShown}
                 aria-controls={timingId}
                 onClick={() => setTimingOpen(o => !o)}
               >
                 Timing and sync
-                <ChevronDown size={11} className={cn('transition-transform', timingShown && 'rotate-180')} />
+                <ChevronDown size={14} className={cn('transition-transform', timingShown && 'rotate-180')} />
               </button>
             )}
             {/* What the last action did (which line was flagged, and so on), in view. */}
@@ -749,9 +751,9 @@ export default function Transcript({
               id={timingId}
               role="group"
               aria-label="Timing and sync"
-              className="flex flex-col gap-2 border-b border-border px-4 py-2 type-small text-ink-2"
+              className="flex flex-col gap-2 border-b border-border px-4 py-3 type-small text-ink-2"
             >
-              <span className="inline-flex flex-wrap items-center gap-1" role="group" aria-label="What the times mean">
+              <span className="inline-flex flex-wrap items-center gap-2" role="group" aria-label="What the times mean">
                 <span>Times are</span>
                 <button
                   className={pill(sync.timeKind === 'elapsed')}
@@ -770,14 +772,14 @@ export default function Transcript({
               </span>
 
               {sync.timeKind === 'time-of-day' && (
-                <form onSubmit={saveStart} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <form onSubmit={saveStart} className="flex flex-wrap items-center gap-x-2 gap-y-2">
                   <label htmlFor={startId}>Recording started at</label>
                   {sync.recordingStart != null && !startDraft && (
-                    <span className="tabular-nums font-medium text-foreground">{fmtClock(sync.recordingStart)}</span>
+                    <span className="type-time text-foreground">{fmtClock(sync.recordingStart)}</span>
                   )}
                   <input
                     id={startId}
-                    className="h-7 w-28 rounded-md border border-input bg-transparent px-1.5 tabular-nums placeholder:text-ink-2"
+                    className="h-11 w-28 rounded-md border border-input bg-card px-2.5 type-time placeholder:text-ink-2"
                     placeholder={sync.recordingStart != null ? 'change' : 'HH:MM:SS'}
                     value={startDraft}
                     onChange={e => setStartDraft(e.target.value)}
@@ -804,7 +806,7 @@ export default function Transcript({
               )}
 
               {timedCount > 0 && (
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1" role="group" aria-label="Sync">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-2" role="group" aria-label="Sync">
                   <span className="tabular-nums font-medium text-foreground" title={shiftTitle}>
                     {shiftLabel}
                   </span>
@@ -859,8 +861,9 @@ export default function Transcript({
                   onKeyDown={e => onRowKey(e, index)}
                   title={at == null ? undefined : `Plays from ${fmtElapsed(at)} in the audio`}
                   className={cn(
-                    // Line text is body copy (14px); the gutter and time are record numbers (type-min).
-                    'inset-focus group flex cursor-pointer items-baseline gap-2 border-l-2 py-0.5 pl-1.5 pr-2',
+                    // Line text is reading text; the gutter and time are record numbers (type-time).
+                    // The row is 44px, about the double spacing of a printed transcript.
+                    'inset-focus group flex cursor-pointer items-baseline gap-2 border-l-[3px] py-[9px] pl-1.5 pr-2',
                     active ? 'bg-secondary border-l-foreground' : 'border-l-transparent hover:bg-secondary/50',
                   )}
                 >
@@ -868,12 +871,12 @@ export default function Transcript({
                   <span aria-hidden="true" className={gutter}>
                     {lineRef(s, index)}
                   </span>
-                  <span className="w-16 shrink-0 type-min tabular-nums text-ink-2">
+                  <span className="w-16 shrink-0 type-time text-ink-2">
                     {s.start == null ? '' : sync.timeKind === 'time-of-day' ? fmtClock(s.start) : fmtElapsed(s.start)}
                   </span>
-                  {s.speaker && <span className="shrink-0 font-medium text-ink-2">{s.speaker}:</span>}
+                  {s.speaker && <span className="shrink-0 type-reading text-ink-2">{s.speaker}:</span>}
                   {/* A readable measure at any width; the flag sits right after the text. */}
-                  <span className="min-w-0 max-w-[80ch] whitespace-pre-wrap break-words">{s.text}</span>
+                  <span className="min-w-0 max-w-[72ch] whitespace-pre-wrap break-words type-reading">{s.text}</span>
                   {s.flag && <span className="sr-only">, flagged</span>}
                   {/* Mouse only: the keyboard uses F, and the state is read above. */}
                   <span
@@ -884,13 +887,13 @@ export default function Transcript({
                     }}
                     title={s.flag ? 'Remove flag (F)' : 'Flag for review (F)'}
                     className={cn(
-                      '-my-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center self-start transition-opacity',
+                      'hit inline-flex h-[26px] w-11 shrink-0 items-center justify-center self-start transition-opacity',
                       s.flag
                         ? 'text-foreground'
                         : 'text-ink-2 opacity-0 group-hover:opacity-100 group-focus:opacity-100 hover:text-foreground',
                     )}
                   >
-                    <Flag size={13} fill={s.flag ? 'currentColor' : 'none'} />
+                    <Flag size={16} fill={s.flag ? 'currentColor' : 'none'} />
                   </span>
                 </div>
               )

@@ -17,14 +17,14 @@ import {
 // Every control here is at least 44px high (WCAG 2.5.5, AAA target size).
 const toggleClass = pressed =>
   cn(
-    'h-11 rounded-full border px-3 type-small transition-colors',
+    'h-11 rounded-full border px-4 type-small transition-colors',
     pressed
       ? 'border-foreground bg-secondary ring-1 ring-inset ring-foreground font-semibold'
-      : 'border-input text-ink-2 hover:text-foreground hover:bg-secondary',
+      : 'border-input bg-card text-ink-2 hover:text-foreground hover:bg-secondary',
   )
 // A 44px-high range input: the track stays thin, but the whole row takes the
 // pointer.
-// mix-range (index.css) draws the track with a border of at least 3:1
+// mix-range (globals.css) draws the track with a border of at least 3:1
 // against the card in both themes (WCAG 1.4.11).
 const sliderClass = 'mix-range h-11 min-w-0 flex-1 cursor-pointer'
 const fillStyle = (value, max) => ({ '--mix-fill': `${Math.min(100, Math.max(0, (Number(value) / max) * 100) || 0)}%` })
@@ -113,7 +113,7 @@ export default function ListeningMix({
       </p>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <label className="flex min-w-[12rem] flex-1 items-center gap-2 type-small text-ink-2">
-          <Volume2 size={14} aria-hidden="true" className="shrink-0" />
+          <Volume2 size={16} aria-hidden="true" className="shrink-0" />
           <span className="shrink-0">Volume</span>
           <input
             type="range"
@@ -128,7 +128,7 @@ export default function ListeningMix({
             style={fillStyle(volume, 1)}
             onChange={e => onVolume(Number(e.target.value))}
           />
-          <span className="w-10 shrink-0 text-right tabular-nums text-foreground">{volumePercent(volume)}</span>
+          <span className="w-11 shrink-0 text-right type-time text-foreground">{volumePercent(volume)}</span>
         </label>
         {(fileChannels >= 2 || mixOn) && (
           <button
@@ -147,7 +147,7 @@ export default function ListeningMix({
             type="button"
             aria-disabled={!anyChanged}
             className={cn(
-              'h-11 px-3 type-small underline underline-offset-2',
+              'h-11 rounded-full px-3 type-small underline underline-offset-2',
               anyChanged
                 ? 'text-ink-2 hover:text-foreground hover:bg-secondary'
                 : 'cursor-default text-ink-2 no-underline',
@@ -244,9 +244,7 @@ function StripVolume({ label, strip, onChange }) {
         style={fillStyle(strip.volume, CHANNEL_VOLUME_MAX)}
         onChange={e => onChange(Number(e.target.value))}
       />
-      <span className="w-10 shrink-0 text-right type-small tabular-nums text-foreground">
-        {volumePercent(strip.volume)}
-      </span>
+      <span className="w-11 shrink-0 text-right type-time text-foreground">{volumePercent(strip.volume)}</span>
     </div>
   )
 }

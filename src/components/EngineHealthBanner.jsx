@@ -55,11 +55,7 @@ export default function EngineHealthBanner({
 
   if (!problem) return null
   return (
-    <div
-      ref={rootRef}
-      data-testid="engine-health-banner"
-      className="mx-5 md:mx-8 mt-3 flex items-start gap-2.5 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2.5 type-small text-foreground"
-    >
+    <div ref={rootRef} data-testid="engine-health-banner" className="mx-5 md:mx-8 notice mt-3 flex items-start gap-2.5">
       <AlertTriangle aria-hidden="true" size={15} className="mt-px shrink-0 text-[hsl(var(--warning))]" />
       <div className="flex-1 min-w-0">
         <p role={isAlert ? 'alert' : undefined} data-testid="engine-health-message">
@@ -67,8 +63,10 @@ export default function EngineHealthBanner({
         </p>
         {problem.detail && (
           <details className="mt-1.5">
-            <summary className="w-fit cursor-pointer font-semibold text-[hsl(var(--text2))]">Technical details</summary>
-            <p className="mt-1 whitespace-pre-wrap break-words type-small text-[hsl(var(--sub))]">{problem.detail}</p>
+            <summary className="hit w-fit min-w-11 cursor-pointer py-1 font-semibold text-ink-2">
+              Technical details
+            </summary>
+            <p className="mt-1 whitespace-pre-wrap break-words type-small text-ink-2">{problem.detail}</p>
           </details>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -83,14 +81,14 @@ export default function EngineHealthBanner({
             }}
           >
             <RefreshCw
-              size={12}
+              size={15}
               aria-hidden="true"
               className={rechecking ? 'animate-spin motion-reduce:animate-none' : ''}
             />
             Re-check
           </Button>
           <Button size="sm" variant="ghost" onClick={onOpenDetails}>
-            <Settings size={12} aria-hidden="true" /> Engine details
+            <Settings size={15} aria-hidden="true" /> Engine details
           </Button>
           <span role="status" className="sr-only">
             {rechecking ? 'Checking the audio engine…' : ''}
@@ -99,11 +97,11 @@ export default function EngineHealthBanner({
       </div>
       <button
         type="button"
-        className="rounded-full p-1 text-[hsl(var(--sub))] hover:text-foreground"
+        className="hit inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-card hover:text-foreground transition-colors"
         aria-label="Dismiss audio engine warning for this session"
         onClick={onDismiss}
       >
-        <X aria-hidden="true" className="h-3.5 w-3.5" />
+        <X aria-hidden="true" className="h-4 w-4" />
       </button>
     </div>
   )

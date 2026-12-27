@@ -1,15 +1,8 @@
 import { useState, useRef } from 'react'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { Play, Pause } from 'lucide-react'
-import { cn } from '../../lib/utils'
+import { Badge } from '../ui/badge'
 import { fmtSize, fmtTime, basename } from '../../utils'
-
-const fmtBadgeClass = {
-  wav: 'bg-success/10 text-success',
-  mp3: 'bg-[hsl(var(--blue)/0.1)] text-[hsl(var(--blue))]',
-  flac: 'bg-secondary text-foreground',
-  opus: 'bg-warning/10 text-warning',
-}
 
 export default function LibraryFile({ file }) {
   const audioRef = useRef(null)
@@ -26,7 +19,7 @@ export default function LibraryFile({ file }) {
   }
 
   return (
-    <div className="library-file flex items-center gap-2 px-2 py-1 bg-secondary rounded-md">
+    <div className="library-file flex min-h-11 items-center gap-3 border-t border-border">
       <audio
         ref={audioRef}
         src={src}
@@ -41,36 +34,29 @@ export default function LibraryFile({ file }) {
           setCurrent(0)
         }}
       />
-      <span
-        className={cn(
-          'library-file-format inline-flex items-center type-label tabular-nums whitespace-nowrap rounded-full px-2 py-0.5',
-          fmtBadgeClass[file.format] || 'bg-secondary text-[hsl(var(--sub))]',
-        )}
-      >
+      <Badge variant="tag" className="library-file-format">
         {file.format.toUpperCase()}
-      </span>
-      <span className="library-file-name type-small text-[hsl(var(--text2))] flex-1 min-w-0 truncate" title={file.path}>
+      </Badge>
+      <span className="library-file-name type-small text-ink-2 flex-1 min-w-0 truncate" title={file.path}>
         {basename(file.path)}
       </span>
-      <span className="library-file-size tabular-nums text-[12px] text-[hsl(var(--sub))] shrink-0">
-        {fmtSize(file.size)}
-      </span>
+      <span className="library-file-size type-time text-ink-2 shrink-0">{fmtSize(file.size)}</span>
       <button
         type="button"
-        className="library-file-play w-7 h-7 rounded-full bg-secondary border border-foreground/60 text-foreground flex items-center justify-center shrink-0 transition-colors hover:border-foreground"
+        className="library-file-play hit w-9 h-9 rounded-full bg-card border border-input text-foreground flex items-center justify-center shrink-0 transition-colors hover:bg-secondary"
         aria-label={playing ? `Pause ${basename(file.path)}` : `Play ${basename(file.path)}`}
         onClick={toggle}
       >
         {playing ? (
-          <Pause size={11} fill="currentColor" aria-hidden="true" />
+          <Pause size={13} fill="currentColor" aria-hidden="true" />
         ) : (
-          <Play size={11} fill="currentColor" aria-hidden="true" />
+          <Play size={13} fill="currentColor" aria-hidden="true" />
         )}
       </button>
       {duration > 0 && (
         <div
-          className="library-file-seek relative h-2 rounded-full bg-border cursor-pointer overflow-hidden"
-          style={{ width: '80px' }}
+          className="library-file-seek flex h-11 cursor-pointer items-center"
+          style={{ width: '96px' }}
           role="slider"
           aria-label={`Seek ${basename(file.path)}`}
           aria-valuemin={0}
@@ -102,17 +88,12 @@ export default function LibraryFile({ file }) {
             if (audioRef.current && duration) audioRef.current.currentTime = ((e.clientX - r.left) / r.width) * duration
           }}
         >
-          <div
-            className="absolute inset-y-0 left-0 bg-foreground"
-            style={{ width: `${(current / duration) * 100}%` }}
-          />
+          <div className="h-2.5 w-full overflow-hidden rounded-full border border-input bg-card">
+            <div className="h-full bg-foreground" style={{ width: `${(current / duration) * 100}%` }} />
+          </div>
         </div>
       )}
-      {duration > 0 && (
-        <span className="library-file-time tabular-nums text-[12px] text-[hsl(var(--sub))] shrink-0">
-          {fmtTime(current)}
-        </span>
-      )}
+      {duration > 0 && <span className="library-file-time type-time text-ink-2 shrink-0">{fmtTime(current)}</span>}
     </div>
   )
 }

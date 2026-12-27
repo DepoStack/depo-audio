@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils'
 const Card = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn('rounded-xl border border-border bg-card text-card-foreground shadow-low overflow-hidden', className)}
+    className={cn('rounded-xl border border-border bg-card text-card-foreground overflow-hidden', className)}
     {...props}
   />
 ))
@@ -13,14 +13,14 @@ Card.displayName = 'Card'
 const CardHeader = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn('flex items-center justify-between gap-3 px-4 py-3 border-b border-border/60', className)}
+    className={cn('flex items-center justify-between gap-3 min-h-14 px-4 py-2 border-b border-border', className)}
     {...props}
   />
 ))
 CardHeader.displayName = 'CardHeader'
 
 const CardTitle = React.forwardRef(({ as: Component = 'h3', className, ...props }, ref) => (
-  <Component ref={ref} className={cn('type-label text-[hsl(var(--text2))]', className)} {...props} />
+  <Component ref={ref} className={cn('type-heading text-foreground', className)} {...props} />
 ))
 CardTitle.displayName = 'CardTitle'
 
@@ -30,7 +30,7 @@ const CardContent = React.forwardRef(({ className, ...props }, ref) => (
 CardContent.displayName = 'CardContent'
 
 const CardFooter = React.forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn('flex items-center px-4 py-2.5 border-t border-border/60', className)} {...props} />
+  <div ref={ref} className={cn('flex items-center px-4 py-2.5 border-t border-border', className)} {...props} />
 ))
 CardFooter.displayName = 'CardFooter'
 

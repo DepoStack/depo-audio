@@ -5,7 +5,7 @@ import { cn } from '../../lib/utils'
 const Switch = React.forwardRef(({ className, ...props }, ref) => (
   <SwitchPrimitives.Root
     className={cn(
-      'peer inline-flex h-[22px] w-[38px] shrink-0 cursor-pointer items-center rounded-full border border-input transition-colors',
+      'peer hit inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border border-input transition-colors',
       'disabled:cursor-not-allowed disabled:opacity-50',
       'data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=unchecked]:bg-muted',
       className,
@@ -15,8 +15,8 @@ const Switch = React.forwardRef(({ className, ...props }, ref) => (
   >
     <SwitchPrimitives.Thumb
       className={cn(
-        'pointer-events-none block h-4 w-4 rounded-full transition-transform data-[state=checked]:bg-[hsl(var(--surface))] data-[state=unchecked]:bg-[hsl(var(--sub))]',
-        'data-[state=checked]:translate-x-[18px] data-[state=unchecked]:translate-x-0.5',
+        'pointer-events-none block h-5 w-5 rounded-full transition-transform data-[state=checked]:bg-background data-[state=unchecked]:bg-ink-2',
+        'data-[state=checked]:translate-x-[23px] data-[state=unchecked]:translate-x-[3px]',
       )}
     />
   </SwitchPrimitives.Root>

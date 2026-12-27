@@ -47,6 +47,12 @@ ${emitBlock(':root', tokens.base, 'ds-')}
 ${emitBlock(':root', tokens.semantic.dark)}
 
 ${emitBlock('.light', tokens.semantic.light)}
+
+  @media (prefers-contrast: more) {
+${emitBlock(':root', tokens.contrast.dark)}
+
+${emitBlock('.light', tokens.contrast.light)}
+  }
 }
 `
 

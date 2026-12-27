@@ -24,9 +24,10 @@ const budgets = {
   // ceil(628.7 * 1.02), the same 2% headroom.
   javascript: 642 * 1024,
   // Raised from 64 KiB with the DepoStack brand foundation: the bundled
-  // Archivo/Fragment Mono @font-face rules with their size-adjusted fallbacks
+  // Archivo and Fragment Mono @font-face rules with their size-adjusted fallbacks
   // (src/styles/fonts.css) and the type-role utilities add ~2 KiB over main
-  // (59.5 KiB → ~61.3 KiB). 68 KiB keeps the same ~4 KiB of headroom main had.
+  // (59.5 KiB → ~61.3 KiB). 68 KiB keeps the same ~4 KiB of headroom main had. (Archivo was
+  // replaced later; the budget did not change.)
   css: 68 * 1024,
 }
 
