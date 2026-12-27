@@ -117,7 +117,8 @@ mode to WAV, MP3, M4A and SGMCA, plain, faded and with Normalize, Fade, high-pas
 every output holds the joined 240 000 samples with each click on its sample in its session, and a
 faded one starts its fade at 4.5 s of 5 s
 (`a_two_session_sgmca_source_lines_up_sample_for_sample`, beside the alignment matrix).
-Scan, the waveform and merge were not run against a multi-session file here.
+Scan and the waveform were not run against a multi-session file here. Merge refuses one: it gives each
+recording a single offset, so audio after a pause would land at the wrong time.
 
 ## Writing (Convert → SGMCA)
 

@@ -138,7 +138,8 @@ fn merging_percent(done: u64, total: u64) -> u8 {
 // Typical use: court reporter mic + backup recorder + phone-in participant.
 //
 // Pipeline:
-//   1. Probe every source and refuse one over 30 minutes, by name
+//   1. Refuse, by name, a source that is redacted, sealed, paused or missing
+//      a stretch, or that is over 30 minutes
 //   2. Find each source's offset from the first by cross-correlation
 //   3. Decode every source to a temporary 48 kHz mono WAV
 //   4. Stream the aligned sources through merge_engine block by block,
@@ -281,9 +282,48 @@ async fn prepare_merge_feed(
     cancel: &MergeCancel,
 ) -> Result<AudioFeed, String> {
     cancel.check()?;
+    let name = crate::helpers::basename(&path.to_string_lossy());
     let prepared = crate::helpers::prepare_audio_feed_with_options(path, options, cancel.predicate()).await;
     cancel.check()?;
-    prepared
+    let feed = prepared?;
+    check_mergeable(&name, &feed)?;
+    Ok(feed)
+}
+
+/// Refuse a recording that would reveal hidden speech or drift out of place
+/// when laid over another one. Merge gives each source a single offset, so
+/// its audio must run without a break; and a silenced stretch is only silent
+/// until a second recorder that heard the same words fills it.
+fn check_mergeable(name: &str, feed: &AudioFeed) -> Result<(), String> {
+    use crate::dcr::RedactionAction;
+    if feed.dcr().is_some_and(|dcr| {
+        dcr.sealed_atoms > 0
+            || dcr
+                .redactions
+                .iter()
+                .any(|redaction| redaction.applied && redaction.action != RedactionAction::Play)
+    }) {
+        return Err(format!("\"{name}\" has redacted or password-protected parts, so Merge can't use it: another recording could make that speech audible again. A converted copy has the same problem."));
+    }
+    let sessions = feed.sgmca().map_or(0, |info| {
+        info.segments.iter().filter(|segment| segment.samples > 0).count()
+    });
+    if sessions > 1 {
+        return Err(format!("\"{name}\" was paused and holds {sessions} recording sessions, so Merge can't line it up: everything after a pause would play at the wrong time. A converted copy has the same problem."));
+    }
+    if feed
+        .dm_timeline()
+        .is_some_and(|dm| dm.segments.len() > 1 || dm.blocks_erased > 0)
+    {
+        return Err(format!("\"{name}\" was paused, partly recorded over, or had its clock changed, so Merge can't line it up: later audio would play at the wrong time. A converted copy has the same problem."));
+    }
+    if feed
+        .trm()
+        .is_some_and(|route| route.info.walk_gap_bytes > 0 || route.info.mid_stream_skipped_bytes > 0)
+    {
+        return Err(format!("\"{name}\" has a damaged stretch of unknown length, so Merge can't line it up: later audio would play at the wrong time. A converted copy has the same problem."));
+    }
+    Ok(())
 }
 
 /// Result of analyzing sync between two audio files.
@@ -1234,6 +1274,104 @@ mod tests {
             "no temporary file is left"
         );
         assert_eq!(std::fs::read(&source).unwrap(), bytes, "the source is only read");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// A recording Merge must refuse, or accept, for what its reader found.
+    fn prepare_named(dir: &Path, name: &str, bytes: &[u8]) -> Result<AudioFeed, String> {
+        let path = dir.join(name);
+        std::fs::write(&path, bytes).unwrap();
+        let options = crate::helpers::FeedOptions::default();
+        tauri::async_runtime::block_on(prepare_merge_feed(path, options, &MergeCancel::default()))
+    }
+
+    /// One second of 8 kHz mono DCR audio; `seal` password-protects its
+    /// second half and `tag` redacts 0.25 to 0.5 s with that playback tag.
+    fn dcr_bytes(seal: bool, tag: Option<&str>) -> Vec<u8> {
+        use crate::dcr::tests::{pcm16_format, DcrBuilder};
+        let mut dcr = DcrBuilder::new(pcm16_format(8_000), 0b1, &["Judge"]);
+        dcr.marker(b"audi#mrk");
+        for frame in 0..8_000i16 {
+            if seal && frame == 4_000 {
+                dcr.marker(b"audi#crp");
+            }
+            dcr.atom(&[&frame.to_le_bytes()]);
+        }
+        if let Some(tag) = tag {
+            dcr.begin_redaction(Some(2_000), tag).end_redaction(Some(4_000));
+        }
+        dcr.bytes()
+    }
+
+    #[test]
+    fn redacted_and_sealed_recordings_are_refused_by_name() {
+        let dir = test_dir("redacted");
+        std::fs::create_dir_all(&dir).unwrap();
+        for (seal, tag) in [
+            (true, None),
+            (false, Some("<play_black>")),
+            (false, Some("<play_dist>")),
+            (false, Some("<play_skip>")),
+            (false, Some("")),
+        ] {
+            let error = prepare_named(&dir, "hearing.dcr", &dcr_bytes(seal, tag))
+                .expect_err(&format!("accepted seal {seal}, tag {tag:?}"));
+            assert!(error.starts_with("\"hearing.dcr\" has redacted"), "{error}");
+        }
+        // Nothing hidden: no redaction, or one marked to be played.
+        for tag in [None, Some("<play_play>")] {
+            prepare_named(&dir, "hearing.dcr", &dcr_bytes(false, tag)).unwrap();
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn paused_recordings_are_refused_by_name() {
+        use crate::dm::tests::{dm_bytes, pcm_format};
+        use crate::sgmca::fixtures::{direct_audio, synthetic};
+        let dir = test_dir("paused");
+        std::fs::create_dir_all(&dir).unwrap();
+        let session = synthetic(50, 312, 0, |_| 30);
+        let start = "2026-11-22T10:15:30-0500";
+        prepare_named(&dir, "one.sgmca", &direct_audio(&[(start, &session)])).unwrap();
+        let two = direct_audio(&[(start, &session), ("2026-11-22T11:02:05-0500", &session)]);
+        let error = prepare_named(&dir, "two.sgmca", &two).unwrap_err();
+        assert!(error.starts_with("\"two.sgmca\" was paused"), "{error}");
+
+        const T0: u32 = 1_763_800_000;
+        let block = vec![1u8; 16_000];
+        let dm = |stamps: &[u32]| {
+            let blocks: Vec<(u32, &[u8])> = stamps.iter().map(|&stamp| (stamp, &block[..])).collect();
+            dm_bytes(&pcm_format(8_000), 16_000, &blocks)
+        };
+        prepare_named(&dir, "steady.dm", &dm(&[T0, T0 + 1, T0 + 2])).unwrap();
+        for (what, stamps) in [
+            ("a pause", [T0, T0 + 60, T0 + 61]),
+            ("a clock set back", [T0, T0 + 1, T0 - 100]),
+            // Skipping one erased one-second block moves the stamps by two
+            // seconds, which alone does not start a new segment.
+            ("a recorded-over block", [T0, 0, T0 + 2]),
+        ] {
+            let error = prepare_named(&dir, "paused.dm", &dm(&stamps)).expect_err(what);
+            assert!(error.starts_with("\"paused.dm\" was paused"), "{what}: {error}");
+        }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn an_ftr_recording_with_a_lost_stretch_is_refused_by_name() {
+        use crate::trm::tests::{
+            audio_chunk_offsets, build_avi, fake_frames, ftr_frame_stream, round_packets, splice_movi, AviSpec,
+        };
+        let dir = test_dir("lost");
+        std::fs::create_dir_all(&dir).unwrap();
+        let (stream, lengths) = ftr_frame_stream(&fake_frames(2, 8));
+        let mut avi = build_avi(&AviSpec::closed(2), &round_packets(&stream, &lengths, 2, 1));
+        prepare_named(&dir, "whole.trm", &avi).unwrap();
+        let third = audio_chunk_offsets(&avi)[2];
+        splice_movi(&mut avi, third, 0, &[0xAB; 50]);
+        let error = prepare_named(&dir, "damaged.trm", &avi).unwrap_err();
+        assert!(error.starts_with("\"damaged.trm\" has a damaged stretch"), "{error}");
         let _ = std::fs::remove_dir_all(dir);
     }
 

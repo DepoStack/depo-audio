@@ -3203,7 +3203,7 @@ pub(crate) mod tests {
 
     /// Insert `bytes` at `at` in a built AVI (or delete `delete` bytes there)
     /// and fix the RIFF and `movi` list sizes.
-    fn splice_movi(avi: &mut Vec<u8>, at: usize, delete: usize, bytes: &[u8]) {
+    pub(crate) fn splice_movi(avi: &mut Vec<u8>, at: usize, delete: usize, bytes: &[u8]) {
         avi.splice(at..at + delete, bytes.iter().copied());
         let movi = avi.windows(4).position(|window| window == b"movi").unwrap() - 8;
         let delta = bytes.len() as i64 - delete as i64;
@@ -3214,7 +3214,7 @@ pub(crate) mod tests {
     }
 
     /// Offsets of the `00wb` chunk headers in a built AVI.
-    fn audio_chunk_offsets(avi: &[u8]) -> Vec<usize> {
+    pub(crate) fn audio_chunk_offsets(avi: &[u8]) -> Vec<usize> {
         let movi = avi.windows(4).position(|window| window == b"movi").unwrap();
         let mut pos = movi + 4;
         let mut offsets = Vec::new();
