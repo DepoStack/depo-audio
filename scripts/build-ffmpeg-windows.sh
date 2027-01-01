@@ -83,6 +83,19 @@ install_prefix="$work_root/output"
 mkdir -p "$dependency_prefix" "$install_prefix"
 common_cflags="-O2"
 
+# The build runner's log can refuse a write while make prints quickly, and make
+# then stops with "write error: stdout". Send its output to a file instead, and
+# show the end of it when a step fails.
+make_log="$work_root/make.log"
+quiet_make() {
+  echo "make $* ($(basename "$PWD"))"
+  if ! make "$@" >"$make_log" 2>&1; then
+    tail -n 200 "$make_log" >&2
+    echo "ERROR: make $* failed in $(basename "$PWD")" >&2
+    return 1
+  fi
+}
+
 lame_source="$work_root/lame"
 extract_source "$sources/lame.tar.gz" "$lame_source"
 (
@@ -95,8 +108,8 @@ extract_source "$sources/lame.tar.gz" "$lame_source"
       --disable-shared \
       --disable-frontend \
       --disable-gtktest
-  make -j"$jobs"
-  make install
+  quiet_make -j"$jobs"
+  quiet_make install
 )
 
 opus_source="$work_root/opus"
@@ -109,8 +122,8 @@ extract_source "$sources/opus.tar.gz" "$opus_source"
       --prefix="$dependency_prefix" \
       --enable-static \
       --disable-shared
-  make -j"$jobs"
-  make install
+  quiet_make -j"$jobs"
+  quiet_make install
 )
 
 ffmpeg_source="$work_root/ffmpeg"
@@ -145,8 +158,8 @@ extract_source "$sources/ffmpeg.tar.xz" "$ffmpeg_source"
     --enable-parser=ftr \
     --enable-encoder=libmp3lame \
     --enable-encoder=libopus
-  make -j"$jobs"
-  make install
+  quiet_make -j"$jobs"
+  quiet_make install
 )
 
 ffmpeg="$install_prefix/bin/ffmpeg.exe"
